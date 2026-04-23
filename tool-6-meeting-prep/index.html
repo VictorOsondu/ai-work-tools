@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!--
+ATTRIBUTION:
+
+"Meeting Prep Generator" by Victor Osondu
+
+Licensed under CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+
+To attribute this work, please include the above text and link.
+-->
+<title>Meeting Prep Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/" />
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#1a1a2e;--bg-nav:#16213e;--surface:rgba(255,255,255,0.05);--border:rgba(255,255,255,0.1);--accent:#4ea8de;--accent-glow:rgba(78,168,222,0.3);--text:#e8e8e8;--heading:#fff;--muted:#888;--radius:16px;--font:"Inter",system-ui,sans-serif;--mono:"JetBrains Mono","Fira Code",monospace}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+body{font-family:var(--font);background:radial-gradient(ellipse at 50% 30%,var(--bg-nav),var(--bg) 70%);color:var(--text);min-height:100vh;display:flex;justify-content:center;padding:32px 16px;line-height:1.6}
+.container{width:100%;max-width:720px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.header h2{font-size:1.35rem;font-weight:700;color:var(--heading)}
+.header-line{height:2px;background:linear-gradient(90deg,var(--accent),transparent);margin-bottom:28px;border-radius:1px}
+
+/* Two-column grid */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+@media(max-width:600px){
+  .two-col{grid-template-columns:1fr}
+  .preview-card .preview-header{cursor:pointer;user-select:none}
+  .preview-card.collapsed .preview-body{display:none}
+  .preview-card .mobile-toggle{display:inline}
+}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+
+.section-label{font-size:.75rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px}
+
+/* Form fields */
+.field-group{margin-bottom:16px}
+.field-label{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.field-num{width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--bg);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.field-name{font-size:.9rem;font-weight:600;color:var(--heading)}
+.field-input,.field-select{width:100%;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:var(--font);font-size:.88rem;padding:10px 14px;transition:border-color .2s;outline:none}
+.field-input:focus,.field-select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.field-input::placeholder{color:rgba(255,255,255,.2)}
+textarea.field-input{resize:vertical;min-height:60px;line-height:1.5}
+.field-select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;cursor:pointer}
+.field-select option{background:var(--bg-nav);color:var(--text)}
+.other-text{margin-top:8px;display:none}
+.other-text.visible{display:block}
+
+/* Preview */
+.preview-header{display:flex;justify-content:space-between;align-items:center}
+.mobile-toggle{display:none;font-size:.75rem;color:var(--accent)}
+.preview-text{font-family:var(--mono);font-size:.85rem;line-height:1.7;color:var(--text);min-height:120px;white-space:pre-wrap;word-break:break-word;transition:opacity .15s}
+.preview-text.empty{color:var(--muted);font-family:var(--font);font-style:italic;min-height:auto}
+
+/* Completeness */
+.completeness-wrap{margin-top:16px}
+.completeness-bar-track{height:8px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden;margin-bottom:8px}
+.completeness-bar{height:100%;border-radius:4px;background:var(--accent);transition:width .4s ease-out}
+.completeness-checks{display:flex;flex-direction:column;gap:4px}
+.check-item{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted)}
+.check-icon{font-size:.9rem;transition:transform .2s}
+.check-item.done{color:var(--accent)}
+.check-item.done .check-icon{transform:scale(1.2)}
+.completeness-msg{font-size:.82rem;color:var(--muted);margin-top:8px;font-style:italic}
+
+/* Buttons */
+.btn-row{display:flex;gap:10px;margin-top:16px}
+.copy-btn{flex:1;background:var(--accent);color:var(--bg);border:none;border-radius:10px;padding:10px;font-family:var(--font);font-size:.9rem;font-weight:600;cursor:pointer;transition:opacity .2s}
+.copy-btn:hover{opacity:.85}
+.copy-btn:disabled{opacity:.4;cursor:default}
+.copy-btn.copied{background:var(--heading);color:var(--bg)}
+.reset-btn{background:transparent;border:1px solid var(--border);color:var(--muted);font-family:var(--font);font-size:.85rem;padding:8px 16px;border-radius:10px;cursor:pointer;transition:border-color .2s,color .2s;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.reset-btn:hover{border-color:var(--accent);color:var(--text)}
+
+/* How to use panel */
+.how-to-use{margin-top:16px;border-left:3px solid var(--accent);border-radius:0 10px 10px 0;background:rgba(78,168,222,.05);overflow:hidden}
+.how-to-use-toggle{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;cursor:pointer;user-select:none;font-size:.85rem;font-weight:600;color:var(--accent)}
+.how-to-use-toggle .chevron{transition:transform .2s ease-out;font-size:.7rem}
+.how-to-use.collapsed .chevron{transform:rotate(-90deg)}
+.how-to-use-body{padding:0 16px 14px;font-size:.85rem;line-height:1.65;color:var(--text)}
+.how-to-use.collapsed .how-to-use-body{display:none}
+
+/* Example dropdown */
+.controls{display:flex;justify-content:space-between;align-items:center;margin-top:20px;margin-bottom:16px}
+.dropdown-wrap{position:relative}
+.dropdown-btn{background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:var(--font);font-size:.85rem;padding:8px 16px;border-radius:10px;cursor:pointer;transition:border-color .2s;display:flex;align-items:center;gap:6px}
+.dropdown-btn:hover{border-color:var(--accent)}
+.dropdown-menu{position:absolute;bottom:calc(100% + 6px);left:0;background:#1e1e36;border:1px solid var(--border);border-radius:12px;padding:6px;min-width:280px;display:none;z-index:10;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.dropdown-menu.open{display:block}
+.dropdown-item{padding:10px 14px;border-radius:8px;cursor:pointer;font-size:.85rem;color:var(--text);transition:background .15s}
+.dropdown-item:hover{background:rgba(78,168,222,.1)}
+
+/* Insight callouts */
+.insight{border-left:3px solid var(--accent);border-radius:0 12px 12px 0;padding:14px 20px;background:rgba(78,168,222,.05);font-size:.9rem;line-height:1.6;color:var(--text);opacity:0;transform:translateY(12px);transition:opacity .4s ease-out,transform .4s ease-out;margin-top:20px;pointer-events:none}
+.insight.visible{opacity:1;transform:translateY(0);pointer-events:auto}
+
+.explainer{cursor:pointer;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:20px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.explainer-toggle{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;user-select:none}
+.explainer-toggle .chevron{transition:transform .2s ease-out;font-size:.7rem}
+.explainer.collapsed .chevron{transform:rotate(-90deg)}
+.explainer.collapsed .explainer-text{display:none}
+.explainer-text{font-size:.92rem;color:var(--text);line-height:1.65}
+.license-info{font-size:0.8rem;padding:20px;text-align:center;color:#666}
+.license-info a{color:#666}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header"><h2>Meeting Prep Generator</h2></div>
+  <div class="header-line"></div>
+
+  <div class="card explainer" id="explainer" tabindex="0" role="button" aria-expanded="true">
+    <div class="explainer-toggle"><span>How this works</span><span class="chevron">&#9660;</span></div>
+    <div class="explainer-text">Most people ask AI to &ldquo;help me prepare for a meeting&rdquo; &mdash; and get generic advice. This tool assembles a structured prompt from the details that actually matter.</div>
+  </div>
+
+  <div class="two-col">
+    <!-- Left: Form -->
+    <div class="card">
+      <div class="section-label">Meeting details</div>
+
+      <div class="field-group">
+        <div class="field-label"><span class="field-num">1</span><span class="field-name">Meeting type</span></div>
+        <select class="field-select" id="fType" tabindex="1">
+          <option value="">Choose a meeting type...</option>
+          <option value="one-to-one">One-to-one</option>
+          <option value="standup">Team standup</option>
+          <option value="client">Client call</option>
+          <option value="stakeholder">Stakeholder update</option>
+          <option value="board">Board / leadership review</option>
+          <option value="workshop">Workshop / brainstorm</option>
+          <option value="interview-conduct">Interview (conducting)</option>
+          <option value="interview-attend">Interview (attending)</option>
+          <option value="performance">Performance review</option>
+          <option value="kickoff">Project kickoff</option>
+          <option value="retro">Retrospective</option>
+          <option value="other">Other</option>
+        </select>
+        <input type="text" class="field-input other-text" id="fOtherType" maxlength="80" placeholder="e.g., attend a planning session with" tabindex="-1">
+      </div>
+
+      <div class="field-group">
+        <div class="field-label"><span class="field-num">2</span><span class="field-name">Your role</span></div>
+        <input type="text" class="field-input" id="fRole" maxlength="80" placeholder="e.g., Product manager, Marketing lead" tabindex="2">
+      </div>
+
+      <div class="field-group">
+        <div class="field-label"><span class="field-num">3</span><span class="field-name">Audience</span></div>
+        <input type="text" class="field-input" id="fAudience" maxlength="120" placeholder="e.g., Senior leadership team, New client" tabindex="3">
+      </div>
+
+      <div class="field-group">
+        <div class="field-label"><span class="field-num">4</span><span class="field-name">Key goal</span></div>
+        <input type="text" class="field-input" id="fGoal" maxlength="150" placeholder="e.g., Get sign-off on Q3 roadmap" tabindex="4">
+      </div>
+
+      <div class="field-group">
+        <div class="field-label"><span class="field-num">5</span><span class="field-name">Key topics</span></div>
+        <textarea class="field-input" id="fTopics" maxlength="300" placeholder="e.g., Roadmap priorities, resource ask, risk flags" tabindex="5"></textarea>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label"><span class="field-num">6</span><span class="field-name">Constraints</span></div>
+        <textarea class="field-input" id="fConstraints" maxlength="300" placeholder="e.g., 30-minute slot, CEO is data-driven" tabindex="6"></textarea>
+      </div>
+    </div>
+
+    <!-- Right: Preview -->
+    <div class="card preview-card" id="previewCard">
+      <div class="preview-header" id="previewToggle">
+        <div class="section-label" style="margin-bottom:0">Live preview</div>
+        <span class="mobile-toggle" id="mobileToggleLabel">&#9660; Tap to expand</span>
+      </div>
+      <div class="preview-body">
+        <div class="preview-text empty" id="preview">Start by choosing your meeting type.</div>
+
+        <div class="completeness-wrap">
+          <div class="completeness-bar-track"><div class="completeness-bar" id="cBar" style="width:0%"></div></div>
+          <div class="completeness-checks" id="checks">
+            <div class="check-item" data-field="fType"><span class="check-icon">&#9675;</span> Meeting type</div>
+            <div class="check-item" data-field="fRole"><span class="check-icon">&#9675;</span> Your role</div>
+            <div class="check-item" data-field="fAudience"><span class="check-icon">&#9675;</span> Audience</div>
+            <div class="check-item" data-field="fGoal"><span class="check-icon">&#9675;</span> Key goal</div>
+            <div class="check-item" data-field="fTopics"><span class="check-icon">&#9675;</span> Key topics</div>
+            <div class="check-item" data-field="fConstraints"><span class="check-icon">&#9675;</span> Constraints</div>
+          </div>
+          <div class="completeness-msg" id="cMsg">Start by choosing your meeting type</div>
+        </div>
+
+        <div class="btn-row">
+          <button class="copy-btn" id="copyBtn" disabled tabindex="7">Copy prompt</button>
+          <button class="reset-btn" id="resetBtn" tabindex="8">Reset &#8634;</button>
+        </div>
+
+        <!-- How to use panel -->
+        <div class="how-to-use collapsed" id="howToUse">
+          <div class="how-to-use-toggle" id="howToUseToggle">
+            <span>How to use the result</span>
+            <span class="chevron">&#9660;</span>
+          </div>
+          <div class="how-to-use-body">
+            Paste this prompt into any AI assistant. The output is a starting point &mdash; review it against your own knowledge of the people and politics in the room. The AI doesn&rsquo;t know your organisation&rsquo;s culture, so adapt the tone and emphasis.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <div class="dropdown-wrap">
+      <button class="dropdown-btn" id="dropdownBtn" aria-haspopup="true" aria-expanded="false">Load example <span>&#9662;</span></button>
+      <div class="dropdown-menu" id="dropdownMenu" role="menu"></div>
+    </div>
+  </div>
+
+  <!-- Insight -->
+  <div class="insight" id="insight" role="status" aria-live="polite"></div>
+
+  <footer class="license-info">
+    This work is licensed under
+    <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="license noopener noreferrer">CC BY 4.0</a>.
+  </footer>
+</div>
+
+<script>
+/* ── DOM cache ── */
+const $ = id => document.getElementById(id);
+const fType = $('fType');
+const fOtherType = $('fOtherType');
+const fRole = $('fRole');
+const fAudience = $('fAudience');
+const fGoal = $('fGoal');
+const fTopics = $('fTopics');
+const fConstraints = $('fConstraints');
+const preview = $('preview');
+const cBar = $('cBar');
+const cMsg = $('cMsg');
+const checks = document.querySelectorAll('.check-item');
+const copyBtn = $('copyBtn');
+const resetBtn = $('resetBtn');
+const dropdownBtn = $('dropdownBtn');
+const dropdownMenu = $('dropdownMenu');
+const insightEl = $('insight');
+const howToUse = $('howToUse');
+const howToUseToggle = $('howToUseToggle');
+const previewCard = $('previewCard');
+const previewToggle = $('previewToggle');
+const mobileToggleLabel = $('mobileToggleLabel');
+
+const allInputs = [fType, fRole, fAudience, fGoal, fTopics, fConstraints];
+
+/* ── Meeting type verbs ── */
+const VERBS = {
+  'one-to-one': 'have a one-to-one with',
+  'standup': 'lead a team standup with',
+  'client': 'join a client call with',
+  'stakeholder': 'present a stakeholder update to',
+  'board': 'lead a leadership review with',
+  'workshop': 'facilitate a workshop with',
+  'interview-conduct': 'conduct an interview with',
+  'interview-attend': 'attend an interview with',
+  'performance': 'conduct a performance review with',
+  'kickoff': 'run a project kickoff with',
+  'retro': 'facilitate a retrospective with'
+};
+
+/* ── Examples ── */
+const EXAMPLES = [
+  {
+    name: 'Quarterly Business Review',
+    type: 'board', role: 'Product manager',
+    audience: 'Senior leadership team including CEO and CFO',
+    goal: 'Get sign-off on Q3 product roadmap and secure two additional engineers',
+    topics: 'Roadmap priorities, Q2 delivery metrics, resource justification, risk flags for Berlin launch',
+    constraints: '30-minute slot, CEO is data-driven \u2014 lean on numbers, avoid reopening the pricing discussion from last quarter'
+  },
+  {
+    name: 'Difficult Client Call',
+    type: 'client', role: 'Account manager',
+    audience: 'VP of Marketing at Henderson & Cole (retail, mid-market)',
+    goal: 'Retain the account after a missed campaign deadline',
+    topics: 'Root cause of the delay, remediation plan, revised timeline, goodwill gesture',
+    constraints: 'Client is frustrated \u2014 lead with accountability not excuses, 20-minute call, do not offer discounts without director approval'
+  },
+  {
+    name: 'Team Retrospective',
+    type: 'retro', role: 'Engineering lead',
+    audience: 'Backend team (6 developers, mixed seniority)',
+    goal: 'Identify why the last sprint overran by 40% and agree on two concrete process changes',
+    topics: 'Sprint velocity vs estimate, unplanned work that crept in, testing bottleneck, handoff to QA',
+    constraints: '45 minutes, keep it blameless, two quieter team members need space to contribute'
+  },
+  {
+    name: 'Job Interview (Attending)',
+    type: 'interview-attend', role: 'Senior marketing manager',
+    audience: 'Hiring panel at a Series B fintech startup',
+    goal: 'Demonstrate strategic thinking and stand out from candidates with more fintech experience',
+    topics: 'My campaign portfolio, how I\'d approach their ICP, questions about team structure and growth plans',
+    constraints: '1-hour panel, I have no fintech experience \u2014 frame my retail experience as transferable, avoid sounding like I\'m reading from a script'
+  }
+];
+
+/* ── Insight messages (keyed by trigger) ── */
+const INSIGHTS = {
+  first: 'Even this one detail changes the prompt from generic to personal. Context shapes everything the AI generates.',
+  audience: 'Telling the AI who\'s in the room is one of the highest-value things you can do. A prep for your CEO looks very different from one for your peers.',
+  goal: 'Knowing what \u201csuccess\u201d looks like before the meeting starts is the real preparation. The AI just helps you get there faster.',
+  five: 'This took about 60 seconds \u2014 and it\'s already more thorough than most people\'s meeting prep.',
+  six: 'Constraints are where the magic happens. Details like \u201cdata-driven CEO\u201d or \u201cavoid the pricing topic\u201d turn a good prompt into a great one.'
+};
+let insightShown = { first: false, audience: false, goal: false, five: false, six: false };
+
+/* ── Smart topic parsing ── */
+function parseTopics(raw) {
+  return raw.split(/[,\n]/)
+    .map(t => t.trim().replace(/^[-\u2022*]\s*/, ''))
+    .filter(t => t.length > 0);
+}
+
+/* ── Field filled check ── */
+function isFieldFilled(id) {
+  if (id === 'fType') return fType.value !== '';
+  if (id === 'fRole') return fRole.value.trim().length > 0;
+  if (id === 'fAudience') return fAudience.value.trim().length > 0;
+  if (id === 'fGoal') return fGoal.value.trim().length > 0;
+  if (id === 'fTopics') return fTopics.value.trim().length > 0;
+  if (id === 'fConstraints') return fConstraints.value.trim().length > 0;
+  return false;
+}
+
+/* ── Get meeting verb ── */
+function getMeetingVerb() {
+  const t = fType.value;
+  if (t === 'other') {
+    const custom = fOtherType.value.trim();
+    return custom || 'attend a meeting with';
+  }
+  return VERBS[t] || 'attend a meeting with';
+}
+
+/* ── Format section by meeting type ── */
+function getFormatSection() {
+  const t = fType.value;
+
+  if (t === 'interview-conduct') {
+    return 'Structure your response as:\n1. Suggested question sequence with rationale for each question\n2. Candidate evaluation criteria and what strong answers look like\n3. Likely questions the candidate will ask me and strong answers\n4. One thing I should avoid saying or doing';
+  }
+  if (t === 'interview-attend') {
+    return 'Structure your response as:\n1. Questions I should ask the interviewers and what each reveals\n2. How to present my experience relevant to this role\n3. Likely questions I\'ll face and strong answers\n4. One thing I should avoid saying or doing';
+  }
+  if (t === 'retro') {
+    return 'Structure your response as a facilitation guide:\n1. Icebreaker activity (2\u20133 minutes)\n2. What went well \u2014 prompts and facilitation notes\n3. What to improve \u2014 prompts and facilitation notes\n4. Action items \u2014 how to drive commitments\n5. One thing I should avoid saying or doing';
+  }
+
+  let base = 'Structure your response as:\n1. A suggested agenda with time allocations\n2. Key talking points for each topic, with supporting data I should prepare\n3. Likely questions I\'ll face and strong answers\n4. One thing I should avoid saying or doing';
+
+  if (t === 'client') {
+    base += '\n5. Background research on the client I should review beforehand';
+  }
+  if (t === 'performance') {
+    base += '\n5. Sensitive topics to handle carefully and suggested phrasing';
+  }
+
+  return base;
+}
+
+/* ── Assemble prompt ── */
+function assemble() {
+  const type = fType.value;
+  const role = fRole.value.trim();
+  const audience = fAudience.value.trim();
+  const goal = fGoal.value.trim();
+  const topicsRaw = fTopics.value.trim();
+  const constraints = fConstraints.value.trim();
+
+  const filled = countFilled();
+  if (filled < 3) return '';
+
+  const parts = [];
+
+  // Line 1: Context
+  const verb = getMeetingVerb();
+  const rolePart = role || '[your role]';
+  const audiencePart = audience || '[your audience]';
+  parts.push('I\'m a ' + rolePart + ' about to ' + verb + ' ' + audiencePart + '.');
+
+  // Line 2: Goal
+  if (goal) {
+    parts.push('\nMy main goal for this meeting is to ' + goal + '.');
+  }
+
+  // Line 3: Topics
+  if (topicsRaw) {
+    const topics = parseTopics(topicsRaw);
+    if (topics.length > 0) {
+      parts.push('\nKey topics I need to cover:');
+      topics.forEach(t => parts.push('- ' + t));
+    }
+  }
+
+  // Line 4: Format
+  parts.push('\n' + getFormatSection());
+
+  // Line 5: Constraints
+  if (constraints) {
+    parts.push('\nConstraints: ' + constraints);
+  }
+
+  return parts.join('\n');
+}
+
+/* ── Count filled fields ── */
+function countFilled() {
+  let n = 0;
+  if (fType.value !== '') n++;
+  if (fRole.value.trim()) n++;
+  if (fAudience.value.trim()) n++;
+  if (fGoal.value.trim()) n++;
+  if (fTopics.value.trim()) n++;
+  if (fConstraints.value.trim()) n++;
+  return n;
+}
+
+/* ── Completeness messages ── */
+const COMP_MSGS = [
+  'Start by choosing your meeting type',
+  'Add more detail for a stronger prompt',
+  'Getting there \u2014 who\'s in the room?',
+  'Halfway \u2014 what\'s the main goal?',
+  'Good shape \u2014 what topics need covering?',
+  'Strong prompt. Add constraints to make it sharper.',
+  'This prompt has everything the AI needs. Ready to use.'
+];
+
+/* ── Update everything ── */
+function update() {
+  const filled = countFilled();
+  const assembled = assemble();
+
+  // Other text visibility
+  const otherText = $('fOtherType');
+  if (fType.value === 'other') {
+    otherText.classList.add('visible');
+    otherText.tabIndex = 1;
+  } else {
+    otherText.classList.remove('visible');
+    otherText.tabIndex = -1;
+  }
+
+  // Preview
+  if (filled === 0) {
+    preview.textContent = 'Choose a meeting type to start building your prompt.';
+    preview.classList.add('empty');
+  } else if (filled < 3) {
+    const remaining = 3 - filled;
+    preview.textContent = 'Add at least ' + (remaining === 1 ? 'one more detail' : 'two more details') + ' to generate a usable prompt.';
+    preview.classList.add('empty');
+  } else if (assembled) {
+    preview.textContent = assembled;
+    preview.classList.remove('empty');
+  } else {
+    preview.textContent = 'Start by choosing your meeting type.';
+    preview.classList.add('empty');
+  }
+
+  // Completeness bar
+  const pct = Math.round((filled / 6) * 100);
+  cBar.style.width = pct + '%';
+
+  // Checklist
+  checks.forEach(c => {
+    const fId = c.dataset.field;
+    const done = isFieldFilled(fId);
+    c.classList.toggle('done', done);
+    c.querySelector('.check-icon').innerHTML = done ? '&#10003;' : '&#9675;';
+  });
+
+  // Message
+  cMsg.textContent = COMP_MSGS[filled];
+
+  // Copy button: disabled until 3+ fields
+  copyBtn.disabled = filled < 3;
+  copyBtn.textContent = 'Copy prompt';
+  copyBtn.classList.remove('copied');
+
+  // Insights
+  if (filled >= 1 && !insightShown.first) {
+    insightShown.first = true;
+    showInsight(INSIGHTS.first);
+  }
+  if (isFieldFilled('fAudience') && !insightShown.audience) {
+    insightShown.audience = true;
+    showInsight(INSIGHTS.audience);
+  }
+  if (isFieldFilled('fGoal') && !insightShown.goal) {
+    insightShown.goal = true;
+    showInsight(INSIGHTS.goal);
+  }
+  if (filled >= 5 && !insightShown.five) {
+    insightShown.five = true;
+    showInsight(INSIGHTS.five);
+  }
+  if (filled >= 6 && !insightShown.six) {
+    insightShown.six = true;
+    showInsight(INSIGHTS.six);
+  }
+}
+
+function showInsight(text) {
+  insightEl.textContent = text;
+  insightEl.classList.remove('visible');
+  void insightEl.offsetWidth;
+  insightEl.classList.add('visible');
+}
+
+/* ── Typewriter fill ── */
+function typewriterFill(el, text, startDelay) {
+  return new Promise(resolve => {
+    el.value = '';
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      setTimeout(() => { el.value = text; update(); resolve(); }, startDelay);
+      return;
+    }
+    for (let i = 0; i < text.length; i++) {
+      setTimeout(() => {
+        el.value = text.slice(0, i + 1);
+        update();
+        if (i === text.length - 1) resolve();
+      }, startDelay + i * 20);
+    }
+  });
+}
+
+/* ── Build example dropdown ── */
+EXAMPLES.forEach(ex => {
+  const item = document.createElement('div');
+  item.className = 'dropdown-item';
+  item.textContent = ex.name;
+  item.setAttribute('role', 'menuitem');
+  item.tabIndex = 0;
+  item.addEventListener('click', () => {
+    closeDropdown();
+    // Set type immediately
+    fType.value = ex.type;
+    fOtherType.value = '';
+    update();
+
+    const pairs = [
+      [fRole, ex.role],
+      [fAudience, ex.audience],
+      [fGoal, ex.goal],
+      [fTopics, ex.topics],
+      [fConstraints, ex.constraints]
+    ];
+
+    let delay = 0;
+    pairs.forEach(([el, text]) => {
+      const charTime = text.length * 20 + 100;
+      typewriterFill(el, text, delay);
+      delay += charTime;
+    });
+  });
+  dropdownMenu.appendChild(item);
+});
+
+/* ── Mobile preview toggle ── */
+function checkMobileToggle() {
+  const isMobile = window.matchMedia('(max-width:600px)').matches;
+  if (isMobile) {
+    previewCard.classList.add('collapsed');
+    mobileToggleLabel.textContent = '&#9654; Tap to expand';
+  } else {
+    previewCard.classList.remove('collapsed');
+  }
+}
+
+/* ── Event listeners ── */
+fType.addEventListener('change', update);
+fOtherType.addEventListener('input', update);
+fRole.addEventListener('input', update);
+fAudience.addEventListener('input', update);
+fGoal.addEventListener('input', update);
+fTopics.addEventListener('input', update);
+fConstraints.addEventListener('input', update);
+
+copyBtn.addEventListener('click', () => {
+  const text = assemble();
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(() => {
+    copyBtn.textContent = 'Copied!';
+    copyBtn.classList.add('copied');
+    setTimeout(() => { copyBtn.textContent = 'Copy prompt'; copyBtn.classList.remove('copied'); }, 2000);
+  });
+});
+
+resetBtn.addEventListener('click', () => {
+  fType.value = '';
+  fOtherType.value = '';
+  fRole.value = '';
+  fAudience.value = '';
+  fGoal.value = '';
+  fTopics.value = '';
+  fConstraints.value = '';
+  insightShown = { first: false, audience: false, goal: false, five: false, six: false };
+  insightEl.classList.remove('visible');
+  update();
+});
+
+dropdownBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  dropdownMenu.classList.toggle('open');
+  dropdownBtn.setAttribute('aria-expanded', dropdownMenu.classList.contains('open'));
+});
+document.addEventListener('click', closeDropdown);
+function closeDropdown() {
+  dropdownMenu.classList.remove('open');
+  dropdownBtn.setAttribute('aria-expanded', 'false');
+}
+
+howToUseToggle.addEventListener('click', () => {
+  howToUse.classList.toggle('collapsed');
+});
+
+$('explainer').addEventListener('click', () => {
+  const el = $('explainer');
+  el.classList.toggle('collapsed');
+  el.setAttribute('aria-expanded', !el.classList.contains('collapsed'));
+});
+
+previewToggle.addEventListener('click', () => {
+  const isMobile = window.matchMedia('(max-width:600px)').matches;
+  if (!isMobile) return;
+  const collapsed = previewCard.classList.toggle('collapsed');
+  mobileToggleLabel.innerHTML = collapsed ? '&#9654; Tap to expand' : '&#9660; Tap to collapse';
+});
+
+window.addEventListener('resize', () => {
+  const isMobile = window.matchMedia('(max-width:600px)').matches;
+  if (!isMobile) {
+    previewCard.classList.remove('collapsed');
+  }
+});
+
+/* ── Init ── */
+checkMobileToggle();
+update();
+</script>
+</body>
+</html>

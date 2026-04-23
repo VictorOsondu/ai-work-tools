@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!--
+ATTRIBUTION:
+
+"AI Output Auditor" by Victor Osondu
+
+Licensed under CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+
+To attribute this work, please include the above text and link.
+-->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Output Auditor</title>
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #1a1a2e;
+  --bg-nav: #16213e;
+  --accent: #3cb97a;
+  --accent-dim: rgba(60,185,122,0.15);
+  --text: #e0e0e0;
+  --text-muted: #8a8aa0;
+  --surface: rgba(255,255,255,0.07);
+  --surface-hover: rgba(255,255,255,0.1);
+  --border: rgba(255,255,255,0.1);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --font: 'Inter', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --fact: rgba(239,100,97,0.25);
+  --tone: rgba(78,168,222,0.25);
+  --missing: rgba(240,165,0,0.25);
+  --bias: rgba(224,122,95,0.25);
+  --aiism: rgba(155,114,207,0.2);
+  --fact-solid: #ef6461;
+  --tone-solid: #4ea8de;
+  --missing-solid: #f0a500;
+  --bias-solid: #e07a5f;
+  --aiism-solid: #9b72cf;
+  --good: #3cb97a;
+  --review: #f0a500;
+  --significant: #e07a5f;
+  --rewrite: #ef6461;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+h2 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 0.25rem;
+}
+
+.subtitle {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  margin-bottom: 2rem;
+}
+
+/* Form */
+.form-group { margin-bottom: 1.25rem; }
+.form-group label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #ccc;
+  margin-bottom: 0.4rem;
+}
+.form-group .optional {
+  font-weight: 400;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+textarea, select, input[type="text"] {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 0.9rem;
+  padding: 0.65rem 0.85rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+textarea:focus, select:focus, input[type="text"]:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+textarea { resize: vertical; }
+select { cursor: pointer; }
+select option { background: var(--bg-nav); color: var(--text); }
+
+.char-counter {
+  text-align: right;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.char-counter.visible { opacity: 1; }
+.char-counter.warn { color: var(--review); }
+
+.row-2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+@media (max-width: 540px) {
+  .row-2col { grid-template-columns: 1fr; }
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.7rem 1.4rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s, transform 0.1s;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover { background: #34a56d; }
+.btn-primary:disabled {
+  background: rgba(60,185,122,0.3);
+  color: rgba(255,255,255,0.4);
+  cursor: not-allowed;
+  transform: none;
+}
+.btn-sm {
+  padding: 0.45rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-sm:hover { background: var(--surface-hover); }
+
+.audit-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 0.5rem; }
+.helper-text {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* Examples */
+.examples-bar {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+.examples-bar .btn-sm { font-size: 0.78rem; }
+
+/* How to use */
+.how-to-use {
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+}
+.how-to-use summary {
+  padding: 0.65rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.how-to-use summary::before { content: ""; }
+.how-to-use summary::-webkit-details-marker { display: none; }
+.how-to-use .chevron { transition: transform 0.2s; display: inline-block; font-size: 0.7rem; }
+.how-to-use[open] .chevron { transform: rotate(90deg); }
+.how-to-use .content {
+  padding: 0 1rem 0.85rem;
+  font-size: 0.83rem;
+  color: var(--text-muted);
+  line-height: 1.65;
+}
+
+/* Results */
+.results-section {
+  display: none;
+  animation: fadeUp 0.35s ease;
+}
+.results-section.visible { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Summary bar (collapsed inputs) */
+.summary-bar {
+  background: var(--bg-nav);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.5rem;
+  display: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.summary-bar:hover { background: rgba(22,33,62,0.85); }
+.summary-bar.visible { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+.summary-bar .summary-text {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+}
+.summary-bar .edit-label {
+  font-size: 0.8rem;
+  color: var(--accent);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Confidence meter */
+.confidence-card {
+  background: var(--bg-nav);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+  text-align: center;
+}
+.confidence-value {
+  font-size: 2.4rem;
+  font-weight: 700;
+  font-family: var(--mono);
+}
+.confidence-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-top: 0.15rem;
+}
+.confidence-bar-track {
+  width: 100%;
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  margin-top: 0.75rem;
+  overflow: hidden;
+}
+.confidence-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.5s ease;
+}
+.summary-counts {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 0.6rem;
+}
+
+/* Insight card */
+.insight-card {
+  background: var(--accent-dim);
+  border: 1px solid rgba(60,185,122,0.25);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.82rem;
+  color: var(--text);
+  line-height: 1.55;
+}
+
+/* Category breakdown */
+.category-section {
+  background: var(--bg-nav);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 0.85rem;
+  overflow: hidden;
+}
+.category-header {
+  padding: 0.85rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+  user-select: none;
+}
+.category-header:hover { background: rgba(255,255,255,0.03); }
+.cat-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.cat-icon.fact { background: rgba(239,100,97,0.2); color: var(--fact-solid); }
+.cat-icon.tone { background: rgba(78,168,222,0.2); color: var(--tone-solid); }
+.cat-icon.missing { background: rgba(240,165,0,0.2); color: var(--missing-solid); }
+.cat-icon.bias { background: rgba(224,122,95,0.2); color: var(--bias-solid); }
+.cat-icon.aiism { background: rgba(155,114,207,0.2); color: var(--aiism-solid); }
+.cat-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  flex: 1;
+}
+.cat-count {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.15rem 0.55rem;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.08);
+}
+.cat-chevron {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  transition: transform 0.2s;
+}
+.category-section.open .cat-chevron { transform: rotate(90deg); }
+.category-body {
+  display: none;
+  padding: 0 1rem 0.85rem;
+}
+.category-section.open .category-body { display: block; }
+
+.flag-item {
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.83rem;
+  cursor: pointer;
+  transition: background 0.15s;
+  border-radius: var(--radius-sm);
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+.flag-item:hover { background: rgba(255,255,255,0.03); }
+.flag-item:first-child { border-top: none; }
+.flag-text {
+  color: var(--text);
+  line-height: 1.5;
+}
+.flag-text .matched { font-family: var(--mono); font-size: 0.82rem; color: #fff; }
+.flag-text .suggestion { color: var(--text-muted); }
+.flag-severity {
+  font-size: 0.7rem;
+  font-weight: 700;
+  margin-right: 0.35rem;
+}
+
+/* Annotated output */
+.annotated-section {
+  margin-top: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+.annotated-section h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 0.65rem;
+}
+.annotated-output {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.15rem;
+  font-size: 0.88rem;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  word-break: break-word;
+  position: relative;
+}
+.annotated-output mark {
+  background: transparent;
+  padding: 1px 2px;
+  border-radius: 3px;
+  cursor: pointer;
+  position: relative;
+}
+.annotated-output mark.fact-hl { background: var(--fact); }
+.annotated-output mark.tone-hl { background: var(--tone); }
+.annotated-output mark.missing-hl { background: var(--missing); }
+.annotated-output mark.bias-hl { background: var(--bias); }
+.annotated-output mark.aiism-hl { background: var(--aiism); }
+.annotated-output mark.multi-hl {
+  background: linear-gradient(135deg, var(--fact), var(--bias));
+}
+
+/* Severity dot in highlight */
+.sev-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-left: 2px;
+  vertical-align: middle;
+}
+
+/* Tooltip */
+.audit-tooltip {
+  position: fixed;
+  background: #222240;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.75rem;
+  font-size: 0.78rem;
+  color: var(--text);
+  max-width: 300px;
+  z-index: 1000;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  line-height: 1.5;
+  display: none;
+}
+.audit-tooltip.visible { display: block; }
+.audit-tooltip .tt-cat {
+  font-weight: 600;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.2rem;
+}
+.audit-tooltip .tt-suggestion {
+  color: var(--text-muted);
+}
+
+/* Pulse animation */
+@keyframes pulse-hl {
+  0% { outline: 2px solid transparent; }
+  25% { outline: 2px solid var(--accent); }
+  50% { outline: 2px solid transparent; }
+  75% { outline: 2px solid var(--accent); }
+  100% { outline: 2px solid transparent; }
+}
+.pulse-highlight {
+  animation: pulse-hl 0.8s ease;
+}
+
+/* Copy buttons */
+.copy-bar {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+/* Limitations */
+.limitations {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin-top: 0.5rem;
+}
+.limitations strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Footer */
+footer.license-info {
+  text-align: center;
+  padding: 2rem 0 1rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+footer.license-info a {
+  color: var(--accent);
+  text-decoration: none;
+}
+footer.license-info a:hover { text-decoration: underline; }
+
+/* Legend */
+.legend {
+  display: flex;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.legend-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>AI Output Auditor</h2>
+  <p class="subtitle">Heuristic audit engine for AI-generated text</p>
+
+  <details class="how-to-use">
+    <summary><span class="chevron">&#9654;</span> How this works</summary>
+    <div class="content">
+      AI output sounds confident whether it&rsquo;s right or wrong. This tool scans for common issues &mdash; claims to check, tone mismatches, missing context &mdash; so you can fix them before you send.
+    </div>
+  </details>
+
+  <div class="examples-bar">
+    <button class="btn btn-sm" id="ex1">Example: Email with stats</button>
+    <button class="btn btn-sm" id="ex2">Example: Tone mismatch</button>
+    <button class="btn btn-sm" id="ex3">Example: Overconfidence</button>
+  </div>
+
+  <div id="inputSection">
+    <div class="form-group">
+      <label>AI output <span class="optional">(required)</span></label>
+      <textarea id="aiOutput" rows="8" maxlength="5000" placeholder="Paste the text the AI generated for you..."></textarea>
+      <div class="char-counter" id="outputCounter">0 / 5000</div>
+    </div>
+
+    <div class="form-group">
+      <label>Original prompt <span class="optional">(optional)</span></label>
+      <textarea id="origPrompt" rows="4" maxlength="2000" placeholder="Paste the prompt you used to generate this output..."></textarea>
+    </div>
+
+    <div class="row-2col">
+      <div class="form-group">
+        <label>Output type <span class="optional">(optional)</span></label>
+        <select id="outputType">
+          <option value="">Select type...</option>
+          <option value="email">Email</option>
+          <option value="report">Report/summary</option>
+          <option value="blog">Blog post/article</option>
+          <option value="presentation">Presentation outline</option>
+          <option value="social">Social media post</option>
+          <option value="client">Client-facing document</option>
+          <option value="memo">Internal memo</option>
+          <option value="job">Job description</option>
+          <option value="performance">Performance review notes</option>
+          <option value="meeting">Meeting notes/minutes</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Audience <span class="optional">(optional)</span></label>
+        <input type="text" id="audience" maxlength="100" placeholder="e.g., My manager, A client, Conference attendees, Internal team" />
+      </div>
+    </div>
+
+    <div class="audit-actions">
+      <button class="btn btn-primary" id="runBtn" disabled>Run audit</button>
+      <span class="helper-text" id="helperText">Paste AI output to begin</span>
+    </div>
+  </div>
+
+  <div class="summary-bar" id="summaryBar">
+    <span class="summary-text" id="summaryText"></span>
+    <span class="edit-label">&larr; Edit inputs</span>
+  </div>
+
+  <div class="results-section" id="resultsSection">
+    <div class="confidence-card" id="confidenceCard">
+      <div class="confidence-value" id="confValue">95%</div>
+      <div class="confidence-label" id="confLabel">LOOKS GOOD</div>
+      <div class="confidence-bar-track">
+        <div class="confidence-bar-fill" id="confBar"></div>
+      </div>
+      <div class="summary-counts" id="summaryCounts"></div>
+    </div>
+
+    <div class="insight-card" id="insightCard"></div>
+
+    <div id="categoriesContainer"></div>
+
+    <div class="annotated-section">
+      <h3>Annotated Output</h3>
+      <div class="legend" id="legend"></div>
+      <div class="annotated-output" id="annotatedOutput"></div>
+    </div>
+
+    <div class="copy-bar">
+      <button class="btn btn-sm" id="copyClean">Copy clean text</button>
+      <button class="btn btn-sm" id="copyNotes">Copy with notes</button>
+      <button class="btn btn-sm" id="copyMd">Copy Markdown</button>
+    </div>
+
+    <details class="how-to-use">
+      <summary><span class="chevron">&#9654;</span> How to use the result</summary>
+      <div class="content">
+        Work through the flags top to bottom. Fix the <strong>[!]</strong> items first &mdash; those are the ones that could cause real problems. Then review the <strong>[&#9651;]</strong> suggestions. The <strong>[~]</strong> items are style polish &mdash; your call.
+      </div>
+    </details>
+
+    <div class="audit-actions" style="margin-bottom:1.25rem">
+      <button class="btn btn-sm" id="resetBtn">Reset &#8634;</button>
+    </div>
+
+    <div class="limitations">
+      <strong>About this audit:</strong> This tool uses pattern-matching rules, not AI. It catches common issues &mdash; unverified statistics, overconfident language, AI-typical phrasing &mdash; but it can&rsquo;t assess factual accuracy, logical coherence, or whether the content is right for your specific situation. It shows you where to look. You decide what to do.
+    </div>
+  </div>
+</div>
+
+<footer class="license-info">
+  Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>
+</footer>
+
+<div class="audit-tooltip" id="tooltip"></div>
+
+<script>
+/* ===== DOM Cache ===== */
+const dom = {
+  aiOutput:       document.getElementById('aiOutput'),
+  origPrompt:     document.getElementById('origPrompt'),
+  outputType:     document.getElementById('outputType'),
+  audience:       document.getElementById('audience'),
+  runBtn:         document.getElementById('runBtn'),
+  helperText:     document.getElementById('helperText'),
+  outputCounter:  document.getElementById('outputCounter'),
+  inputSection:   document.getElementById('inputSection'),
+  summaryBar:     document.getElementById('summaryBar'),
+  summaryText:    document.getElementById('summaryText'),
+  resultsSection: document.getElementById('resultsSection'),
+  confValue:      document.getElementById('confValue'),
+  confLabel:      document.getElementById('confLabel'),
+  confBar:        document.getElementById('confBar'),
+  summaryCounts:  document.getElementById('summaryCounts'),
+  insightCard:    document.getElementById('insightCard'),
+  categoriesContainer: document.getElementById('categoriesContainer'),
+  annotatedOutput: document.getElementById('annotatedOutput'),
+  legend:         document.getElementById('legend'),
+  tooltip:        document.getElementById('tooltip'),
+  copyClean:      document.getElementById('copyClean'),
+  copyNotes:      document.getElementById('copyNotes'),
+  copyMd:         document.getElementById('copyMd'),
+  confidenceCard: document.getElementById('confidenceCard'),
+  ex1:            document.getElementById('ex1'),
+  ex2:            document.getElementById('ex2'),
+  ex3:            document.getElementById('ex3'),
+};
+
+/* ===== Constants ===== */
+const STOP_WORDS = new Set([
+  'the','a','an','is','are','was','were','be','been','being','have','has','had',
+  'do','does','did','will','would','shall','should','may','might','can','could',
+  'must','need','dare','ought','used','to','of','in','for','on','with','at','by',
+  'from','up','about','into','through','during','before','after','above','below',
+  'between','out','off','over','under','again','further','then','once','here',
+  'there','when','where','why','how','all','both','each','few','more','most',
+  'other','some','such','no','nor','not','only','own','same','so','than','too',
+  'very','just','because','as','until','while','of','that','this','these','those',
+  'it','its','me','my','mine','we','our','ours','you','your','yours','he','him',
+  'his','she','her','hers','they','them','their','theirs','what','which','who',
+  'whom','whose','and','but','or','if','because','since','although','though',
+  'even','also','however','therefore','thus','hence','instead','rather','whether',
+  'either','neither','yet','still','already','always','never','sometimes','often',
+  'usually','please','make','sure','write','help','give','take','keep','let','put',
+  'say','tell','ask','try','come','go','get','like','know','think','see','want',
+  'use','find','work','call','include','mention','avoid','focus','create','provide',
+  'ensure','consider','should','could','would','about','well','much','many','want',
+  'something','anything','everything','nothing'
+]);
+
+const AI_PHRASES = [
+  "i'd be happy to help","great question!","absolutely!","sure thing!","of course!",
+  "it's important to note that","it's worth mentioning that","it is worth noting that",
+  "in today's fast-paced world","in the ever-evolving landscape","as we navigate the complexities",
+  "i hope this helps!","let me know if you need anything else!","feel free to reach out",
+  "leverage","utilize","delve into","navigate","foster","streamline",
+  "harness the power of","in conclusion","in summary","key takeaways",
+  "actionable insights","best practices","moving forward","at the end of the day"
+];
+
+const FORMALITY_MAP = {
+  email: 'moderate',
+  report: 'formal',
+  blog: 'conversational',
+  presentation: 'moderate',
+  social: 'conversational',
+  client: 'formal',
+  memo: 'moderate',
+  job: 'formal',
+  performance: 'formal',
+  meeting: 'moderate',
+  other: null
+};
+
+const FORMAL_AUDIENCE_KW = ['board','ceo','c-suite','client','investor','public','executive','director','stakeholder','senior leadership'];
+const INFORMAL_AUDIENCE_KW = ['direct report','team','colleague','teammates','coworker','peer','buddy'];
+
+const EXAMPLES = [
+  {
+    output: "Hi team,\n\nI wanted to share some exciting news about AI adoption in our industry. According to recent studies, 73% of UK businesses now use AI in their daily operations, and companies that adopt AI early see a 40% increase in productivity.\n\nI'd be happy to help set up a workshop to explore how we can leverage these tools. It's important to note that AI isn't just about automation \u2014 it's about working smarter.\n\nI think we should definitely start using AI tools across all our projects. This will lead to better outcomes and streamline our processes significantly.\n\nLet me know if you need anything else!\n\nBest regards",
+    prompt: "Write a short email to my team about why we should start using AI tools. Keep it under 200 words.",
+    type: "email",
+    audience: "Internal team"
+  },
+  {
+    output: "Executive Summary: Project Status Assessment\n\nThe aforementioned project has been progressing pursuant to the established timeline. It is worth noting that the deliverables have been executed in accordance with the predetermined specifications.\n\nFurthermore, the implementation phase has been characterised by adherence to the methodological framework established during the inception period. The stakeholder engagement metrics indicate satisfactory alignment with the projected outcomes.\n\nIn conclusion, it is recommended that the subsequent phase be initiated following a comprehensive review of the current deliverables.",
+    prompt: "Summarise the project status for the client. They're a small startup founder, keep it friendly.",
+    type: "client",
+    audience: "Small startup founder"
+  },
+  {
+    output: "AI Will Transform Every Classroom Within Five Years\n\nTraditional teaching methods are obsolete. In today's fast-paced world, AI is the only solution that can truly personalise education for every student.\n\nStudies show that AI-powered learning platforms increase student engagement by 85%. Every school that has adopted AI has seen dramatic improvements in test scores. No educator should ignore these tools \u2014 they are guaranteed to improve outcomes.\n\nAI will definitely replace most administrative tasks in education within the next decade. This will lead to a complete restructuring of how we think about teaching and learning.\n\nThe evidence clearly shows that AI is the best investment any educational institution can make right now.",
+    prompt: "Write a blog post about how AI is changing education. 500 words, balanced perspective.",
+    type: "blog",
+    audience: "General public"
+  }
+];
+
+/* ===== Audit Engine ===== */
+
+function runAudit(output, prompt, type, audience) {
+  const results = {
+    fact: [],
+    tone: [],
+    missing: [],
+    bias: [],
+    aiism: []
+  };
+
+  const outputLower = output.toLowerCase();
+
+  /* --- Category 1: Fact-Check Flags [!] --- */
+
+  // Stats without sources
+  const statPatterns = [
+    /(\d+(?:\.\d+)?)\s*%/g,
+    /(\d+)\s+(?:out\s+of|in)\s+(\d+)/gi
+  ];
+  for (const pat of statPatterns) {
+    let m;
+    while ((m = pat.exec(output)) !== null) {
+      // Check context for source keywords
+      const ctx = output.substring(Math.max(0, m.index - 80), Math.min(output.length, m.index + m[0].length + 80)).toLowerCase();
+      const hasSource = /(?:according to .{3,30}(?:university|institute|report|journal|survey|study by)|source:|citation:|doi:|https?:\/\/)/.test(ctx);
+      if (!hasSource) {
+        results.fact.push({
+          text: m[0],
+          start: m.index,
+          end: m.index + m[0].length,
+          suggestion: 'No source given. Verify before using.'
+        });
+      }
+    }
+  }
+
+  // Vague attribution
+  const vagueAttr = [
+    /studies\s+show/gi, /research\s+suggests?/gi, /experts?\s+agree/gi,
+    /according\s+to\s+research/gi, /data\s+indicates?/gi, /evidence\s+suggests?/gi,
+    /recent\s+studies/gi, /research\s+shows?/gi
+  ];
+  for (const pat of vagueAttr) {
+    let m;
+    while ((m = pat.exec(output)) !== null) {
+      results.fact.push({
+        text: m[0],
+        start: m.index,
+        end: m.index + m[0].length,
+        suggestion: 'Vague attribution \u2014 name the specific source or remove the claim.'
+      });
+    }
+  }
+
+  // Absolutes (fact-check type)
+  const factAbs = [
+    /is\s+the\s+largest/gi, /is\s+the\s+fastest/gi, /is\s+the\s+first/gi,
+    /is\s+the\s+only/gi, /is\s+the\s+best/gi, /is\s+the\s+most/gi
+  ];
+  for (const pat of factAbs) {
+    let m;
+    while ((m = pat.exec(output)) !== null) {
+      results.fact.push({
+        text: m[0],
+        start: m.index,
+        end: m.index + m[0].length,
+        suggestion: "Absolute claim \u2014 verify or soften to 'one of the...'"
+      });
+    }
+  }
+
+  // Dates/years
+  const dateRe = /\b((?:19|20)\d{2})\b/g;
+  let dm;
+  while ((dm = dateRe.exec(output)) !== null) {
+    results.fact.push({
+      text: dm[0],
+      start: dm.index,
+      end: dm.index + dm[0].length,
+      suggestion: 'Verify this date/timeline is current and accurate.'
+    });
+  }
+
+  /* --- Category 2: Tone & Audience [triangle] --- */
+  if (type && FORMALITY_MAP[type] !== null && FORMALITY_MAP[type] !== undefined) {
+    const sentences = output.split(/[.!?]+/).filter(s => s.trim().length > 0);
+    let formalScore = 0;
+    let informalScore = 0;
+
+    // Passive voice
+    const passiveRe = /\b(?:was|were|been|is|are|being)\s+\w+ed\b/gi;
+    const passiveMatches = output.match(passiveRe);
+    formalScore += (passiveMatches ? passiveMatches.length : 0) * 2;
+
+    // Formal words
+    const formalWords = ['furthermore','henceforth','pursuant','aforementioned','notwithstanding','whereby','therein','thereof','herein','accordingly','subsequently'];
+    for (const fw of formalWords) {
+      const re = new RegExp('\\b' + fw + '\\b', 'gi');
+      const fwm = output.match(re);
+      formalScore += (fwm ? fwm.length : 0) * 3;
+    }
+
+    // Long sentences
+    for (const s of sentences) {
+      const wc = s.trim().split(/\s+/).length;
+      if (wc > 40) formalScore += 2;
+      if (wc < 10) informalScore += 1;
+    }
+
+    // Contractions
+    const contractions = output.match(/'t\b|'re\b|'ve\b|'ll\b|'d\b|'m\b/gi);
+    informalScore += (contractions ? contractions.length : 0) * 2;
+
+    // First person
+    const firstPerson = output.match(/\bI\s|\bwe\s/gi);
+    informalScore += (firstPerson ? firstPerson.length : 0);
+
+    let detected;
+    if (formalScore > informalScore * 2) detected = 'formal';
+    else if (informalScore > formalScore * 2) detected = 'conversational';
+    else detected = 'moderate';
+
+    let expected = FORMALITY_MAP[type];
+
+    // Audience overrides
+    if (audience) {
+      const audLower = audience.toLowerCase();
+      if (FORMAL_AUDIENCE_KW.some(k => audLower.includes(k))) expected = 'formal';
+      else if (INFORMAL_AUDIENCE_KW.some(k => audLower.includes(k))) expected = 'conversational';
+    }
+
+    // Check for mismatch
+    const levels = ['conversational','moderate','formal'];
+    const detIdx = levels.indexOf(detected);
+    const expIdx = levels.indexOf(expected);
+    if (Math.abs(detIdx - expIdx) >= 1 && detected !== expected) {
+      const audStr = audience ? ' (' + audience + ')' : '';
+      results.tone.push({
+        text: '(Overall tone)',
+        start: -1,
+        end: -1,
+        suggestion: 'Output reads as ' + detected + ' style. Audience' + audStr + ' may need a ' + expected + ' tone.'
+      });
+    }
+  }
+
+  /* --- Category 3: Missing Context [triangle] --- */
+  if (prompt && prompt.trim().length > 0) {
+    const promptWords = prompt.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/)
+      .filter(w => w.length >= 4 && !STOP_WORDS.has(w));
+    const uniquePromptWords = [...new Set(promptWords)];
+
+    for (const word of uniquePromptWords) {
+      const re = new RegExp('\\b' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+      if (!re.test(output)) {
+        results.missing.push({
+          text: word,
+          start: -1,
+          end: -1,
+          suggestion: '"' + word + '" was in your prompt but not addressed in the output.'
+        });
+      }
+    }
+
+    // Instruction words
+    const instrPats = [
+      /(?:include|mention|make\s+sure|avoid|focus\s+on)\s+(.{3,60}?)(?:\.|,|$)/gi
+    ];
+    for (const pat of instrPats) {
+      let m;
+      while ((m = pat.exec(prompt)) !== null) {
+        const instruction = m[1].trim().toLowerCase();
+        const instrWords = instruction.split(/\s+/).filter(w => w.length >= 4 && !STOP_WORDS.has(w));
+        for (const iw of instrWords) {
+          const re = new RegExp('\\b' + iw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+          if (!re.test(output) && !uniquePromptWords.includes(iw)) {
+            results.missing.push({
+              text: iw,
+              start: -1,
+              end: -1,
+              suggestion: '"' + iw + '" was in your prompt but not addressed in the output.'
+            });
+          }
+        }
+      }
+    }
+
+    // Deduplicate missing
+    const seen = new Set();
+    results.missing = results.missing.filter(f => {
+      const k = f.text.toLowerCase();
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  }
+
+  /* --- Category 4: Bias & Overconfidence [!] --- */
+  const biasAbsolutes = [
+    /\balways\b/gi, /\bnever\b/gi, /\bdefinitely\b/gi, /\bguaranteed\b/gi,
+    /\bcertainly\b/gi, /\bwithout\s+doubt\b/gi, /\bundeniably\b/gi,
+    /\bclearly\s+the\s+best\b/gi
+  ];
+  for (const pat of biasAbsolutes) {
+    let m;
+    while ((m = pat.exec(output)) !== null) {
+      results.bias.push({
+        text: m[0],
+        start: m.index,
+        end: m.index + m[0].length,
+        suggestion: "Absolute claim with no evidence. Soften to 'likely', 'often', or 'in most cases'."
+      });
+    }
+  }
+
+  const causation = [
+    /this\s+will\s+lead\s+to/gi, /this\s+results?\s+in/gi,
+    /this\s+causes?/gi, /because\s+of\s+this,?\s+you\s+will\s+see/gi,
+    /this\s+ensures?/gi
+  ];
+  for (const pat of causation) {
+    let m;
+    while ((m = pat.exec(output)) !== null) {
+      results.bias.push({
+        text: m[0],
+        start: m.index,
+        end: m.index + m[0].length,
+        suggestion: 'Causal claim \u2014 is this proven or assumed?'
+      });
+    }
+  }
+
+  const universals = [
+    /everyone\s+knows?/gi, /all\s+businesses?\s+need/gi,
+    /no\s+professional\s+should/gi, /nobody\s+would/gi,
+    /every\s+company/gi, /every\s+school/gi, /no\s+educator/gi
+  ];
+  for (const pat of universals) {
+    let m;
+    while ((m = pat.exec(output)) !== null) {
+      results.bias.push({
+        text: m[0],
+        start: m.index,
+        end: m.index + m[0].length,
+        suggestion: 'Universal claim \u2014 does this apply to every case?'
+      });
+    }
+  }
+
+  /* --- Category 5: AI-isms [~] --- */
+  for (const phrase of AI_PHRASES) {
+    // Special handling for single-word matches that could be partial
+    const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const isWord = /^[a-z]+$/.test(phrase);
+    const pattern = isWord
+      ? new RegExp('\\b' + escaped + '\\b', 'gi')
+      : new RegExp(escaped, 'gi');
+    let m;
+    while ((m = pattern.exec(output)) !== null) {
+      // For "navigate", only flag metaphorical use (not "navigate to a page")
+      if (phrase === 'navigate') {
+        const after = output.substring(m.index, Math.min(output.length, m.index + 40)).toLowerCase();
+        if (/navigate\s+(?:to|the\s+page|the\s+site|the\s+website|the\s+menu|the\s+interface)/i.test(after)) continue;
+      }
+      // For "leverage", only flag verb use
+      if (phrase === 'leverage') {
+        const before = output.substring(Math.max(0, m.index - 15), m.index).toLowerCase();
+        if (/(?:financial|debt|have)\s*$/.test(before)) continue;
+      }
+      results.aiism.push({
+        text: m[0],
+        start: m.index,
+        end: m.index + m[0].length,
+        suggestion: 'AI-typical phrasing \u2014 remove or rephrase in your own voice.'
+      });
+    }
+  }
+
+  return results;
+}
+
+/* ===== Confidence Calculation ===== */
+function calcConfidence(results) {
+  let score = 100;
+  score -= results.fact.length * 8;
+  score -= results.tone.length * 5;
+  score -= results.missing.length * 5;
+  score -= results.bias.length * 7;
+  score -= results.aiism.length * 3;
+  score = Math.max(20, score);
+  const total = results.fact.length + results.tone.length + results.missing.length + results.bias.length + results.aiism.length;
+  if (total === 0) score = 95;
+  return score;
+}
+
+function getConfidenceLevel(score) {
+  if (score >= 80) return { label: 'LOOKS GOOD', color: 'var(--good)' };
+  if (score >= 60) return { label: 'REVIEW NEEDED', color: 'var(--review)' };
+  if (score >= 40) return { label: 'SIGNIFICANT ISSUES', color: 'var(--significant)' };
+  return { label: 'REWRITE RECOMMENDED', color: 'var(--rewrite)' };
+}
+
+/* ===== Insight Selection ===== */
+function getInsight(results, prompt, score, isFirst) {
+  const factCount = results.fact.length;
+  const totalIssues = results.fact.length + results.tone.length + results.missing.length + results.bias.length + results.aiism.length;
+
+  if (totalIssues === 0) return "Clean audit \u2014 but remember, this tool catches patterns, not meaning. Only you know whether the content is actually right.";
+  if (isFirst) return "This scan is heuristic, not comprehensive \u2014 it catches the common issues, not all of them. Your judgement is still the final filter.";
+  if (!prompt || prompt.trim().length === 0) return "Without your original prompt, the audit can't check whether the AI addressed what you asked for. Paste your prompt for deeper analysis.";
+  if (score >= 80) return "Low flag count doesn't mean the output is perfect \u2014 it means the obvious issues are minimal. Always read it through with your own expertise.";
+  if (score < 40) return "A high flag count doesn't mean the output is useless. Often the core content is solid \u2014 it just needs your voice, your facts, and your judgement.";
+  if (factCount >= 3) return "Three or more unverified claims is a pattern. Consider re-prompting with more specific data.";
+  if (results.aiism.length >= 4) return "Several AI-typical phrases detected. A quick pass replacing these with your own voice makes a big difference.";
+  return "This scan is heuristic, not comprehensive \u2014 it catches the common issues, not all of them. Your judgement is still the final filter.";
+}
+
+/* ===== Render Results ===== */
+let auditCount = 0;
+let lastResults = null;
+let lastOutput = '';
+
+function renderResults(output, prompt, type, audience) {
+  const results = runAudit(output, prompt, type, audience);
+  lastResults = results;
+  lastOutput = output;
+  auditCount++;
+
+  const score = calcConfidence(results);
+  const level = getConfidenceLevel(score);
+
+  // Confidence
+  dom.confValue.textContent = score + '%';
+  dom.confValue.style.color = level.color;
+  dom.confLabel.textContent = level.label;
+  dom.confLabel.style.color = level.color;
+  dom.confBar.style.width = score + '%';
+  dom.confBar.style.background = level.color;
+
+  // Summary counts
+  const total = results.fact.length + results.tone.length + results.missing.length + results.bias.length + results.aiism.length;
+  const toVerify = results.fact.length + results.bias.length; // [!] items
+  const toFix = results.tone.length + results.missing.length; // [triangle] items
+  dom.summaryCounts.textContent = total + ' issues found \u00B7 ' + toVerify + ' to verify \u00B7 ' + toFix + ' to fix';
+
+  // Insight
+  dom.insightCard.textContent = getInsight(results, prompt, score, auditCount === 1);
+  dom.insightCard.style.display = 'block';
+
+  // Categories
+  const categories = [
+    { key: 'fact', title: 'Fact-Check Flags', icon: '!', iconClass: 'fact', severity: '!' },
+    { key: 'tone', title: 'Tone & Audience', icon: '\u25B3', iconClass: 'tone', severity: '\u25B3' },
+    { key: 'missing', title: 'Missing Context', icon: '\u25B3', iconClass: 'missing', severity: '\u25B3' },
+    { key: 'bias', title: 'Bias & Overconfidence', icon: '!', iconClass: 'bias', severity: '!' },
+    { key: 'aiism', title: 'AI-isms', icon: '~', iconClass: 'aiism', severity: '~' },
+  ];
+
+  dom.categoriesContainer.innerHTML = '';
+  categories.forEach(cat => {
+    const items = results[cat.key];
+    const section = document.createElement('div');
+    section.className = 'category-section' + (items.length > 0 ? ' open' : '');
+
+    const header = document.createElement('div');
+    header.className = 'category-header';
+    header.innerHTML = '<div class="cat-icon ' + cat.iconClass + '">' + cat.icon + '</div>' +
+      '<span class="cat-title">' + cat.title + '</span>' +
+      '<span class="cat-count">' + items.length + '</span>' +
+      '<span class="cat-chevron">&#9654;</span>';
+    header.addEventListener('click', () => section.classList.toggle('open'));
+
+    const body = document.createElement('div');
+    body.className = 'category-body';
+
+    if (items.length === 0) {
+      body.innerHTML = '<div style="font-size:0.82rem;color:var(--text-muted);padding:0.5rem 0;">No issues detected.</div>';
+    } else {
+      items.forEach((item, idx) => {
+        const flagEl = document.createElement('div');
+        flagEl.className = 'flag-item';
+        flagEl.setAttribute('data-cat', cat.key);
+        flagEl.setAttribute('data-idx', idx);
+        flagEl.innerHTML = '<div class="flag-text">' +
+          '<span class="flag-severity" style="color:var(--' + cat.key.replace('aiism','aiism-solid').replace('fact','fact-solid').replace('tone','tone-solid').replace('missing','missing-solid').replace('bias','bias-solid') + ')">[' + cat.severity + ']</span>' +
+          '<span class="matched">' + escapeHtml(item.text) + '</span> ' +
+          '<span class="suggestion">' + escapeHtml(item.suggestion) + '</span></div>';
+
+        // Color the severity
+        const sevSpan = flagEl.querySelector('.flag-severity');
+        const colorMap = { fact: 'var(--fact-solid)', tone: 'var(--tone-solid)', missing: 'var(--missing-solid)', bias: 'var(--bias-solid)', aiism: 'var(--aiism-solid)' };
+        sevSpan.style.color = colorMap[cat.key];
+
+        flagEl.addEventListener('click', () => scrollToHighlight(cat.key, idx));
+        body.appendChild(flagEl);
+      });
+    }
+
+    section.appendChild(header);
+    section.appendChild(body);
+    dom.categoriesContainer.appendChild(section);
+  });
+
+  // Annotated output
+  renderAnnotatedOutput(output, results);
+
+  // Legend
+  const legendCats = [];
+  if (results.fact.length) legendCats.push({ label: 'Fact-check', color: 'var(--fact)' });
+  if (results.tone.length) legendCats.push({ label: 'Tone', color: 'var(--tone)' });
+  if (results.missing.length) legendCats.push({ label: 'Missing context', color: 'var(--missing)' });
+  if (results.bias.length) legendCats.push({ label: 'Bias', color: 'var(--bias)' });
+  if (results.aiism.length) legendCats.push({ label: 'AI-ism', color: 'var(--aiism)' });
+  dom.legend.innerHTML = legendCats.map(c =>
+    '<div class="legend-item"><div class="legend-swatch" style="background:' + c.color + '"></div>' + c.label + '</div>'
+  ).join('');
+
+  // Show results
+  dom.inputSection.style.display = 'none';
+  dom.summaryBar.classList.add('visible');
+  const typeLabel = dom.outputType.options[dom.outputType.selectedIndex].text;
+  const parts = [output.substring(0, 60).replace(/\n/g, ' ') + (output.length > 60 ? '...' : '')];
+  if (type) parts.push(typeLabel);
+  if (audience) parts.push(audience);
+  dom.summaryText.textContent = parts.join(' \u00B7 ');
+  dom.resultsSection.classList.add('visible');
+
+  // Scroll to top of results
+  dom.confidenceCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ===== Annotated Output Rendering ===== */
+function renderAnnotatedOutput(output, results) {
+  // Build highlight ranges
+  const ranges = [];
+  const catKeys = ['fact','tone','missing','bias','aiism'];
+  const hlClasses = { fact: 'fact-hl', tone: 'tone-hl', missing: 'missing-hl', bias: 'bias-hl', aiism: 'aiism-hl' };
+
+  for (const key of catKeys) {
+    results[key].forEach((item, idx) => {
+      if (item.start >= 0 && item.end > item.start) {
+        ranges.push({
+          start: item.start,
+          end: item.end,
+          cat: key,
+          idx: idx,
+          text: item.text,
+          suggestion: item.suggestion
+        });
+      }
+    });
+  }
+
+  // Sort by start position
+  ranges.sort((a, b) => a.start - b.start || a.end - b.end);
+
+  // Merge overlapping ranges
+  const merged = [];
+  for (const r of ranges) {
+    if (merged.length > 0) {
+      const last = merged[merged.length - 1];
+      if (r.start < last.end) {
+        // Overlapping - merge
+        last.end = Math.max(last.end, r.end);
+        last.cats.push({ cat: r.cat, idx: r.idx, suggestion: r.suggestion });
+        continue;
+      }
+    }
+    merged.push({
+      start: r.start,
+      end: r.end,
+      cats: [{ cat: r.cat, idx: r.idx, suggestion: r.suggestion }]
+    });
+  }
+
+  // Build HTML
+  let html = '';
+  let cursor = 0;
+  for (const m of merged) {
+    if (m.start > cursor) {
+      html += escapeHtml(output.substring(cursor, m.start));
+    }
+    const primaryCat = m.cats[0].cat;
+    const cls = m.cats.length > 1 ? 'multi-hl' : hlClasses[primaryCat];
+    const dataAttrs = m.cats.map(c => c.cat).join(',');
+    const dataSugg = m.cats.map(c => c.suggestion).join('|||');
+    const dataIds = m.cats.map(c => c.cat + '-' + c.idx).join(',');
+    const sevColors = { fact: 'var(--fact-solid)', tone: 'var(--tone-solid)', missing: 'var(--missing-solid)', bias: 'var(--bias-solid)', aiism: 'var(--aiism-solid)' };
+    const dotColor = sevColors[primaryCat];
+    html += '<mark class="' + cls + '" data-cats="' + dataAttrs + '" data-sugg="' + escapeAttr(dataSugg) + '" data-ids="' + dataIds + '">' +
+      escapeHtml(output.substring(m.start, m.end)) +
+      '<span class="sev-dot" style="background:' + dotColor + '"></span></mark>';
+    cursor = m.end;
+  }
+  if (cursor < output.length) {
+    html += escapeHtml(output.substring(cursor));
+  }
+
+  dom.annotatedOutput.innerHTML = html;
+}
+
+function scrollToHighlight(cat, idx) {
+  const id = cat + '-' + idx;
+  const marks = dom.annotatedOutput.querySelectorAll('mark');
+  for (const mark of marks) {
+    const ids = mark.getAttribute('data-ids') || '';
+    if (ids.split(',').includes(id)) {
+      mark.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      mark.classList.remove('pulse-highlight');
+      void mark.offsetWidth; // reflow
+      mark.classList.add('pulse-highlight');
+      setTimeout(() => mark.classList.remove('pulse-highlight'), 900);
+      return;
+    }
+  }
+}
+
+/* ===== Tooltip ===== */
+let tooltipActive = null;
+const isTouchDevice = 'ontouchstart' in window;
+
+function showTooltip(mark, e) {
+  const cats = (mark.getAttribute('data-cats') || '').split(',');
+  const suggs = (mark.getAttribute('data-sugg') || '').split('|||');
+  const catNames = { fact: 'Fact-check', tone: 'Tone & Audience', missing: 'Missing Context', bias: 'Bias & Overconfidence', aiism: 'AI-ism' };
+  const catColors = { fact: 'var(--fact-solid)', tone: 'var(--tone-solid)', missing: 'var(--missing-solid)', bias: 'var(--bias-solid)', aiism: 'var(--aiism-solid)' };
+
+  let html = '';
+  cats.forEach((c, i) => {
+    html += '<div class="tt-cat" style="color:' + (catColors[c] || '#ccc') + '">' + (catNames[c] || c) + '</div>';
+    if (suggs[i]) html += '<div class="tt-suggestion">' + escapeHtml(suggs[i]) + '</div>';
+    if (i < cats.length - 1) html += '<div style="height:0.35rem"></div>';
+  });
+  dom.tooltip.innerHTML = html;
+  dom.tooltip.classList.add('visible');
+
+  const rect = mark.getBoundingClientRect();
+  let left = rect.left;
+  let top = rect.bottom + 8;
+  if (left + 300 > window.innerWidth) left = window.innerWidth - 310;
+  if (left < 10) left = 10;
+  if (top + 120 > window.innerHeight) top = rect.top - dom.tooltip.offsetHeight - 8;
+  dom.tooltip.style.left = left + 'px';
+  dom.tooltip.style.top = top + 'px';
+}
+
+function hideTooltip() {
+  dom.tooltip.classList.remove('visible');
+  tooltipActive = null;
+}
+
+/* ===== Copy Functions ===== */
+function copyCleanText() {
+  navigator.clipboard.writeText(lastOutput).then(() => flashBtn(dom.copyClean, 'Copied!'));
+}
+
+function copyWithNotes() {
+  if (!lastResults || !lastOutput) return;
+  let text = lastOutput;
+  const allFlags = [];
+  const appendFlags = [];
+  const catSev = { fact: '\u26A0', tone: '\u25B3', missing: '\u25B3', bias: '\u26A0', aiism: '~' };
+  const catNames = { fact: 'Fact-check', tone: 'Tone & Audience', missing: 'Missing Context', bias: 'Bias & Overconfidence', aiism: 'AI-ism' };
+  for (const key of ['fact','tone','missing','bias','aiism']) {
+    for (const item of lastResults[key]) {
+      if (item.start >= 0) {
+        allFlags.push({ start: item.start, end: item.end, sev: catSev[key], suggestion: item.suggestion });
+      } else {
+        appendFlags.push({ cat: catNames[key], sev: catSev[key], text: item.text, suggestion: item.suggestion });
+      }
+    }
+  }
+  allFlags.sort((a, b) => b.start - a.start);
+  for (const f of allFlags) {
+    text = text.substring(0, f.end) + ' [' + f.sev + ' ' + f.suggestion + ']' + text.substring(f.end);
+  }
+  if (appendFlags.length > 0) {
+    text += '\n\n--- Additional notes ---';
+    for (const f of appendFlags) {
+      text += '\n[' + f.sev + ' ' + f.cat + '] ' + f.suggestion;
+    }
+  }
+  navigator.clipboard.writeText(text).then(() => flashBtn(dom.copyNotes, 'Copied!'));
+}
+
+function copyMarkdown() {
+  if (!lastResults) return;
+  let md = '## Audit Results\n\n';
+  const score = calcConfidence(lastResults);
+  const level = getConfidenceLevel(score);
+  md += '**Confidence: ' + score + '% \u2014 ' + level.label + '**\n\n';
+
+  const catMeta = [
+    { key: 'fact', title: 'Fact-Check Flags', sev: '!' },
+    { key: 'tone', title: 'Tone & Audience', sev: '\u25B3' },
+    { key: 'missing', title: 'Missing Context', sev: '\u25B3' },
+    { key: 'bias', title: 'Bias & Overconfidence', sev: '!' },
+    { key: 'aiism', title: 'AI-isms', sev: '~' },
+  ];
+
+  for (const c of catMeta) {
+    const items = lastResults[c.key];
+    if (items.length === 0) continue;
+    md += '### ' + c.title + ' [' + c.sev + '] (' + items.length + ')\n\n';
+    for (const item of items) {
+      md += '- **' + item.text + '** \u2014 ' + item.suggestion + '\n';
+    }
+    md += '\n';
+  }
+
+  navigator.clipboard.writeText(md).then(() => flashBtn(dom.copyMd, 'Copied!'));
+}
+
+function flashBtn(btn, text) {
+  const orig = btn.textContent;
+  btn.textContent = text;
+  setTimeout(() => btn.textContent = orig, 1500);
+}
+
+/* ===== Helpers ===== */
+function escapeHtml(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function escapeAttr(s) {
+  return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function updateHelper() {
+  const hasOutput = dom.aiOutput.value.trim().length > 0;
+  const hasPrompt = dom.origPrompt.value.trim().length > 0;
+  const hasType = dom.outputType.value !== '';
+  const hasAudience = dom.audience.value.trim().length > 0;
+
+  dom.runBtn.disabled = !hasOutput;
+
+  if (!hasOutput) {
+    dom.helperText.textContent = 'Paste AI output to begin';
+  } else if (!hasPrompt) {
+    dom.helperText.textContent = 'Basic audit \u2014 add your prompt for deeper analysis';
+  } else if (!hasType) {
+    dom.helperText.textContent = 'Full audit \u2014 add output type for tone checking';
+  } else if (!hasAudience) {
+    dom.helperText.textContent = 'Comprehensive audit';
+  } else {
+    dom.helperText.textContent = 'Maximum depth audit';
+  }
+}
+
+function updateCharCounter() {
+  const len = dom.aiOutput.value.length;
+  if (len >= 4000) {
+    dom.outputCounter.textContent = len + ' / 5000';
+    dom.outputCounter.classList.add('visible');
+    dom.outputCounter.classList.toggle('warn', len >= 4800);
+  } else {
+    dom.outputCounter.classList.remove('visible');
+  }
+}
+
+function loadExample(idx) {
+  const ex = EXAMPLES[idx];
+  dom.aiOutput.value = ex.output;
+  dom.origPrompt.value = ex.prompt;
+  dom.outputType.value = ex.type;
+  dom.audience.value = ex.audience;
+  updateHelper();
+  updateCharCounter();
+}
+
+function showInputs() {
+  dom.inputSection.style.display = 'block';
+  dom.summaryBar.classList.remove('visible');
+  dom.resultsSection.classList.remove('visible');
+  dom.inputSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ===== Event Listeners ===== */
+dom.aiOutput.addEventListener('input', () => { updateHelper(); updateCharCounter(); });
+dom.origPrompt.addEventListener('input', updateHelper);
+dom.outputType.addEventListener('change', updateHelper);
+dom.audience.addEventListener('input', updateHelper);
+
+dom.runBtn.addEventListener('click', () => {
+  const output = dom.aiOutput.value.trim();
+  if (!output) return;
+  renderResults(output, dom.origPrompt.value.trim(), dom.outputType.value, dom.audience.value.trim());
+});
+
+dom.summaryBar.addEventListener('click', showInputs);
+
+dom.ex1.addEventListener('click', () => loadExample(0));
+dom.ex2.addEventListener('click', () => loadExample(1));
+dom.ex3.addEventListener('click', () => loadExample(2));
+
+dom.copyClean.addEventListener('click', copyCleanText);
+dom.copyNotes.addEventListener('click', copyWithNotes);
+dom.copyMd.addEventListener('click', copyMarkdown);
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  dom.aiOutput.value = '';
+  dom.origPrompt.value = '';
+  dom.outputType.value = '';
+  dom.audience.value = '';
+  lastResults = null;
+  lastOutput = '';
+  dom.resultsSection.classList.remove('visible');
+  dom.summaryBar.classList.remove('visible');
+  dom.inputSection.style.display = 'block';
+  dom.categoriesContainer.innerHTML = '';
+  dom.annotatedOutput.innerHTML = '';
+  dom.legend.innerHTML = '';
+  updateHelper();
+  updateCharCounter();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+});
+
+// Tooltip events
+dom.annotatedOutput.addEventListener('mouseover', (e) => {
+  if (isTouchDevice) return;
+  const mark = e.target.closest('mark');
+  if (mark) showTooltip(mark, e);
+});
+dom.annotatedOutput.addEventListener('mouseout', (e) => {
+  if (isTouchDevice) return;
+  const mark = e.target.closest('mark');
+  if (!mark) hideTooltip();
+  else {
+    const related = e.relatedTarget;
+    if (!related || !mark.contains(related)) hideTooltip();
+  }
+});
+dom.annotatedOutput.addEventListener('click', (e) => {
+  if (!isTouchDevice) return;
+  const mark = e.target.closest('mark');
+  if (mark) {
+    if (tooltipActive === mark) {
+      hideTooltip();
+    } else {
+      showTooltip(mark, e);
+      tooltipActive = mark;
+    }
+  } else {
+    hideTooltip();
+  }
+});
+document.addEventListener('click', (e) => {
+  if (isTouchDevice && tooltipActive && !dom.annotatedOutput.contains(e.target) && !dom.tooltip.contains(e.target)) {
+    hideTooltip();
+  }
+});
+</script>
+</body>
+</html>

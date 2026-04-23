@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!--
+ATTRIBUTION:
+
+"AI Task Decision" by Victor Osondu
+
+Licensed under CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+
+To attribute this work, please include the above text and link.
+-->
+<title>AI Task Decision</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/" />
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#1a1a2e;--bg-nav:#16213e;
+  --surface:rgba(255,255,255,0.05);--surface-input:rgba(255,255,255,0.07);
+  --border:rgba(255,255,255,0.1);
+  --accent:#e07a5f;--accent-glow:rgba(224,122,95,0.3);
+  --text:#e8e8e8;--heading:#fff;--muted:#888;
+  --teal:#4ade80;--amber:#f0a500;--coral:#e07a5f;--red-light:#ef6461;--red-dark:#dc2626;
+  --radius:16px;
+  --font:"Inter",system-ui,sans-serif;
+  --mono:"JetBrains Mono","Fira Code",monospace;
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+body{font-family:var(--font);background:radial-gradient(ellipse at 50% 30%,var(--bg-nav),var(--bg) 70%);color:var(--text);min-height:100vh;display:flex;justify-content:center;padding:32px 16px;line-height:1.6}
+.container{width:100%;max-width:720px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.header h2{font-size:1.35rem;font-weight:700;color:var(--heading)}
+.header-line{height:2px;background:linear-gradient(90deg,var(--accent),transparent);margin-bottom:28px}
+
+/* Progress bar */
+.progress-bar{display:flex;align-items:flex-start;justify-content:space-between;position:relative;margin-bottom:32px;padding:0 4px}
+.progress-bar::before{content:'';position:absolute;top:14px;left:24px;right:24px;height:2px;background:rgba(255,255,255,0.1)}
+.progress-node{display:flex;flex-direction:column;align-items:center;position:relative;z-index:1;gap:6px;min-width:0;flex:1}
+.node-circle{width:28px;height:28px;border-radius:50%;border:2px solid #555;background:transparent;transition:all .3s;flex-shrink:0}
+.node-circle.completed{border-color:var(--accent);background:var(--accent)}
+.node-circle.current{border-color:var(--accent);background:var(--accent);animation:pulse-node 1.5s ease-in-out infinite}
+.node-circle.future{border-color:#555;background:transparent}
+.node-label{font-size:.7rem;color:var(--muted);text-align:center;line-height:1.2;white-space:nowrap}
+.node-circle.completed+.node-label,.node-circle.current+.node-label{color:var(--text)}
+@keyframes pulse-node{0%,100%{opacity:1}50%{opacity:.7}}
+.progress-line-fill{position:absolute;top:14px;left:24px;height:2px;background:var(--accent);transition:width .3s ease-out;z-index:0}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;margin-bottom:20px;backdrop-filter:blur(12px)}
+
+/* Wizard */
+.wizard-viewport{position:relative;overflow:hidden;min-height:380px}
+.step-panel{position:absolute;top:0;left:0;width:100%;opacity:1;transition:transform .3s ease-out,opacity .3s ease-out}
+.step-panel.exit-left{transform:translateX(-100%);opacity:0}
+.step-panel.exit-right{transform:translateX(100%);opacity:0}
+.step-panel.enter-from-right{transform:translateX(100%);opacity:0}
+.step-panel.enter-from-left{transform:translateX(-100%);opacity:0}
+.step-panel.active{transform:translateX(0);opacity:1}
+.step-panel.hidden{display:none}
+.step-question{font-size:1.1rem;font-weight:600;color:var(--heading);margin-bottom:16px}
+
+/* Options */
+.option-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.option-btn{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-radius:12px;cursor:pointer;transition:background .2s,border-color .2s;border:1px solid var(--border);background:var(--surface-input);text-align:left;color:var(--text);font-family:var(--font);font-size:.9rem;line-height:1.5}
+.option-btn:hover{background:rgba(255,255,255,0.1)}
+.option-btn.selected{border-color:var(--accent);background:rgba(224,122,95,0.1)}
+.option-btn .opt-radio{width:18px;height:18px;border-radius:50%;border:2px solid #555;flex-shrink:0;margin-top:2px;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.option-btn.selected .opt-radio{border-color:var(--accent)}
+.option-btn.selected .opt-radio::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.option-btn .opt-content{flex:1}
+.option-btn .opt-title{font-weight:600;color:var(--heading);display:block;margin-bottom:2px}
+.option-btn .opt-desc{font-size:.8rem;color:var(--muted);display:block}
+
+/* Why card */
+.why-box{background:rgba(224,122,95,0.06);border:1px solid rgba(224,122,95,0.15);border-radius:12px;padding:14px 16px;margin-top:4px}
+.why-label{font-size:.7rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.why-text{font-size:.85rem;color:var(--text);line-height:1.55}
+
+/* Contextual insight */
+.insight-box{background:rgba(224,122,95,0.08);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:12px 16px;margin-top:12px;font-size:.84rem;color:var(--text);line-height:1.55;animation:fadeSlideIn .3s ease-out}
+@keyframes fadeSlideIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* Navigation */
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:24px;gap:12px}
+.btn{padding:10px 24px;border-radius:10px;font-family:var(--font);font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s;border:none}
+.btn-back{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.btn-back:hover{border-color:var(--text);color:var(--text)}
+.btn-back:disabled{opacity:.3;cursor:not-allowed}
+.btn-next{background:var(--accent);color:#fff}
+.btn-next:hover:not(:disabled){filter:brightness(1.1);box-shadow:0 0 16px var(--accent-glow)}
+.btn-next:disabled{opacity:.35;cursor:not-allowed}
+
+/* Verdict screen */
+.verdict-screen{display:none}
+.verdict-screen.visible{display:block}
+.verdict-icon{font-size:3rem;text-align:center;animation:scaleIn .4s ease-out}
+@keyframes scaleIn{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.verdict-label{text-align:center;font-size:1.4rem;font-weight:700;margin:8px 0 4px;animation:scaleIn .4s ease-out}
+.verdict-sublabel{text-align:center;font-size:.88rem;color:var(--text);margin-bottom:20px;line-height:1.55;animation:scaleIn .4s ease-out}
+
+/* Score bar */
+.score-bar-wrap{margin-bottom:24px}
+.score-bar-labels{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-bottom:6px}
+.score-bar-track{height:10px;background:rgba(255,255,255,0.08);border-radius:5px;overflow:hidden}
+.score-bar-fill{height:100%;border-radius:5px;width:0;transition:width .6s ease-out}
+.score-value{text-align:center;font-family:var(--mono);font-size:1.1rem;font-weight:700;color:var(--heading);margin-top:8px}
+
+/* Summary rows */
+.summary-section{margin-bottom:20px}
+.summary-row{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;margin-bottom:4px;font-size:.85rem;opacity:0;transform:translateY(6px);animation:fadeRowIn .3s ease-out forwards}
+.summary-row .sr-icon{font-size:.9rem;flex-shrink:0;width:20px;text-align:center}
+.summary-row .sr-label{color:var(--muted);min-width:54px}
+.summary-row .sr-option{flex:1;color:var(--text)}
+.summary-row .sr-score{font-family:var(--mono);font-size:.8rem;font-weight:600;min-width:32px;text-align:right}
+.sr-positive{color:var(--teal)}
+.sr-neutral{color:var(--amber)}
+.sr-negative{color:var(--coral)}
+@keyframes fadeRowIn{to{opacity:1;transform:translateY(0)}}
+
+/* Tips */
+.tips-section{margin-bottom:20px}
+.tips-title{font-size:.75rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.tip-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;font-size:.84rem;color:var(--text);line-height:1.5}
+.tip-item .tip-bullet{color:var(--accent);flex-shrink:0;margin-top:1px}
+
+/* Verdict insight */
+.verdict-insight{background:rgba(224,122,95,0.08);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:12px 16px;margin-bottom:20px;font-size:.84rem;color:var(--text);line-height:1.55}
+
+/* Verdict actions */
+.verdict-actions{display:flex;gap:12px;flex-wrap:wrap}
+.btn-reset{background:transparent;border:1px solid var(--border);color:var(--muted);padding:10px 20px;border-radius:10px;font-family:var(--font);font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-reset:hover{border-color:var(--text);color:var(--text)}
+.btn-share{background:var(--accent);color:#fff;padding:10px 20px;border-radius:10px;font-family:var(--font);font-size:.85rem;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.btn-share:hover{filter:brightness(1.1);box-shadow:0 0 16px var(--accent-glow)}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--bg-nav);border:1px solid var(--border);color:var(--heading);padding:10px 20px;border-radius:10px;font-size:.85rem;font-weight:500;opacity:0;transition:all .3s ease-out;pointer-events:none;z-index:100}
+.toast.visible{transform:translateX(-50%) translateY(0);opacity:1}
+
+.explainer-toggle{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;user-select:none}
+.explainer.collapsed .chevron{transform:rotate(-90deg)!important}
+.explainer.collapsed .explainer-text{display:none}
+
+/* Footer */
+.license-info{text-align:center;padding:24px 0 8px;font-size:.72rem;color:#555}
+.license-info a{color:#666;text-decoration:none}
+.license-info a:hover{color:var(--accent)}
+
+/* Disclaimer */
+.disclaimer{font-size:.72rem;color:var(--muted);text-align:center;margin-top:8px;line-height:1.4}
+
+@media(max-width:480px){
+  .container{padding:0}
+  .card{padding:16px}
+  .step-question{font-size:1rem}
+  .option-btn{padding:10px 12px;font-size:.85rem}
+  .node-label{font-size:.6rem}
+  .node-circle{width:24px;height:24px}
+  .progress-bar::before{top:12px}
+  .progress-line-fill{top:12px}
+  .verdict-label{font-size:1.2rem}
+  .nav-row{gap:8px}
+  .btn{padding:10px 16px;font-size:.85rem}
+}
+@media(max-width:360px){
+  .node-label{font-size:.55rem}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header"><h2>AI Task Decision</h2></div>
+  <div class="header-line"></div>
+
+  <div class="card explainer" id="explainer" tabindex="0" role="button" aria-expanded="true" style="cursor:pointer">
+    <div class="explainer-toggle"><span>How this works</span><span class="chevron" style="transition:transform .2s;font-size:.7rem">&#9660;</span></div>
+    <div class="explainer-text" style="font-size:.92rem;color:var(--text);line-height:1.65">Not every task benefits from AI. This tool walks you through five questions to help you decide &mdash; before you spend time prompting.</div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="progress-bar" id="progressBar">
+    <div class="progress-line-fill" id="progressFill"></div>
+    <div class="progress-node"><div class="node-circle current" id="node0"></div><span class="node-label">Task</span></div>
+    <div class="progress-node"><div class="node-circle future" id="node1"></div><span class="node-label">Stakes</span></div>
+    <div class="progress-node"><div class="node-circle future" id="node2"></div><span class="node-label">Data</span></div>
+    <div class="progress-node"><div class="node-circle future" id="node3"></div><span class="node-label">Skill</span></div>
+    <div class="progress-node"><div class="node-circle future" id="node4"></div><span class="node-label">Time</span></div>
+  </div>
+
+  <!-- Wizard viewport -->
+  <div class="card" id="wizardCard">
+    <div class="wizard-viewport" id="wizardViewport">
+
+      <!-- Step 1: Task type -->
+      <div class="step-panel active" id="step0" data-step="0">
+        <p class="step-question">What kind of task is this?</p>
+        <div class="option-list">
+          <button class="option-btn" data-score="2" data-short="Drafting / writing">
+            <span class="opt-radio"></span>
+            <span class="opt-content"><span class="opt-title">Drafting / writing</span><span class="opt-desc">Emails, reports, blog posts, summaries</span></span>
+          </button>
+          <button class="option-btn" data-score="2" data-short="Research / exploration">
+            <span class="opt-radio"></span>
+            <span class="opt-content"><span class="opt-title">Research / exploration</span><span class="opt-desc">Finding information, comparing options</span></span>
+          </button>
+          <button class="option-btn" data-score="1" data-short="Analysis / reasoning">
+            <span class="opt-radio"></span>
+            <span class="opt-content"><span class="opt-title">Analysis / reasoning</span><span class="opt-desc">Interpreting data, making recommendations</span></span>
+          </button>
+          <button class="option-btn" data-score="2" data-short="Creative / brainstorming">
+            <span class="opt-radio"></span>
+            <span class="opt-content"><span class="opt-title">Creative / brainstorming</span><span class="opt-desc">Ideas, names, angles, concepts</span></span>
+          </button>
+          <button class="option-btn" data-score="1" data-short="Calculation / data">
+            <span class="opt-radio"></span>
+            <span class="opt-content"><span class="opt-title">Calculation / data processing</span><span class="opt-desc">Numbers, formulas, structured data</span></span>
+          </button>
+          <button class="option-btn" data-score="-1" data-short="Decision-making" data-insight="AI can list pros and cons, but it can't weigh what matters to you. For decisions with real consequences, use it to explore — not to choose.">
+            <span class="opt-radio"></span>
+            <span class="opt-content"><span class="opt-title">Decision-making</span><span class="opt-desc">Choosing between options with real consequences</span></span>
+          </button>
+          <button class="option-btn" data-score="-2" data-short="Relationship / emotional" data-insight="AI can draft talking points, but never the full conversation — tone and empathy are human territory.">
+            <span class="opt-radio"></span>
+            <span class="opt-content"><span class="opt-title">Relationship / emotional</span><span class="opt-desc">Sensitive conversations, feedback, conflict</span></span>
+          </button>
+        </div>
+        <div class="why-box">
+          <div class="why-label">Why this matters</div>
+          <p class="why-text">AI is strongest at drafting and research — tasks where a decent starting point saves time. It's weakest where human judgement, empathy, or accountability matter most.</p>
+        </div>
+        <div class="insight-slot" id="insight0"></div>
+      </div>
+
+      <!-- Step 2: Stakes -->
+      <div class="step-panel hidden" id="step1" data-step="1">
+        <p class="step-question">What happens if the output is wrong or mediocre?</p>
+        <div class="option-list">
+          <button class="option-btn" data-score="2" data-short="Very low">
+            <span class="opt-radio"></span>
+            <span class="opt-content"><span class="opt-title">Very low — internal/personal only</span><span class="opt-desc">Just for me, no one else sees it</span></span>
+          </button>
+          <button class="option-btn" data-score="1" data-short="Low">
+            <span class="opt-radio"></span>
+            <span class="opt-content"><span class="opt-title">Low — small team visibility</span><span class="opt-desc">Team members might see it</span></span>
+          </button>
+          <button class="option-btn" data-score="0" data-short="Moderate">
+            <span class="opt-radio"></span>
+            <span class="opt-content"><span class="opt-title">Moderate — wider audience</span><span class="opt-desc">Shared with stakeholders, clients, or public</span></span>
+          </button>
+          <button class="option-btn" data-score="-1" data-short="High">
+            <span class="opt-radio"></span>
+            <span class="opt-content"><span class="opt-title">High — significant consequences</span><span class="opt-desc">Affects decisions, reputation, or money</span></span>
+          </button>
+          <button class="option-btn" data-score="-3" data-short="Critical" data-insight="When the stakes are this high, even a small error could have serious consequences. Human review isn't optional — it's the whole point.">
+            <span class="opt-radio"></span>
+            <span class="opt-content"><span class="opt-title">Critical — legal, safety, or compliance</span><span class="opt-desc">Regulatory, legal, or health implications</span></span>
+          </button>
+        </div>
+        <div class="why-box">
+          <div class="why-label">Why this matters</div>
+          <p class="why-text">The higher the stakes, the more you need to verify every detail. AI doesn't know when it's wrong — you do.</p>
+        </div>
+        <div class="insight-slot" id="insight1"></div>
+      </div>
+
+      <!-- Step 3: Data sensitivity -->
+      <div class="step-panel hidden" id="step2" data-step="2">
+        <p class="step-question">Does this task involve sensitive or confidential information?</p>
+        <div class="option-list">
+          <button class="option-btn" data-score="2" data-short="No sensitive data">
+            <span class="opt-radio"></span>
+            <span class="opt-content"><span class="opt-title">No sensitive data</span><span class="opt-desc">Public info, general knowledge</span></span>
+          </button>
+          <button class="option-btn" data-score="0" data-short="Some internal data">
+            <span class="opt-radio"></span>
+            <span class="opt-content"><span class="opt-title">Some internal data</span><span class="opt-desc">Company info, not client-facing</span></span>
+          </button>
+          <button class="option-btn" data-score="-2" data-short="Client / personal data">
+            <span class="opt-radio"></span>
+            <span class="opt-content"><span class="opt-title">Client or personal data</span><span class="opt-desc">Names, financials, health, legal</span></span>
+          </button>
+          <button class="option-btn" data-score="-3" data-short="Regulated / classified" data-insight="Pasting regulated data into most AI tools is a compliance violation, regardless of output. Check your organisation's AI policy first.">
+            <span class="opt-radio"></span>
+            <span class="opt-content"><span class="opt-title">Regulated or classified data</span><span class="opt-desc">GDPR, HIPAA, NDA-protected</span></span>
+          </button>
+        </div>
+        <div class="why-box">
+          <div class="why-label">Why this matters</div>
+          <p class="why-text">Most AI tools send your input to external servers. Pasting client data into a prompt may violate your data policy — even if the output is useful.</p>
+        </div>
+        <div class="insight-slot" id="insight2"></div>
+      </div>
+
+      <!-- Step 4: Expertise -->
+      <div class="step-panel hidden" id="step3" data-step="3">
+        <p class="step-question">How well do you know this subject area?</p>
+        <div class="option-list">
+          <button class="option-btn" data-score="2" data-short="Expert">
+            <span class="opt-radio"></span>
+            <span class="opt-content"><span class="opt-title">I'm an expert in this area</span><span class="opt-desc">Could do it myself, AI just speeds it up</span></span>
+          </button>
+          <button class="option-btn" data-score="1" data-short="Competent">
+            <span class="opt-radio"></span>
+            <span class="opt-content"><span class="opt-title">I'm competent — I'd spot errors</span><span class="opt-desc">Know enough to review critically</span></span>
+          </button>
+          <button class="option-btn" data-score="0" data-short="Some familiarity">
+            <span class="opt-radio"></span>
+            <span class="opt-content"><span class="opt-title">I have some familiarity</span><span class="opt-desc">Would catch obvious mistakes</span></span>
+          </button>
+          <button class="option-btn" data-score="-2" data-short="Beginner" data-insight="This is the most dangerous combination — you can't verify what you can't understand. AI output always sounds confident, even when it's wrong.">
+            <span class="opt-radio"></span>
+            <span class="opt-content"><span class="opt-title">I'm a beginner in this area</span><span class="opt-desc">Wouldn't know if the output was wrong</span></span>
+          </button>
+        </div>
+        <div class="why-box">
+          <div class="why-label">Why this matters</div>
+          <p class="why-text">AI output looks confident whether it's correct or not. If you can't spot the errors, you can't use the output safely.</p>
+        </div>
+        <div class="insight-slot" id="insight3"></div>
+      </div>
+
+      <!-- Step 5: Time value -->
+      <div class="step-panel hidden" id="step4" data-step="4">
+        <p class="step-question">How much time would AI save on this task?</p>
+        <div class="option-list">
+          <button class="option-btn" data-score="2" data-short="Major savings">
+            <span class="opt-radio"></span>
+            <span class="opt-content"><span class="opt-title">Major savings — hours of work</span><span class="opt-desc">Research compilation, long drafts, repetitive tasks</span></span>
+          </button>
+          <button class="option-btn" data-score="1" data-short="Meaningful">
+            <span class="opt-radio"></span>
+            <span class="opt-content"><span class="opt-title">Meaningful — saves 30+ minutes</span><span class="opt-desc">Structured writing, brainstorm acceleration</span></span>
+          </button>
+          <button class="option-btn" data-score="0" data-short="Moderate">
+            <span class="opt-radio"></span>
+            <span class="opt-content"><span class="opt-title">Moderate — saves 10–30 minutes</span><span class="opt-desc">Short drafts, quick research</span></span>
+          </button>
+          <button class="option-btn" data-score="-1" data-short="Minimal">
+            <span class="opt-radio"></span>
+            <span class="opt-content"><span class="opt-title">Minimal — under 10 minutes saved</span><span class="opt-desc">Would be just as fast to do it manually</span></span>
+          </button>
+        </div>
+        <div class="why-box">
+          <div class="why-label">Why this matters</div>
+          <p class="why-text">AI has a setup cost — writing the prompt, reviewing the output, editing the result. If the task is quick enough, the overhead may not be worth it.</p>
+        </div>
+        <div class="insight-slot" id="insight4"></div>
+      </div>
+
+    </div>
+
+    <!-- Nav -->
+    <div class="nav-row" id="navRow">
+      <button class="btn btn-back" id="btnBack" disabled>Back</button>
+      <button class="btn btn-next" id="btnNext" disabled>Next</button>
+    </div>
+  </div>
+
+  <!-- Verdict screen -->
+  <div class="verdict-screen" id="verdictScreen">
+    <div class="card">
+      <div class="verdict-icon" id="verdictIcon"></div>
+      <div class="verdict-label" id="verdictLabel"></div>
+      <div class="verdict-sublabel" id="verdictSublabel"></div>
+
+      <div class="score-bar-wrap">
+        <div class="score-bar-labels"><span>Not recommended</span><span>Go ahead</span></div>
+        <div class="score-bar-track"><div class="score-bar-fill" id="scoreBarFill"></div></div>
+        <div class="score-value" id="scoreValue"></div>
+      </div>
+
+      <div class="summary-section" id="summarySection"></div>
+
+      <div class="verdict-insight" id="verdictInsight"></div>
+
+      <div class="tips-section" id="tipsSection">
+        <div class="tips-title">Practical tips for this task</div>
+        <div id="tipsList"></div>
+      </div>
+
+      <div class="verdict-actions">
+        <button class="btn-reset" id="btnReset">Start over</button>
+        <button class="btn-share" id="btnShare">Share result</button>
+      </div>
+    </div>
+    <p class="disclaimer">This is a thinking framework, not a rule. You know your context better than any tool.</p>
+  </div>
+
+  <footer class="license-info">
+    Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>
+  </footer>
+</div>
+
+<div class="toast" id="toast">Copied to clipboard</div>
+
+<script>
+/* ── DOM cache ── */
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+const wizardCard = $('#wizardCard');
+const wizardViewport = $('#wizardViewport');
+const navRow = $('#navRow');
+const btnBack = $('#btnBack');
+const btnNext = $('#btnNext');
+const verdictScreen = $('#verdictScreen');
+const verdictIcon = $('#verdictIcon');
+const verdictLabel = $('#verdictLabel');
+const verdictSublabel = $('#verdictSublabel');
+const scoreBarFill = $('#scoreBarFill');
+const scoreValue = $('#scoreValue');
+const summarySection = $('#summarySection');
+const verdictInsight = $('#verdictInsight');
+const tipsSection = $('#tipsSection');
+const tipsList = $('#tipsList');
+const btnReset = $('#btnReset');
+const btnShare = $('#btnShare');
+const toast = $('#toast');
+const progressFill = $('#progressFill');
+
+const stepPanels = $$('.step-panel');
+const nodes = [0,1,2,3,4].map(i => $(`#node${i}`));
+const insightSlots = [0,1,2,3,4].map(i => $(`#insight${i}`));
+
+const TOTAL_STEPS = 5;
+const STEP_LABELS = ['Task','Stakes','Data','Skill','Time'];
+
+/* ── State ── */
+let currentStep = 0;
+let answers = [null,null,null,null,null]; // { score, short }
+let transitioning = false;
+
+/* ── Progress bar ── */
+function updateProgress() {
+  nodes.forEach((n, i) => {
+    n.className = 'node-circle';
+    if (i < currentStep) n.classList.add('completed');
+    else if (i === currentStep) n.classList.add('current');
+    else n.classList.add('future');
+  });
+  // Fill line
+  const pct = currentStep === 0 ? 0 : (currentStep / (TOTAL_STEPS - 1)) * 100;
+  const bar = $('#progressBar');
+  const totalW = bar.offsetWidth - 48; // minus padding
+  progressFill.style.width = (totalW * currentStep / (TOTAL_STEPS - 1)) + 'px';
+}
+
+/* ── Step transitions ── */
+function showStep(next, direction) {
+  if (transitioning) return;
+  transitioning = true;
+  btnNext.disabled = true;
+  btnBack.disabled = true;
+
+  const cur = stepPanels[currentStep];
+  const nxt = stepPanels[next];
+
+  // Prepare next panel
+  nxt.classList.remove('hidden','exit-left','exit-right','active');
+  nxt.classList.add(direction === 'forward' ? 'enter-from-right' : 'enter-from-left');
+
+  // Force reflow
+  void nxt.offsetWidth;
+
+  // Animate
+  cur.classList.add(direction === 'forward' ? 'exit-left' : 'exit-right');
+  cur.classList.remove('active');
+  nxt.classList.remove('enter-from-right','enter-from-left');
+  nxt.classList.add('active');
+
+  // Adjust viewport height
+  wizardViewport.style.minHeight = nxt.scrollHeight + 'px';
+
+  setTimeout(() => {
+    cur.classList.add('hidden');
+    cur.classList.remove('exit-left','exit-right');
+    currentStep = next;
+    updateProgress();
+    updateNav();
+    transitioning = false;
+  }, 300);
+}
+
+/* ── Nav state ── */
+function updateNav() {
+  btnBack.disabled = currentStep === 0;
+  btnNext.disabled = !answers[currentStep];
+  if (currentStep === TOTAL_STEPS - 1 && answers[currentStep]) {
+    btnNext.textContent = 'See verdict →';
+  } else {
+    btnNext.textContent = 'Next';
+  }
+}
+
+/* ── Option selection ── */
+function initOptions() {
+  stepPanels.forEach((panel, stepIdx) => {
+    const btns = panel.querySelectorAll('.option-btn');
+    btns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (transitioning) return;
+        // Deselect siblings
+        btns.forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        answers[stepIdx] = {
+          score: parseInt(btn.dataset.score),
+          short: btn.dataset.short
+        };
+        updateNav();
+
+        // Show insight if present
+        const slot = insightSlots[stepIdx];
+        if (btn.dataset.insight) {
+          slot.innerHTML = `<div class="insight-box">${btn.dataset.insight}</div>`;
+        } else {
+          slot.innerHTML = '';
+        }
+
+        // Recalculate viewport height
+        wizardViewport.style.minHeight = panel.scrollHeight + 'px';
+      });
+    });
+  });
+}
+
+/* ── Verdict ── */
+const VERDICTS = [
+  { min: 7,  max: 10, label: 'GO AHEAD',                color: '#4ade80', emoji: '🟢', desc: 'This looks like a strong fit for AI. Write a clear prompt and go.' },
+  { min: 4,  max: 6,  label: 'GO AHEAD — WITH CHECKS',  color: '#f0a500', emoji: '🟡', desc: 'AI is a reasonable fit, but review the output carefully before using it.' },
+  { min: 1,  max: 3,  label: 'PROCEED WITH CAUTION',     color: '#e07a5f', emoji: '🟠', desc: 'AI might help with parts of this task, but you\'ll need significant review and editing.' },
+  { min: -2, max: 0,  label: 'PROBABLY NOT',             color: '#ef6461', emoji: '🔴', desc: 'This task has characteristics that make AI risky or low-value. You might be better off doing it yourself.' },
+  { min: -11,max: -3, label: 'NOT RECOMMENDED',          color: '#dc2626', emoji: '⛔', desc: 'The combination of high stakes, sensitive data, or low expertise makes this a poor fit for AI. Do this one yourself.' }
+];
+
+function getVerdict(raw) {
+  return VERDICTS.find(v => raw >= v.min && raw <= v.max);
+}
+
+function showVerdict() {
+  const raw = answers.reduce((s, a) => s + a.score, 0);
+  const normalized = Math.round(((raw + 11) / 21) * 100) / 10; // 1 decimal
+  const v = getVerdict(raw);
+
+  wizardCard.style.display = 'none';
+  verdictScreen.classList.add('visible');
+
+  verdictIcon.textContent = v.emoji;
+  verdictLabel.textContent = v.label;
+  verdictLabel.style.color = v.color;
+  verdictSublabel.textContent = v.desc;
+
+  // Score bar
+  const pct = ((raw + 11) / 21) * 100;
+  scoreBarFill.style.background = v.color;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      scoreBarFill.style.width = pct + '%';
+    });
+  });
+  scoreValue.textContent = normalized.toFixed(1) + ' / 10';
+
+  // Summary rows
+  const icons = { positive: '✓', neutral: '⚠', negative: '✗' };
+  let html = '';
+  answers.forEach((a, i) => {
+    let cls, icon;
+    if (a.score > 0) { cls = 'sr-positive'; icon = icons.positive; }
+    else if (a.score === 0) { cls = 'sr-neutral'; icon = icons.neutral; }
+    else { cls = 'sr-negative'; icon = icons.negative; }
+    const delay = i * 100;
+    html += `<div class="summary-row ${cls}" style="animation-delay:${delay}ms">
+      <span class="sr-icon ${cls}">${icon}</span>
+      <span class="sr-label">${STEP_LABELS[i]}</span>
+      <span class="sr-option">${a.short}</span>
+      <span class="sr-score ${cls}">[${a.score > 0 ? '+' : ''}${a.score}]</span>
+    </div>`;
+  });
+  summarySection.innerHTML = html;
+
+  // Verdict-specific insight
+  if (raw >= 7) {
+    verdictInsight.textContent = "Just because AI is a good fit doesn't mean you skip reviewing the output. Even strong-fit tasks benefit from a human eye.";
+  } else if (raw <= -3) {
+    verdictInsight.textContent = "This doesn't mean AI is useless for this situation. It might help with a sub-task — just not the whole thing.";
+  } else {
+    verdictInsight.textContent = "This is a thinking framework, not a rule. You know your context better than any tool.";
+  }
+
+  // Practical tips
+  buildTips(answers);
+
+  // Scroll to top of verdict
+  verdictScreen.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function buildTips(ans) {
+  const tips = [];
+
+  // Data flagged (step 2, index 2)
+  if (ans[2].score <= 0) {
+    tips.push("Don't paste client names — use placeholders like [Client A].");
+    tips.push("Check whether your organisation allows pasting internal data into AI tools.");
+  }
+  // Stakes flagged (step 1, index 1)
+  if (ans[1].score <= 0) {
+    tips.push("Have a colleague review the AI output before it goes external.");
+    tips.push("Review every factual claim — AI sounds confident even when it's wrong.");
+  }
+  // Expertise flagged (step 3, index 3)
+  if (ans[3].score <= 0) {
+    tips.push("If you can't verify the output, it's not safe to use as-is.");
+    tips.push("Cross-reference AI claims with a trusted source.");
+  }
+  // Time flagged (step 4, index 4)
+  if (ans[4].score <= 0) {
+    tips.push("For quick tasks, the time spent prompting and reviewing may exceed the time saved.");
+  }
+  // Task type flagged (step 0, index 0)
+  if (ans[0].score <= 0) {
+    tips.push("For sensitive conversations, your tone and presence matter more than perfect words.");
+    tips.push("AI can help you prepare for a difficult conversation — but shouldn't script it.");
+  }
+  if (tips.length === 0) {
+    tipsSection.style.display = 'none';
+    return;
+  }
+  // Universal
+  tips.push("Your expertise is the quality control — AI does the drafting, you do the thinking.");
+  tipsSection.style.display = '';
+  tipsList.innerHTML = tips.map(t =>
+    `<div class="tip-item"><span class="tip-bullet">→</span><span>${t}</span></div>`
+  ).join('');
+}
+
+/* ── Share ── */
+function shareResult() {
+  const raw = answers.reduce((s, a) => s + a.score, 0);
+  const normalized = (((raw + 11) / 21) * 10).toFixed(1);
+  const v = getVerdict(raw);
+
+  const text = `${v.emoji} AI Task Decision — ${v.label}\nTask: ${answers[0].short} | Stakes: ${answers[1].short} | Data: ${answers[2].short} | Expertise: ${answers[3].short} | Time: ${answers[4].short}\nDecision confidence: ${normalized}/10`;
+
+  navigator.clipboard.writeText(text).then(() => {
+    toast.classList.add('visible');
+    setTimeout(() => toast.classList.remove('visible'), 2000);
+  }).catch(() => {
+    // Fallback
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    toast.classList.add('visible');
+    setTimeout(() => toast.classList.remove('visible'), 2000);
+  });
+}
+
+/* ── Reset ── */
+function resetWizard() {
+  currentStep = 0;
+  answers = [null,null,null,null,null];
+  transitioning = false;
+
+  // Reset panels
+  stepPanels.forEach((p, i) => {
+    p.classList.remove('exit-left','exit-right','enter-from-right','enter-from-left','active');
+    if (i === 0) p.classList.add('active');
+    else p.classList.add('hidden');
+    // Deselect options
+    p.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  });
+
+  // Clear insights
+  insightSlots.forEach(s => s.innerHTML = '');
+
+  // Reset viewport height
+  wizardViewport.style.minHeight = stepPanels[0].scrollHeight + 'px';
+
+  // Reset score bar
+  scoreBarFill.style.width = '0';
+
+  // Show wizard, hide verdict
+  wizardCard.style.display = '';
+  verdictScreen.classList.remove('visible');
+
+  updateProgress();
+  updateNav();
+
+  wizardCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ── Listeners ── */
+initOptions();
+updateProgress();
+updateNav();
+
+// Set initial viewport height
+requestAnimationFrame(() => {
+  wizardViewport.style.minHeight = stepPanels[0].scrollHeight + 'px';
+});
+
+btnNext.addEventListener('click', () => {
+  if (transitioning || !answers[currentStep]) return;
+  if (currentStep === TOTAL_STEPS - 1) {
+    showVerdict();
+  } else {
+    showStep(currentStep + 1, 'forward');
+  }
+});
+
+btnBack.addEventListener('click', () => {
+  if (transitioning || currentStep === 0) return;
+  showStep(currentStep - 1, 'backward');
+});
+
+btnReset.addEventListener('click', resetWizard);
+btnShare.addEventListener('click', shareResult);
+
+$('#explainer').addEventListener('click', () => {
+  const el = $('#explainer');
+  el.classList.toggle('collapsed');
+  el.setAttribute('aria-expanded', !el.classList.contains('collapsed'));
+});
+</script>
+</body>
+</html>

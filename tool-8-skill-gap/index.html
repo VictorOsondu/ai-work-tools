@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!--
+ATTRIBUTION:
+
+"AI Skill Gap Analysis" by Victor Osondu
+
+Licensed under CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+
+To attribute this work, please include the above text and link.
+-->
+<title>AI Skill Gap Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/" />
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#1a1a2e;--bg-nav:#16213e;--surface:rgba(255,255,255,0.05);--input-surface:rgba(255,255,255,0.07);--border:rgba(255,255,255,0.1);--accent:#9b72cf;--accent-glow:rgba(155,114,207,0.3);--accent-light:rgba(155,114,207,0.15);--coral:#e07a5f;--text:#e8e8e8;--heading:#fff;--muted:#888;--radius:16px;--font:"Inter",system-ui,sans-serif;--mono:"JetBrains Mono","Fira Code",monospace}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-delay:0ms!important}}
+body{font-family:var(--font);background:radial-gradient(ellipse at 50% 30%,var(--bg-nav),var(--bg) 70%);color:var(--text);min-height:100vh;display:flex;justify-content:center;padding:32px 16px;line-height:1.6}
+.container{width:100%;max-width:720px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.header h2{font-size:1.35rem;font-weight:700;color:var(--heading)}
+.header-line{height:2px;background:linear-gradient(90deg,var(--accent),transparent);margin-bottom:28px;border-radius:1px}
+
+/* Progress bar */
+.progress-bar{display:flex;align-items:center;margin-bottom:28px;position:relative;padding:0 8px}
+.progress-track{position:absolute;top:50%;left:8px;right:8px;height:2px;background:var(--border);transform:translateY(-50%);z-index:0}
+.progress-fill{position:absolute;top:50%;left:8px;height:2px;background:var(--accent);transform:translateY(-50%);z-index:1;transition:width .3s ease-out}
+.progress-nodes{display:flex;justify-content:space-between;width:100%;position:relative;z-index:2}
+.progress-node{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:default}
+.progress-dot{width:28px;height:28px;border-radius:50%;background:var(--bg);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:var(--muted);transition:border-color .3s,background .3s,color .3s}
+.progress-node.active .progress-dot{border-color:var(--accent);background:var(--accent);color:var(--bg)}
+.progress-node.completed .progress-dot{border-color:var(--accent);background:rgba(155,114,207,.2);color:var(--accent)}
+.progress-label{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;transition:color .3s}
+.progress-node.active .progress-label{color:var(--accent);font-weight:600}
+.progress-node.completed .progress-label{color:var(--accent)}
+
+/* Wizard container */
+.wizard{position:relative;overflow:hidden;min-height:400px}
+.step{position:absolute;top:0;left:0;width:100%;opacity:0;pointer-events:none;transform:translateX(60px);transition:transform .3s ease-out,opacity .3s ease-out}
+.step.active{position:relative;opacity:1;pointer-events:auto;transform:translateX(0)}
+.step.exit-left{transform:translateX(-60px);opacity:0}
+.step.exit-right{transform:translateX(60px);opacity:0}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;margin-bottom:20px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.section-label{font-size:.75rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px}
+.step-subtitle{font-size:.95rem;color:var(--text);line-height:1.6;margin-bottom:20px;font-style:italic;opacity:.8}
+
+/* Form fields */
+.field-group{margin-bottom:16px}
+.field-label{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.field-name{font-size:.9rem;font-weight:600;color:var(--heading)}
+.field-input,.field-select{width:100%;background:var(--input-surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:var(--font);font-size:.88rem;padding:10px 14px;transition:border-color .2s;outline:none}
+.field-input:focus,.field-select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.field-input::placeholder{color:rgba(255,255,255,.2)}
+.field-select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;cursor:pointer}
+.field-select option{background:var(--bg-nav);color:var(--text)}
+
+/* Radio groups */
+.radio-group{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.radio-option{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;cursor:pointer;border:1px solid transparent;transition:background .15s,border-color .15s}
+.radio-option:hover{background:rgba(155,114,207,.05)}
+.radio-option.selected{background:var(--accent-light);border-color:rgba(155,114,207,.3)}
+.radio-option input[type="radio"]{display:none}
+.radio-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:border-color .2s}
+.radio-option.selected .radio-dot{border-color:var(--accent)}
+.radio-dot::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent);transform:scale(0);transition:transform .2s}
+.radio-option.selected .radio-dot::after{transform:scale(1)}
+.radio-text{font-size:.88rem;color:var(--text);line-height:1.4}
+
+/* Quiz questions */
+.question-block{margin-bottom:24px}
+.question-block:last-child{margin-bottom:0}
+.question-text{font-size:.92rem;font-weight:600;color:var(--heading);margin-bottom:10px;line-height:1.5}
+.question-num{color:var(--accent);margin-right:6px}
+.answer-option{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-radius:10px;cursor:pointer;border:1px solid transparent;transition:background .15s,border-color .15s;margin-bottom:6px}
+.answer-option:hover{background:rgba(155,114,207,.05)}
+.answer-option.selected{background:var(--accent-light);border-color:rgba(155,114,207,.3)}
+.answer-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:border-color .2s;margin-top:2px}
+.answer-option.selected .answer-dot{border-color:var(--accent)}
+.answer-dot::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent);transform:scale(0);transition:transform .2s}
+.answer-option.selected .answer-dot::after{transform:scale(1)}
+.answer-text{font-size:.86rem;color:var(--text);line-height:1.4}
+
+/* Navigation */
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:10px}
+.btn{background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:var(--font);font-size:.85rem;padding:10px 20px;border-radius:10px;cursor:pointer;transition:border-color .2s,opacity .2s;display:flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.35;cursor:default;pointer-events:none}
+.btn.primary{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:600}
+.btn.primary:hover{opacity:.9}
+.btn.primary:disabled{opacity:.35}
+
+/* Insight callouts */
+.insight{border-left:3px solid var(--accent);border-radius:0 12px 12px 0;padding:14px 20px;background:rgba(155,114,207,.05);font-size:.88rem;line-height:1.6;color:var(--text);opacity:0;transform:translateY(12px);transition:opacity .4s ease-out,transform .4s ease-out;margin-top:16px;pointer-events:none}
+.insight.visible{opacity:1;transform:translateY(0);pointer-events:auto}
+
+/* ========== RESULTS ========== */
+.results-section{opacity:0;transform:translateY(16px);transition:opacity .4s ease-out,transform .4s ease-out}
+.results-section.revealed{opacity:1;transform:translateY(0)}
+
+/* Radar chart */
+.radar-wrap{display:flex;justify-content:center;margin-bottom:24px}
+canvas#radarChart{max-width:320px;max-height:320px}
+
+/* Level badge */
+.level-badge{text-align:center;margin-bottom:24px}
+.level-title{font-size:1.8rem;font-weight:700;color:var(--accent);margin-bottom:2px}
+.level-score{font-size:1.1rem;color:var(--heading);font-weight:600;margin-bottom:6px}
+.level-desc{font-size:.9rem;color:var(--text);line-height:1.6;max-width:480px;margin:0 auto}
+
+/* Breakdown bars */
+.breakdown{margin-bottom:24px}
+.bar-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.bar-label{width:130px;font-size:.82rem;color:var(--text);flex-shrink:0;text-align:right}
+.bar-track{flex:1;height:22px;background:rgba(255,255,255,.06);border-radius:11px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:11px;background:linear-gradient(90deg,rgba(155,114,207,.6),var(--accent));width:0%;transition:width .5s ease-out}
+.bar-score{width:36px;font-size:.82rem;font-weight:600;color:var(--heading);text-align:left;flex-shrink:0}
+
+/* Strongest / gap callouts */
+.callout-row{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.callout{flex:1;min-width:200px;padding:14px 18px;border-radius:12px;border:1px solid var(--border);background:var(--surface)}
+.callout-icon{font-size:1rem;margin-bottom:4px}
+.callout-title{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.callout.strongest .callout-title{color:var(--accent)}
+.callout.strongest{border-color:rgba(155,114,207,.3)}
+.callout.gap .callout-title{color:var(--coral)}
+.callout.gap{border-color:rgba(224,122,95,.3)}
+.callout-value{font-size:.92rem;font-weight:600;color:var(--heading)}
+.callout-score{font-size:.8rem;color:var(--muted);margin-left:6px;font-weight:400}
+
+/* Development prompt */
+.dev-prompt-section{margin-bottom:20px}
+.prompt-box{background:rgba(155,114,207,.05);border:1px solid rgba(155,114,207,.2);border-radius:12px;padding:16px 20px;font-family:var(--mono);font-size:.82rem;line-height:1.7;color:var(--text);white-space:pre-wrap;word-break:break-word;max-height:320px;overflow-y:auto}
+
+/* How to use panel */
+.how-to-use{margin-bottom:20px;border-left:3px solid var(--accent);border-radius:0 10px 10px 0;background:rgba(155,114,207,.05);overflow:hidden}
+.how-to-use-toggle{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;cursor:pointer;user-select:none;font-size:.85rem;font-weight:600;color:var(--accent)}
+.how-to-use-toggle .chevron{transition:transform .2s ease-out;font-size:.7rem}
+.how-to-use.collapsed .chevron{transform:rotate(-90deg)}
+.how-to-use-body{padding:0 16px 14px;font-size:.85rem;line-height:1.65;color:var(--text)}
+.how-to-use.collapsed .how-to-use-body{display:none}
+
+/* Result buttons */
+.result-btns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.result-btns .btn{flex:1;min-width:140px;justify-content:center}
+.btn.copied{background:var(--heading);color:var(--bg);border-color:var(--heading)}
+.btn.start-over{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.btn.start-over:hover{border-color:var(--accent);color:var(--text)}
+
+/* Footer */
+.license-info{font-size:0.8rem;padding:20px;text-align:center;color:#666}
+.license-info a{color:#666}
+
+/* ========== Responsive ========== */
+/* Explainer */
+.explainer{cursor:pointer;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:20px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.explainer-toggle{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;user-select:none}
+.explainer-toggle .chevron{transition:transform .2s ease-out;font-size:.7rem}
+.explainer.collapsed .chevron{transform:rotate(-90deg)}
+.explainer.collapsed .explainer-text{display:none}
+.explainer-text{font-size:.92rem;color:var(--text);line-height:1.65}
+
+@media(max-width:480px){
+  .progress-label{font-size:.58rem}
+  .progress-dot{width:24px;height:24px;font-size:.65rem}
+  .bar-label{width:90px;font-size:.76rem}
+  .callout-row{flex-direction:column}
+  .answer-text{font-size:.82rem}
+  .question-text{font-size:.86rem}
+  canvas#radarChart{max-width:260px;max-height:260px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header"><h2>AI Skill Gap Analysis</h2></div>
+  <div class="header-line"></div>
+
+  <div class="card explainer" id="explainer" tabindex="0" role="button" aria-expanded="true">
+    <div class="explainer-toggle"><span>How this works</span><span class="chevron">&#9660;</span></div>
+    <div class="explainer-text">Answer 15 questions across five AI competencies. Your results show where you&rsquo;re strong, where the gaps are, and generate a personalised development prompt you can paste into any AI assistant.</div>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="progress-bar">
+    <div class="progress-track"></div>
+    <div class="progress-fill" id="progressFill"></div>
+    <div class="progress-nodes" id="progressNodes"></div>
+  </div>
+
+  <!-- Wizard -->
+  <div class="wizard" id="wizard">
+
+    <!-- STEP 1: Role Context -->
+    <div class="step active" data-step="0">
+      <div class="card">
+        <div class="section-label">Step 1 — Role context</div>
+        <div class="step-subtitle">Tell us about yourself so we can personalise your results. All fields are optional.</div>
+
+        <div class="field-group">
+          <div class="field-label"><span class="field-name">Your role</span></div>
+          <input type="text" class="field-input" id="fRole" placeholder="e.g., Marketing manager, HR lead, Freelance designer">
+        </div>
+
+        <div class="field-group">
+          <div class="field-label"><span class="field-name">Your industry</span></div>
+          <select class="field-select" id="fIndustry">
+            <option value="">Select your industry...</option>
+            <option value="Technology">Technology</option>
+            <option value="Finance">Finance</option>
+            <option value="Healthcare">Healthcare</option>
+            <option value="Education">Education</option>
+            <option value="Marketing/Advertising">Marketing/Advertising</option>
+            <option value="Legal">Legal</option>
+            <option value="Retail/E-commerce">Retail/E-commerce</option>
+            <option value="Manufacturing">Manufacturing</option>
+            <option value="Government/Public sector">Government/Public sector</option>
+            <option value="Non-profit">Non-profit</option>
+            <option value="Creative/Media">Creative/Media</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label"><span class="field-name">AI experience</span></div>
+          <div class="radio-group" id="fExperience">
+            <label class="radio-option" data-value="None yet">
+              <input type="radio" name="experience" value="None yet">
+              <span class="radio-dot"></span>
+              <span class="radio-text">None yet</span>
+            </label>
+            <label class="radio-option" data-value="Tried a few times">
+              <input type="radio" name="experience" value="Tried a few times">
+              <span class="radio-dot"></span>
+              <span class="radio-text">Tried a few times</span>
+            </label>
+            <label class="radio-option" data-value="Use it weekly">
+              <input type="radio" name="experience" value="Use it weekly">
+              <span class="radio-dot"></span>
+              <span class="radio-text">Use it weekly</span>
+            </label>
+            <label class="radio-option" data-value="Use it daily">
+              <input type="radio" name="experience" value="Use it daily">
+              <span class="radio-dot"></span>
+              <span class="radio-text">Use it daily</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <div></div>
+        <button class="btn primary" id="nextBtn0">Next &rarr;</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: Foundational Understanding -->
+    <div class="step" data-step="1">
+      <div class="card">
+        <div class="section-label">Step 2 — Foundational Understanding</div>
+        <div class="step-subtitle">Do you understand what AI actually does — and doesn't do?</div>
+
+        <div class="question-block" data-dim="0" data-q="0">
+          <div class="question-text"><span class="question-num">Q1.</span> How would you explain to a colleague what happens when you send a message to an AI assistant?</div>
+          <div class="answer-option" data-score="0"><span class="answer-dot"></span><span class="answer-text">I'm not sure — it just gives answers somehow</span></div>
+          <div class="answer-option" data-score="1"><span class="answer-dot"></span><span class="answer-text">It searches the internet for the best answer</span></div>
+          <div class="answer-option" data-score="3"><span class="answer-dot"></span><span class="answer-text">It predicts the most likely response based on patterns in its training data</span></div>
+          <div class="answer-option" data-score="1"><span class="answer-dot"></span><span class="answer-text">It understands my question and thinks about the answer</span></div>
+        </div>
+
+        <div class="question-block" data-dim="0" data-q="1">
+          <div class="question-text"><span class="question-num">Q2.</span> When AI gives a confident-sounding answer that's factually wrong, this is called:</div>
+          <div class="answer-option" data-score="0"><span class="answer-dot"></span><span class="answer-text">A bug that should be reported</span></div>
+          <div class="answer-option" data-score="3"><span class="answer-dot"></span><span class="answer-text">Hallucination — it generates plausible-sounding text regardless of accuracy</span></div>
+          <div class="answer-option" data-score="1"><span class="answer-dot"></span><span class="answer-text">A sign the AI needs more training data</span></div>
+          <div class="answer-option" data-score="0"><span class="answer-dot"></span><span class="answer-text">I'm not sure what this is called</span></div>
+        </div>
+
+        <div class="question-block" data-dim="0" data-q="2">
+          <div class="question-text"><span class="question-num">Q3.</span> Which statement best describes AI's limitations?</div>
+          <div class="answer-option" data-score="0"><span class="answer-dot"></span><span class="answer-text">AI can do anything if you prompt it correctly</span></div>
+          <div class="answer-option" data-score="3"><span class="answer-dot"></span><span class="answer-text">AI is good at pattern-matching and text generation but doesn't understand context, verify facts, or make judgement calls</span></div>
+          <div class="answer-option" data-score="1"><span class="answer-dot"></span><span class="answer-text">AI is limited mainly by its training data being outdated</span></div>
+          <div class="answer-option" data-score="1"><span class="answer-dot"></span><span class="answer-text">AI's main limitation is speed — it will get better over time</span></div>
+        </div>
+      </div>
+
+      <div class="insight" id="insight1"></div>
+
+      <div class="nav-row">
+        <button class="btn" id="backBtn1">&larr; Back</button>
+        <button class="btn primary" id="nextBtn1" disabled>Next &rarr;</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: Prompt Crafting -->
+    <div class="step" data-step="2">
+      <div class="card">
+        <div class="section-label">Step 3 — Prompt Crafting</div>
+        <div class="step-subtitle">Can you get useful output on the first or second try?</div>
+
+        <div class="question-block" data-dim="1" data-q="0">
+          <div class="question-text"><span class="question-num">Q1.</span> When you need AI to draft something, what do you typically type?</div>
+          <div class="answer-option" data-score="0"><span class="answer-dot"></span><span class="answer-text">A short request, like 'write me an email about the project'</span></div>
+          <div class="answer-option" data-score="3"><span class="answer-dot"></span><span class="answer-text">A detailed request with context about who I am, what I need, and the format</span></div>
+          <div class="answer-option" data-score="1"><span class="answer-dot"></span><span class="answer-text">I usually copy a prompt template I found online</span></div>
+          <div class="answer-option" data-score="0"><span class="answer-dot"></span><span class="answer-text">I haven't really used AI for drafting yet</span></div>
+        </div>
+
+        <div class="question-block" data-dim="1" data-q="1">
+          <div class="question-text"><span class="question-num">Q2.</span> If the AI's first response isn't quite right, what do you do?</div>
+          <div class="answer-option" data-score="0"><span class="answer-dot"></span><span class="answer-text">Give up and write it myself</span></div>
+          <div class="answer-option" data-score="1"><span class="answer-dot"></span><span class="answer-text">Regenerate and hope for a better version</span></div>
+          <div class="answer-option" data-score="3"><span class="answer-dot"></span><span class="answer-text">Give specific feedback on what to change — tone, length, focus</span></div>
+          <div class="answer-option" data-score="1"><span class="answer-dot"></span><span class="answer-text">Start a completely new conversation</span></div>
+        </div>
+
+        <div class="question-block" data-dim="1" data-q="2">
+          <div class="question-text"><span class="question-num">Q3.</span> Which of these is the most effective prompt for a workplace task?</div>
+          <div class="answer-option" data-score="0"><span class="answer-dot"></span><span class="answer-text">Write a good email</span></div>
+          <div class="answer-option" data-score="0"><span class="answer-dot"></span><span class="answer-text">Write me a professional email</span></div>
+          <div class="answer-option" data-score="3"><span class="answer-dot"></span><span class="answer-text">I'm a project manager. Draft a 100-word email to my team explaining that the deadline has moved from 15 March to 1 April. Tone: direct but reassuring. Mention that the extra time lets us finish user testing.</span></div>
+          <div class="answer-option" data-score="1"><span class="answer-dot"></span><span class="answer-text">Please help me write an email about a deadline change for my team</span></div>
+        </div>
+      </div>
+
+      <div class="insight" id="insight2"></div>
+
+      <div class="nav-row">
+        <button class="btn" id="backBtn2">&larr; Back</button>
+        <button class="btn primary" id="nextBtn2" disabled>Next &rarr;</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: Critical Evaluation -->
+    <div class="step" data-step="3">
+      <div class="card">
+        <div class="section-label">Step 4 — Critical Evaluation</div>
+        <div class="step-subtitle">Can you tell when AI output is wrong, biased, or incomplete?</div>
+
+        <div class="question-block" data-dim="2" data-q="0">
+          <div class="question-text"><span class="question-num">Q1.</span> An AI gives you a summary of a competitor's strategy with three bullet points. What's your first reaction?</div>
+          <div class="answer-option" data-score="0"><span class="answer-dot"></span><span class="answer-text">Great — saves me the research</span></div>
+          <div class="answer-option" data-score="3"><span class="answer-dot"></span><span class="answer-text">I'd use it as a starting point but verify each point against real sources</span></div>
+          <div class="answer-option" data-score="1"><span class="answer-dot"></span><span class="answer-text">I'd check whether the summary sounds reasonable</span></div>
+          <div class="answer-option" data-score="0"><span class="answer-dot"></span><span class="answer-text">I'd ask the AI if it's sure</span></div>
+        </div>
+
+        <div class="question-block" data-dim="2" data-q="1">
+          <div class="question-text"><span class="question-num">Q2.</span> You ask AI to write a bio for your company website. It includes a specific statistic you don't recognise. What do you do?</div>
+          <div class="answer-option" data-score="0"><span class="answer-dot"></span><span class="answer-text">It's probably right — AI has access to a lot of data</span></div>
+          <div class="answer-option" data-score="3"><span class="answer-dot"></span><span class="answer-text">Remove it or verify it before publishing — AI can invent statistics</span></div>
+          <div class="answer-option" data-score="1"><span class="answer-dot"></span><span class="answer-text">Ask the AI where it got the number</span></div>
+          <div class="answer-option" data-score="0"><span class="answer-dot"></span><span class="answer-text">Leave it in — it makes the bio sound more credible</span></div>
+        </div>
+
+        <div class="question-block" data-dim="2" data-q="2">
+          <div class="question-text"><span class="question-num">Q3.</span> Which of these is the biggest risk of using AI output without review?</div>
+          <div class="answer-option" data-score="1"><span class="answer-dot"></span><span class="answer-text">The writing style might not match my brand</span></div>
+          <div class="answer-option" data-score="3"><span class="answer-dot"></span><span class="answer-text">The output might contain fabricated facts, subtle biases, or outdated information that damages credibility</span></div>
+          <div class="answer-option" data-score="0"><span class="answer-dot"></span><span class="answer-text">My colleagues might realise I used AI</span></div>
+          <div class="answer-option" data-score="0"><span class="answer-dot"></span><span class="answer-text">I'm not sure — I haven't had problems so far</span></div>
+        </div>
+      </div>
+
+      <div class="insight" id="insight3"></div>
+
+      <div class="nav-row">
+        <button class="btn" id="backBtn3">&larr; Back</button>
+        <button class="btn primary" id="nextBtn3" disabled>Next &rarr;</button>
+      </div>
+    </div>
+
+    <!-- STEP 5: Workflow Integration -->
+    <div class="step" data-step="4">
+      <div class="card">
+        <div class="section-label">Step 5 — Workflow Integration</div>
+        <div class="step-subtitle">Have you built AI into your actual work — not just experimented?</div>
+
+        <div class="question-block" data-dim="3" data-q="0">
+          <div class="question-text"><span class="question-num">Q1.</span> How often do you use AI tools in your current work?</div>
+          <div class="answer-option" data-score="0"><span class="answer-dot"></span><span class="answer-text">I haven't started yet</span></div>
+          <div class="answer-option" data-score="1"><span class="answer-dot"></span><span class="answer-text">I've tried it a few times for specific tasks</span></div>
+          <div class="answer-option" data-score="2"><span class="answer-dot"></span><span class="answer-text">I use it regularly for 2–3 recurring tasks</span></div>
+          <div class="answer-option" data-score="3"><span class="answer-dot"></span><span class="answer-text">It's built into my daily workflow — I have specific tasks I always use it for</span></div>
+        </div>
+
+        <div class="question-block" data-dim="3" data-q="1">
+          <div class="question-text"><span class="question-num">Q2.</span> Which best describes how you decide whether to use AI for a task?</div>
+          <div class="answer-option" data-score="0"><span class="answer-dot"></span><span class="answer-text">I don't really think about it — I either use it or I don't</span></div>
+          <div class="answer-option" data-score="1"><span class="answer-dot"></span><span class="answer-text">I try it and see if the output is useful</span></div>
+          <div class="answer-option" data-score="3"><span class="answer-dot"></span><span class="answer-text">I consider the task type, stakes, and whether I can verify the output</span></div>
+          <div class="answer-option" data-score="1"><span class="answer-dot"></span><span class="answer-text">I use it for everything — it's faster</span></div>
+        </div>
+
+        <div class="question-block" data-dim="3" data-q="2">
+          <div class="question-text"><span class="question-num">Q3.</span> Have you identified specific tasks where AI consistently saves you time?</div>
+          <div class="answer-option" data-score="0"><span class="answer-dot"></span><span class="answer-text">Not yet — I'm still exploring</span></div>
+          <div class="answer-option" data-score="1"><span class="answer-dot"></span><span class="answer-text">One or two tasks, but I haven't made it a habit</span></div>
+          <div class="answer-option" data-score="3"><span class="answer-dot"></span><span class="answer-text">Yes — I have a clear list of AI-suitable vs human-only tasks</span></div>
+          <div class="answer-option" data-score="1"><span class="answer-dot"></span><span class="answer-text">I use it everywhere, so I haven't needed to distinguish</span></div>
+        </div>
+      </div>
+
+      <div class="insight" id="insight4"></div>
+
+      <div class="nav-row">
+        <button class="btn" id="backBtn4">&larr; Back</button>
+        <button class="btn primary" id="nextBtn4" disabled>Next &rarr;</button>
+      </div>
+    </div>
+
+    <!-- STEP 6: Responsible Use -->
+    <div class="step" data-step="5">
+      <div class="card">
+        <div class="section-label">Step 6 — Responsible Use</div>
+        <div class="step-subtitle">Do you consider the ethical and practical boundaries?</div>
+
+        <div class="question-block" data-dim="4" data-q="0">
+          <div class="question-text"><span class="question-num">Q1.</span> Before pasting company information into an AI tool, do you consider data privacy?</div>
+          <div class="answer-option" data-score="0"><span class="answer-dot"></span><span class="answer-text">I hadn't thought about that</span></div>
+          <div class="answer-option" data-score="1"><span class="answer-dot"></span><span class="answer-text">I assume the tool is secure since my company allows it</span></div>
+          <div class="answer-option" data-score="3"><span class="answer-dot"></span><span class="answer-text">I check what kind of data I'm sharing and whether the tool's data policy allows it</span></div>
+          <div class="answer-option" data-score="2"><span class="answer-dot"></span><span class="answer-text">I avoid using AI with any company data</span></div>
+        </div>
+
+        <div class="question-block" data-dim="4" data-q="1">
+          <div class="question-text"><span class="question-num">Q2.</span> A colleague shares AI-generated content as their own original work. Your reaction?</div>
+          <div class="answer-option" data-score="0"><span class="answer-dot"></span><span class="answer-text">That's fine — everyone does it</span></div>
+          <div class="answer-option" data-score="2"><span class="answer-dot"></span><span class="answer-text">It depends on the context — some uses are fine, others aren't</span></div>
+          <div class="answer-option" data-score="3"><span class="answer-dot"></span><span class="answer-text">They should be transparent about AI's role, especially for anything public-facing or evaluated</span></div>
+          <div class="answer-option" data-score="1"><span class="answer-dot"></span><span class="answer-text">I'm not sure what the right approach is</span></div>
+        </div>
+
+        <div class="question-block" data-dim="4" data-q="2">
+          <div class="question-text"><span class="question-num">Q3.</span> Which statement best matches your view on AI and jobs?</div>
+          <div class="answer-option" data-score="0"><span class="answer-dot"></span><span class="answer-text">Most jobs will eventually be fully automated</span></div>
+          <div class="answer-option" data-score="0"><span class="answer-dot"></span><span class="answer-text">AI is unlikely to change how I do my job</span></div>
+          <div class="answer-option" data-score="3"><span class="answer-dot"></span><span class="answer-text">AI will change how we work — professionals who adapt will have an advantage, but the transition needs to be managed responsibly</span></div>
+          <div class="answer-option" data-score="1"><span class="answer-dot"></span><span class="answer-text">I haven't formed a view on this yet</span></div>
+        </div>
+      </div>
+
+      <div class="insight" id="insight5"></div>
+
+      <div class="nav-row">
+        <button class="btn" id="backBtn5">&larr; Back</button>
+        <button class="btn primary" id="nextBtn5" disabled>See results &rarr;</button>
+      </div>
+    </div>
+
+    <!-- STEP 7: Results -->
+    <div class="step" data-step="6">
+      <div class="results-section" id="resultsRadar">
+        <div class="card">
+          <div class="section-label">Your AI skill profile</div>
+          <div class="radar-wrap">
+            <canvas id="radarChart" width="280" height="280"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="results-section" id="resultsLevel">
+        <div class="level-badge">
+          <div class="level-title" id="levelTitle"></div>
+          <div class="level-score" id="levelScore"></div>
+          <div class="level-desc" id="levelDesc"></div>
+        </div>
+      </div>
+
+      <div class="results-section" id="resultsBars">
+        <div class="card breakdown">
+          <div class="section-label">Score breakdown</div>
+          <div id="barsContainer"></div>
+        </div>
+      </div>
+
+      <div class="results-section" id="resultsCallouts">
+        <div class="callout-row">
+          <div class="callout strongest">
+            <div class="callout-icon">&starf;</div>
+            <div class="callout-title">Strongest area</div>
+            <div class="callout-value" id="strongestName"></div>
+          </div>
+          <div class="callout gap">
+            <div class="callout-icon">&triangle;</div>
+            <div class="callout-title">Biggest gap</div>
+            <div class="callout-value" id="gapName"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="results-section" id="resultsPrompt">
+        <div class="how-to-use collapsed" id="howToUse">
+          <div class="how-to-use-toggle" id="howToUseToggle">
+            <span>How to use this prompt</span>
+            <span class="chevron">&#9660;</span>
+          </div>
+          <div class="how-to-use-body">
+            Paste this prompt into any AI assistant. It will generate a personalised learning plan based on your specific profile. The plan is a starting point — adjust the pace and exercises to fit your schedule. Revisit this assessment in 4 weeks to track your progress.
+          </div>
+        </div>
+
+        <div class="dev-prompt-section">
+          <div class="section-label">Your development prompt</div>
+          <div class="prompt-box" id="promptBox"></div>
+        </div>
+
+        <div class="result-btns">
+          <button class="btn primary" id="copyPromptBtn">Copy development prompt</button>
+          <button class="btn" id="shareBtn">Share results</button>
+          <button class="btn start-over" id="startOverBtn">Start over</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="license-info">
+    Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>
+  </footer>
+</div>
+
+<script>
+/* ============================================================
+   DOM cache
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+const wizard = $('#wizard');
+const steps = $$('.step');
+const progressFill = $('#progressFill');
+const progressNodes = $('#progressNodes');
+const radarCanvas = $('#radarChart');
+const radarCtx = radarCanvas.getContext('2d');
+
+const fRole = $('#fRole');
+const fIndustry = $('#fIndustry');
+const fExperience = $('#fExperience');
+
+const levelTitle = $('#levelTitle');
+const levelScore = $('#levelScore');
+const levelDesc = $('#levelDesc');
+const barsContainer = $('#barsContainer');
+const strongestName = $('#strongestName');
+const gapName = $('#gapName');
+const promptBox = $('#promptBox');
+const howToUse = $('#howToUse');
+const howToUseToggle = $('#howToUseToggle');
+const copyPromptBtn = $('#copyPromptBtn');
+const shareBtn = $('#shareBtn');
+const startOverBtn = $('#startOverBtn');
+
+/* ============================================================
+   State
+   ============================================================ */
+const DIM_NAMES = ['Foundational Understanding', 'Prompt Crafting', 'Critical Evaluation', 'Workflow Integration', 'Responsible Use'];
+const DIM_SHORT = ['Foundational', 'Prompts', 'Evaluation', 'Workflow', 'Responsible'];
+const STEP_LABELS = ['Role', 'Found.', 'Prompt', 'Eval.', 'Work.', 'Resp.', 'Results'];
+
+const LEVEL_MAP = [
+  [2.0, 'Novice', "You're at the starting line — and that's a great place to be. Most people are here."],
+  [4.0, 'Explorer', "You've started experimenting. The next step is building consistent habits."],
+  [6.0, 'Practitioner', "You have a working foundation. Focus on deepening your weakest area."],
+  [8.0, 'Proficient', "You're ahead of most professionals. Time to integrate AI into your daily workflow."],
+  [10.0, 'Strategist', "You're in the top tier. Consider how to help your team or organisation build these skills."]
+];
+
+const INSIGHTS = [
+  '', // step 0 (role) — no insight
+  "Understanding how AI actually works is what separates people who get consistently good results from those who get lucky sometimes.",
+  "A good prompt takes 30 seconds longer to write and saves several minutes of editing the output.",
+  "This is the skill most people skip — and it's the one that prevents the most damage.",
+  "Knowing AI exists and actually using it in your work are very different things. The gap between them is usually habit, not knowledge.",
+  "Responsible use isn't about being cautious — it's about being deliberate."
+];
+
+const WEAK_APPENDIX = [
+  'Include a "concept of the week" — one AI concept explained simply with a workplace example.',
+  'Include one prompt template per week for a task common in my role, with an explanation of why each part matters.',
+  'Include a daily 2-minute exercise where I fact-check or critically evaluate one piece of AI output.',
+  'Include a "task audit" in week 1 where I list my recurring tasks and identify the top 3 candidates for AI assistance.',
+  'Include a quick data sensitivity checklist I can use before pasting anything into an AI tool.'
+];
+
+let currentStep = 0;
+let transitioning = false;
+
+// scores[dim][q] = score or null
+const scores = Array.from({length: 5}, () => [null, null, null]);
+
+/* ============================================================
+   Progress bar
+   ============================================================ */
+function buildProgress() {
+  STEP_LABELS.forEach((label, i) => {
+    const node = document.createElement('div');
+    node.className = 'progress-node' + (i === 0 ? ' active' : '');
+    node.innerHTML = `<span class="progress-dot">${i + 1}</span><span class="progress-label">${label}</span>`;
+    progressNodes.appendChild(node);
+  });
+}
+
+function updateProgress() {
+  const nodes = $$('.progress-node');
+  nodes.forEach((n, i) => {
+    n.classList.toggle('active', i === currentStep);
+    n.classList.toggle('completed', i < currentStep);
+  });
+  const pct = currentStep / (STEP_LABELS.length - 1) * 100;
+  progressFill.style.width = `${pct}%`;
+}
+
+/* ============================================================
+   Step navigation
+   ============================================================ */
+function goToStep(target) {
+  if (transitioning || target === currentStep || target < 0 || target >= steps.length) return;
+  transitioning = true;
+
+  const dir = target > currentStep ? 1 : -1;
+  const cur = steps[currentStep];
+  const nxt = steps[target];
+
+  cur.classList.remove('active');
+  cur.classList.add(dir > 0 ? 'exit-left' : 'exit-right');
+
+  nxt.classList.remove('exit-left', 'exit-right');
+  nxt.style.transform = dir > 0 ? 'translateX(60px)' : 'translateX(-60px)';
+  nxt.style.opacity = '0';
+  nxt.classList.add('active');
+
+  // trigger reflow
+  void nxt.offsetWidth;
+  nxt.style.transform = '';
+  nxt.style.opacity = '';
+
+  // Show insight for the step we just left (steps 2-6 = indices 1-5)
+  if (dir > 0 && currentStep >= 1 && currentStep <= 5) {
+    const insEl = $(`#insight${currentStep}`);
+    if (insEl && INSIGHTS[currentStep]) {
+      insEl.textContent = INSIGHTS[currentStep];
+      // insight stays on the departed step's card — it was already shown
+    }
+  }
+
+  currentStep = target;
+  updateProgress();
+
+  // If going to results step
+  if (currentStep === 6) {
+    setTimeout(() => showResults(), 100);
+  }
+
+  setTimeout(() => {
+    cur.classList.remove('exit-left', 'exit-right');
+    transitioning = false;
+  }, 320);
+
+  // Scroll to top
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+/* ============================================================
+   Answer selection & validation
+   ============================================================ */
+function selectAnswer(option) {
+  const block = option.closest('.question-block');
+  block.querySelectorAll('.answer-option').forEach(o => o.classList.remove('selected'));
+  option.classList.add('selected');
+
+  const dim = parseInt(block.dataset.dim);
+  const q = parseInt(block.dataset.q);
+  scores[dim][q] = parseInt(option.dataset.score);
+
+  validateStep(currentStep);
+
+  // Show insight once all 3 questions in this step are answered
+  if (currentStep >= 1 && currentStep <= 5) {
+    const dimIdx = currentStep - 1;
+    if (scores[dimIdx].every(s => s !== null)) {
+      const insEl = $(`#insight${currentStep}`);
+      if (insEl && INSIGHTS[currentStep]) {
+        insEl.textContent = INSIGHTS[currentStep];
+        requestAnimationFrame(() => insEl.classList.add('visible'));
+      }
+    }
+  }
+}
+
+function validateStep(stepIdx) {
+  if (stepIdx === 0) return; // always valid
+  const dimIdx = stepIdx - 1;
+  const allAnswered = scores[dimIdx].every(s => s !== null);
+  const nextBtn = $(`#nextBtn${stepIdx}`);
+  if (nextBtn) nextBtn.disabled = !allAnswered;
+}
+
+/* ============================================================
+   Scoring
+   ============================================================ */
+function computeScores() {
+  const normalized = scores.map(dim => {
+    const raw = dim.reduce((a, b) => a + (b || 0), 0);
+    return Math.round((raw / 9) * 100) / 10; // 1 decimal
+  });
+  const overall = Math.round(normalized.reduce((a, b) => a + b, 0) / 5 * 10) / 10;
+  return {normalized, overall};
+}
+
+function getLevel(score) {
+  for (const [max, name, desc] of LEVEL_MAP) {
+    if (score <= max) return {name, desc};
+  }
+  const last = LEVEL_MAP[LEVEL_MAP.length - 1];
+  return {name: last[1], desc: last[2]};
+}
+
+function getStrongestWeakest(normalized) {
+  let sIdx = 0, wIdx = 0;
+  for (let i = 1; i < 5; i++) {
+    if (normalized[i] > normalized[sIdx]) sIdx = i;
+    if (normalized[i] < normalized[wIdx]) wIdx = i;
+  }
+  // Tiebreaker: canonical order (first in order wins) — for strongest, lowest index; for weakest, lowest index
+  for (let i = 0; i < 5; i++) {
+    if (normalized[i] === normalized[sIdx] && i < sIdx) sIdx = i;
+  }
+  for (let i = 0; i < 5; i++) {
+    if (normalized[i] === normalized[wIdx] && i < wIdx) wIdx = i;
+  }
+  return {strongest: sIdx, weakest: wIdx};
+}
+
+/* ============================================================
+   Radar chart
+   ============================================================ */
+let radarAnimId = null;
+let radarDPR = 1;
+
+function setupCanvas() {
+  radarDPR = window.devicePixelRatio || 1;
+  const isMobile = window.innerWidth < 480;
+  const size = isMobile ? 260 : 280;
+  radarCanvas.style.width = size + 'px';
+  radarCanvas.style.height = size + 'px';
+  radarCanvas.width = size * radarDPR;
+  radarCanvas.height = size * radarDPR;
+  radarCtx.setTransform(radarDPR, 0, 0, radarDPR, 0, 0);
+}
+
+function drawRadar(normalizedScores, progress) {
+  const isMobile = window.innerWidth < 480;
+  const size = isMobile ? 260 : 280;
+  const cx = size / 2;
+  const cy = size / 2;
+  const maxR = size * 0.32;
+  const labelR = size * 0.46;
+
+  radarCtx.clearRect(0, 0, size, size);
+
+  // Axes at 72-degree intervals, starting from top (- PI/2)
+  const angleStep = (Math.PI * 2) / 5;
+  const startAngle = -Math.PI / 2;
+
+  function getPoint(axisIdx, radius) {
+    const angle = startAngle + axisIdx * angleStep;
+    return {
+      x: cx + Math.cos(angle) * radius,
+      y: cy + Math.sin(angle) * radius
+    };
+  }
+
+  // Grid pentagons at 33%, 66%, 100%
+  [0.333, 0.666, 1.0].forEach(pct => {
+    radarCtx.beginPath();
+    for (let i = 0; i < 5; i++) {
+      const p = getPoint(i, maxR * pct);
+      if (i === 0) radarCtx.moveTo(p.x, p.y);
+      else radarCtx.lineTo(p.x, p.y);
+    }
+    radarCtx.closePath();
+    radarCtx.strokeStyle = 'rgba(255,255,255,0.08)';
+    radarCtx.lineWidth = 1;
+    radarCtx.stroke();
+  });
+
+  // Axis lines
+  for (let i = 0; i < 5; i++) {
+    const p = getPoint(i, maxR);
+    radarCtx.beginPath();
+    radarCtx.moveTo(cx, cy);
+    radarCtx.lineTo(p.x, p.y);
+    radarCtx.strokeStyle = 'rgba(255,255,255,0.06)';
+    radarCtx.lineWidth = 1;
+    radarCtx.stroke();
+  }
+
+  // Data polygon
+  const dataPoints = normalizedScores.map((score, i) => {
+    const r = (score / 10) * maxR * progress;
+    return getPoint(i, r);
+  });
+
+  radarCtx.beginPath();
+  dataPoints.forEach((p, i) => {
+    if (i === 0) radarCtx.moveTo(p.x, p.y);
+    else radarCtx.lineTo(p.x, p.y);
+  });
+  radarCtx.closePath();
+  radarCtx.fillStyle = 'rgba(155,114,207,0.3)';
+  radarCtx.fill();
+  radarCtx.strokeStyle = '#9b72cf';
+  radarCtx.lineWidth = 2;
+  radarCtx.stroke();
+
+  // Data points
+  dataPoints.forEach(p => {
+    radarCtx.beginPath();
+    radarCtx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+    radarCtx.fillStyle = '#9b72cf';
+    radarCtx.fill();
+  });
+
+  // Labels
+  const labels = isMobile ? DIM_SHORT : DIM_NAMES;
+  const fontSize = isMobile ? 11 : 12;
+  radarCtx.font = `500 ${fontSize}px Inter, sans-serif`;
+  radarCtx.fillStyle = 'rgba(255,255,255,0.7)';
+  radarCtx.textBaseline = 'middle';
+
+  for (let i = 0; i < 5; i++) {
+    const angle = startAngle + i * angleStep;
+    const lp = getPoint(i, labelR);
+    let textAlign = 'center';
+    let xOff = 0;
+
+    // Determine alignment based on position
+    const cos = Math.cos(angle);
+    if (cos > 0.3) { textAlign = 'left'; xOff = 2; }
+    else if (cos < -0.3) { textAlign = 'right'; xOff = -2; }
+
+    radarCtx.textAlign = textAlign;
+
+    // Adjust Y for top/bottom labels
+    let yOff = 0;
+    const sin = Math.sin(angle);
+    if (sin < -0.3) yOff = -4;
+    else if (sin > 0.3) yOff = 4;
+
+    radarCtx.fillText(labels[i], lp.x + xOff, lp.y + yOff);
+  }
+}
+
+function animateRadar(normalizedScores, duration) {
+  if (radarAnimId) cancelAnimationFrame(radarAnimId);
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reducedMotion) {
+    drawRadar(normalizedScores, 1);
+    return;
+  }
+  const start = performance.now();
+  function frame(now) {
+    const elapsed = now - start;
+    const t = Math.min(elapsed / duration, 1);
+    // ease-out
+    const progress = 1 - Math.pow(1 - t, 3);
+    drawRadar(normalizedScores, progress);
+    if (t < 1) radarAnimId = requestAnimationFrame(frame);
+  }
+  radarAnimId = requestAnimationFrame(frame);
+}
+
+/* ============================================================
+   Results reveal
+   ============================================================ */
+function showResults() {
+  const {normalized, overall} = computeScores();
+  const level = getLevel(overall);
+  const {strongest, weakest} = getStrongestWeakest(normalized);
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const delay = reducedMotion ? 0 : 1;
+
+  // --- Radar chart (0-800ms) ---
+  setupCanvas();
+  setTimeout(() => {
+    $('#resultsRadar').classList.add('revealed');
+    animateRadar(normalized, reducedMotion ? 1 : 800);
+  }, 0);
+
+  // --- Level + score (800-1200ms) ---
+  setTimeout(() => {
+    levelTitle.textContent = level.name;
+    levelScore.textContent = `${overall} / 10`;
+    levelDesc.textContent = level.desc;
+    $('#resultsLevel').classList.add('revealed');
+  }, 800 * delay);
+
+  // --- Bars (1200-2200ms) ---
+  setTimeout(() => {
+    buildBars(normalized);
+    $('#resultsBars').classList.add('revealed');
+    animateBars(normalized, reducedMotion);
+  }, 1200 * delay);
+
+  // --- Callouts (2200-2600ms) ---
+  setTimeout(() => {
+    strongestName.innerHTML = `${DIM_NAMES[strongest]}<span class="callout-score">${normalized[strongest]}/10</span>`;
+    gapName.innerHTML = `${DIM_NAMES[weakest]}<span class="callout-score">${normalized[weakest]}/10</span>`;
+    $('#resultsCallouts').classList.add('revealed');
+  }, 2200 * delay);
+
+  // --- Development prompt (2600-3000ms) ---
+  setTimeout(() => {
+    promptBox.textContent = buildDevPrompt(normalized, overall, level, strongest, weakest);
+    $('#resultsPrompt').classList.add('revealed');
+  }, 2600 * delay);
+}
+
+function buildBars(normalized) {
+  barsContainer.innerHTML = '';
+  DIM_NAMES.forEach((name, i) => {
+    const row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML = `
+      <span class="bar-label">${name}</span>
+      <div class="bar-track"><div class="bar-fill" data-target="${normalized[i]}" style="width:0%"></div></div>
+      <span class="bar-score">0.0</span>`;
+    barsContainer.appendChild(row);
+  });
+}
+
+function animateBars(normalized, reducedMotion) {
+  const fills = $$('.bar-fill');
+  const scoreEls = $$('.bar-score');
+  fills.forEach((fill, i) => {
+    const targetPct = (normalized[i] / 10) * 100;
+    const delay = reducedMotion ? 0 : i * 100;
+    setTimeout(() => {
+      fill.style.width = targetPct + '%';
+      scoreEls[i].textContent = normalized[i].toFixed(1);
+    }, delay);
+  });
+}
+
+/* ============================================================
+   Development prompt builder
+   ============================================================ */
+function buildDevPrompt(normalized, overall, level, sIdx, wIdx) {
+  const role = fRole.value.trim() || 'a professional';
+  const industry = fIndustry.value || 'my industry';
+  const expRadio = fExperience.querySelector('.radio-option.selected');
+  const experience = expRadio ? expRadio.dataset.value : 'some prior AI exposure';
+
+  let prompt = `I'm ${role} in the ${industry} sector. I recently completed an AI skills assessment and here are my results:
+
+Overall level: ${level.name} (${overall}/10)
+
+Competency scores (out of 10):
+- Foundational Understanding: ${normalized[0].toFixed(1)}
+- Prompt Crafting: ${normalized[1].toFixed(1)}
+- Critical Evaluation: ${normalized[2].toFixed(1)}
+- Workflow Integration: ${normalized[3].toFixed(1)}
+- Responsible Use: ${normalized[4].toFixed(1)}
+
+My strongest area is ${DIM_NAMES[sIdx]} (${normalized[sIdx].toFixed(1)}).
+My biggest gap is ${DIM_NAMES[wIdx]} (${normalized[wIdx].toFixed(1)}).
+
+Based on this profile, create a personalised 4-week AI development plan for someone in my role. For each week:
+1. One specific skill to practise
+2. A concrete exercise I can do at my desk in under 30 minutes
+3. How to measure whether I've improved
+
+Focus especially on closing my gap in ${DIM_NAMES[wIdx]}.
+Keep the plan practical — no courses or certifications, just things I can do in my normal workday.`;
+
+  // Experience-based note
+  if (experience === 'None yet') {
+    prompt += `\n\nNote: I'm completely new to AI tools. Start from the basics and build up gradually. Assume I need tool recommendations too.`;
+  } else if (experience === 'Use it daily') {
+    prompt += `\n\nNote: I already use AI tools daily, so skip the basics. Focus on advanced techniques and deeper integration into my workflow.`;
+  }
+
+  // Weakest competency appendix
+  prompt += '\n\n' + WEAK_APPENDIX[wIdx];
+
+  return prompt;
+}
+
+/* ============================================================
+   Share text builder
+   ============================================================ */
+function buildShareText(normalized, overall, level, sIdx, wIdx) {
+  return `AI Skill Gap Analysis — ${level.name} (${overall}/10)\nFoundational: ${normalized[0].toFixed(1)} | Prompts: ${normalized[1].toFixed(1)} | Evaluation: ${normalized[2].toFixed(1)} | Workflow: ${normalized[3].toFixed(1)} | Responsible: ${normalized[4].toFixed(1)}\nStrongest: ${DIM_NAMES[sIdx]} | Gap: ${DIM_NAMES[wIdx]}`;
+}
+
+/* ============================================================
+   Copy helper
+   ============================================================ */
+function copyText(text, btn, label) {
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = orig;
+      btn.classList.remove('copied');
+    }, 2000);
+  }).catch(() => {
+    // Fallback
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    const orig = btn.textContent;
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = orig;
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+/* ============================================================
+   Reset
+   ============================================================ */
+function resetAll() {
+  // Clear scores
+  for (let d = 0; d < 5; d++) {
+    scores[d] = [null, null, null];
+  }
+
+  // Clear form
+  fRole.value = '';
+  fIndustry.value = '';
+  fExperience.querySelectorAll('.radio-option').forEach(o => o.classList.remove('selected'));
+  fExperience.querySelectorAll('input').forEach(r => r.checked = false);
+
+  // Clear answer selections
+  $$('.answer-option').forEach(o => o.classList.remove('selected'));
+
+  // Hide insights
+  $$('.insight').forEach(ins => {
+    ins.classList.remove('visible');
+    ins.textContent = '';
+  });
+
+  // Reset results sections
+  $$('.results-section').forEach(s => s.classList.remove('revealed'));
+  barsContainer.innerHTML = '';
+  levelTitle.textContent = '';
+  levelScore.textContent = '';
+  levelDesc.textContent = '';
+  strongestName.textContent = '';
+  gapName.textContent = '';
+  promptBox.textContent = '';
+
+  // Reset how-to-use
+  howToUse.classList.add('collapsed');
+
+  // Disable next buttons for quiz steps
+  for (let i = 1; i <= 5; i++) {
+    const btn = $(`#nextBtn${i}`);
+    if (btn) btn.disabled = true;
+  }
+
+  // Go to step 0
+  currentStep = 6; // pretend we're at results so goToStep works
+  goToStep(0);
+  // Force reset if transition didn't trigger
+  setTimeout(() => {
+    steps.forEach((s, i) => {
+      s.classList.remove('active', 'exit-left', 'exit-right');
+      if (i === 0) s.classList.add('active');
+    });
+    currentStep = 0;
+    updateProgress();
+    transitioning = false;
+  }, 350);
+
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+/* ============================================================
+   Resize handler (debounced)
+   ============================================================ */
+let resizeTimer = null;
+function handleResize() {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (currentStep === 6) {
+      const {normalized} = computeScores();
+      setupCanvas();
+      drawRadar(normalized, 1);
+    }
+  }, 150);
+}
+
+/* ============================================================
+   Init & listeners
+   ============================================================ */
+buildProgress();
+
+// Explainer toggle
+$('#explainer').addEventListener('click', () => {
+  const el = $('#explainer');
+  el.classList.toggle('collapsed');
+  el.setAttribute('aria-expanded', !el.classList.contains('collapsed'));
+});
+
+// Experience radio buttons
+fExperience.querySelectorAll('.radio-option').forEach(opt => {
+  opt.addEventListener('click', () => {
+    fExperience.querySelectorAll('.radio-option').forEach(o => o.classList.remove('selected'));
+    opt.classList.add('selected');
+    opt.querySelector('input').checked = true;
+  });
+});
+
+// Answer options
+$$('.answer-option').forEach(opt => {
+  opt.addEventListener('click', () => selectAnswer(opt));
+});
+
+// Navigation buttons
+for (let i = 0; i <= 5; i++) {
+  const nextBtn = $(`#nextBtn${i}`);
+  if (nextBtn) nextBtn.addEventListener('click', () => goToStep(currentStep + 1));
+  const backBtn = $(`#backBtn${i}`);
+  if (backBtn) backBtn.addEventListener('click', () => goToStep(currentStep - 1));
+}
+
+// How-to-use toggle
+howToUseToggle.addEventListener('click', () => {
+  howToUse.classList.toggle('collapsed');
+});
+
+// Copy prompt
+copyPromptBtn.addEventListener('click', () => {
+  copyText(promptBox.textContent, copyPromptBtn, 'Copy development prompt');
+});
+
+// Share results
+shareBtn.addEventListener('click', () => {
+  const {normalized, overall} = computeScores();
+  const level = getLevel(overall);
+  const {strongest, weakest} = getStrongestWeakest(normalized);
+  const text = buildShareText(normalized, overall, level, strongest, weakest);
+  copyText(text, shareBtn, 'Share results');
+});
+
+// Start over
+startOverBtn.addEventListener('click', resetAll);
+
+// Resize
+window.addEventListener('resize', handleResize);
+</script>
+</body>
+</html>
