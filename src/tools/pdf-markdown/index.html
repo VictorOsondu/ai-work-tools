@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      PDF to Markdown — part of AI Work Tools by Victor Osondu.
+      MIT licensed. https://github.com/VictorOsondu/ai-work-tools
+      Hosted version with site chrome: https://tools.aitutorium.com/pdf-markdown/
+    -->
+    <title>PDF to Markdown</title>
+    <meta name="description" content="Convert digital-text PDFs to clean Markdown, and Markdown to a print-ready PDF, entirely in your browser. Nothing is uploaded." />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <script>(function(){try{var t=localStorage.getItem('theme');var dark=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',dark)}catch(e){}})()</script>
+  </head>
+  <body>
+    <main id="main" class="container">
+      <section class="page-intro">
+        <h1>PDF to Markdown</h1>
+        <p class="page-lede">
+          Turn a PDF into clean, editable Markdown &mdash; ready to paste into
+          a prompt or a knowledge base &mdash; or print your Markdown back as a
+          PDF. Everything runs entirely in your browser: the file is never
+          uploaded.
+        </p>
+      </section>
+
+      <div class="pm-tabs" role="tablist" aria-label="Conversion direction">
+        <button
+          class="pm-tab"
+          id="pm-tab-to-md"
+          role="tab"
+          aria-selected="true"
+          aria-controls="pm-panel-to-md"
+          type="button"
+        >
+          PDF &rarr; Markdown
+        </button>
+        <button
+          class="pm-tab"
+          id="pm-tab-to-pdf"
+          role="tab"
+          aria-selected="false"
+          aria-controls="pm-panel-to-pdf"
+          tabindex="-1"
+          type="button"
+        >
+          Markdown &rarr; PDF
+        </button>
+      </div>
+
+      <section
+        class="pm-panel"
+        id="pm-panel-to-md"
+        role="tabpanel"
+        aria-labelledby="pm-tab-to-md"
+        tabindex="0"
+      >
+        <div class="card card-static pm-drop" id="pm-drop">
+          <p class="pm-drop-text">Drag and drop a PDF here</p>
+          <button class="btn-primary" id="pm-pick" type="button">Choose a PDF</button>
+          <input
+            class="visually-hidden"
+            id="pm-file"
+            type="file"
+            accept="application/pdf"
+            aria-label="Choose a PDF file"
+          />
+          <p class="pm-drop-note">
+            One file at a time, up to 200 pages. The file is read on your
+            device only &mdash; checked by its actual bytes, not its name.
+          </p>
+        </div>
+        <p class="pm-error" id="pm-error" role="alert" hidden></p>
+        <p class="pm-progress" id="pm-progress" aria-live="polite"></p>
+
+        <section class="pm-output" id="pm-output-section" aria-labelledby="pm-output-label" hidden>
+          <div class="pm-output-head">
+            <label class="pm-label" id="pm-output-label" for="pm-md-output">Markdown</label>
+            <button class="btn-primary pm-btn-small" id="pm-copy" type="button">
+              Copy Markdown
+            </button>
+            <a class="pm-btn-secondary" id="pm-download">Download .md</a>
+            <span class="pm-copy-status" id="pm-copy-status" aria-live="polite"></span>
+          </div>
+          <p class="pm-sparse" id="pm-sparse" hidden>
+            Very little text found &mdash; parts of this PDF may be images.
+          </p>
+          <textarea id="pm-md-output" class="pm-textarea" rows="16" spellcheck="false"></textarea>
+        </section>
+
+        <p class="pm-limitations">
+          Works best on single-column, digital-text PDFs. Tables, multi-column
+          layouts and scanned pages are out of scope for now.
+        </p>
+      </section>
+
+      <section
+        class="pm-panel"
+        id="pm-panel-to-pdf"
+        role="tabpanel"
+        aria-labelledby="pm-tab-to-pdf"
+        tabindex="0"
+        hidden
+      >
+        <label class="pm-label pm-input-label" for="pm-md-input">Your Markdown</label>
+        <textarea
+          id="pm-md-input"
+          class="pm-textarea"
+          rows="14"
+          spellcheck="true"
+          placeholder="# Heading&#10;&#10;Write or paste Markdown here&hellip;"
+        ></textarea>
+        <div class="pm-print-row">
+          <button class="btn-primary" id="pm-print" type="button">Open print view</button>
+          <span class="pm-print-status" id="pm-print-status" aria-live="polite"></span>
+        </div>
+        <p class="pm-hint">
+          A print-ready page opens in a new tab &mdash; choose &ldquo;Save as
+          PDF&rdquo; in the print dialogue. Nothing leaves your browser.
+        </p>
+      </section>
+
+      <!--
+        Static, author-written copy — not injected by pdf-markdown.ts — so it is
+        readable without JavaScript and the FAQPage JSON-LD restates something
+        genuinely visible.
+      -->
+      <section class="prose" aria-labelledby="pm-how-title">
+        <h2 id="pm-how-title">How to convert a PDF to Markdown</h2>
+        <ol>
+          <li>
+            Drop a PDF onto the box above, or choose one. It is read on your
+            device; it is not sent anywhere.
+          </li>
+          <li>
+            Read the Markdown that comes back, and check the headings landed
+            where you expected.
+          </li>
+          <li>Copy it, or download a <code>.md</code> file.</li>
+        </ol>
+        <p>
+          The other tab does the reverse: paste Markdown, open the print view,
+          and choose &ldquo;Save as PDF&rdquo; in your browser&rsquo;s print
+          dialogue.
+        </p>
+      </section>
+
+      <section class="prose" aria-labelledby="pm-why-title">
+        <h2 id="pm-why-title">Why convert a PDF to Markdown for AI?</h2>
+        <p>
+          Because Markdown keeps the structure &mdash; headings, lists, emphasis
+          &mdash; in plain text a model reads natively, which makes chunking for
+          retrieval far more sensible than splitting raw text every few hundred
+          characters. It is also far fewer tokens than pasting a whole PDF
+          pipeline&rsquo;s output, and doing the conversion locally means a
+          confidential document never leaves your machine.
+        </p>
+        <p>
+          That last point is the one most online converters cannot offer: they
+          work by uploading your file to a server. If the document is a client
+          contract, a patient letter or an unreleased report, that upload is the
+          risk, not the conversion. Once you have the Markdown, the
+          <a href="/token-counter/">token counter</a> will tell you what it
+          costs to send.
+        </p>
+      </section>
+
+      <section class="prose" aria-labelledby="pm-scanned-title">
+        <h2 id="pm-scanned-title">How do I know if a PDF is scanned?</h2>
+        <p>
+          Try to select a sentence in a PDF reader. If the text highlights,
+          there is a text layer and this tool can read it; if you can only draw
+          a box over the page, it is an image and needs OCR first. This tool
+          also warns you when it finds very little text, rather than silently
+          returning an empty document.
+        </p>
+      </section>
+
+      <section class="prose" aria-labelledby="pm-limits-title">
+        <h2 id="pm-limits-title">What this tool cannot do</h2>
+        <ul>
+          <li>
+            <strong>Scanned pages.</strong> No OCR. A photographed or scanned
+            document has no text to read.
+          </li>
+          <li>
+            <strong>Tables, multi-column layouts and equations.</strong> These
+            need layout analysis well beyond font-size heuristics; expect the
+            reading order to be wrong.
+          </li>
+          <li>
+            <strong>Images are not extracted.</strong> You get the text, not the
+            figures.
+          </li>
+          <li>
+            <strong>Up to 200 pages, one file at a time.</strong> It is a
+            browser tab, not a pipeline.
+          </li>
+          <li>
+            <strong>Heavier documents want heavier tools.</strong> An offline
+            converter such as
+            <a href="https://github.com/datalab-to/marker" rel="noopener noreferrer">marker</a>
+            handles scans, tables and multi-column layouts properly &mdash; and
+            still runs on your own machine.
+          </li>
+        </ul>
+      </section>
+
+      <section class="prose" aria-labelledby="pm-faq-title">
+        <h2 id="pm-faq-title">Questions</h2>
+
+        <h3>How does the PDF to Markdown conversion work?</h3>
+        <p>
+          The tool reads the PDF&rsquo;s text layer with pdf.js (bundled with
+          the page, no CDN), groups the positioned text runs into lines, then
+          uses font-size heuristics to decide what is a heading, a paragraph or
+          a list item. Markdown to PDF renders your Markdown to a print-ready
+          page and hands it to your browser&rsquo;s own print engine.
+        </p>
+
+        <h3>Can it convert scanned PDFs?</h3>
+        <p>
+          No. Scanned pages and complex layouts such as tables and multiple
+          columns need heavier machinery than a browser tool &mdash; an offline
+          converter such as marker handles those well.
+        </p>
+
+        <h3>Is my PDF uploaded?</h3>
+        <p>
+          No. Conversion happens entirely in your browser. You can verify this
+          by opening your browser&rsquo;s developer tools on the Network tab
+          while converting &mdash; your file never appears in the requests.
+        </p>
+      </section>
+
+      <details class="collapsible">
+        <summary>How this works</summary>
+        <div class="collapsible-body">
+          <p>
+            PDFs don&rsquo;t store paragraphs or headings &mdash; just runs of
+            text positioned on a page. The PDF &rarr; Markdown tab reads that
+            text layer with pdf.js (bundled with this page, no CDN), groups the
+            runs into lines by position, then uses font-size heuristics to
+            decide what is a heading, a paragraph or a list item. Markdown
+            &rarr; PDF renders your Markdown to a print-ready page and hands it
+            to your browser&rsquo;s own print engine &mdash; choose &ldquo;Save
+            as PDF&rdquo; in the dialogue.
+          </p>
+          <p>
+            Scanned pages and complex layouts (tables, multiple columns) need
+            heavier machinery than a browser tool &mdash; an offline converter
+            such as
+            <a href="https://github.com/datalab-to/marker" rel="noopener noreferrer">marker</a>
+            handles those well.
+          </p>
+        </div>
+      </details>
+
+      <details class="collapsible">
+        <summary>Verify this yourself</summary>
+        <div class="collapsible-body">
+          <ol>
+            <li>
+              Open your browser&rsquo;s developer tools and choose the Network
+              tab.
+            </li>
+            <li>Convert a PDF, or open the print view for some Markdown.</li>
+            <li>
+              Observe that no requests leave the page. Your file and your text
+              never appear in the requests &mdash; only the page&rsquo;s own
+              assets do.
+            </li>
+          </ol>
+        </div>
+      </details>
+
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

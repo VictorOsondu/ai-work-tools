@@ -1,0 +1,56 @@
+{
+  "as_of": "2026-07-29",
+  "currency": "USD",
+  "source_note": "OpenAI: developers.openai.com/api/docs/pricing (fetched 2026-07-29). Anthropic: platform.claude.com model docs via claude-api reference (Sonnet 5 listed at its live introductory rate).",
+  "models": [
+    {
+      "id": "gpt-5.6-sol",
+      "label": "GPT-5.6 Sol",
+      "provider": "openai",
+      "input_per_mtok": 5.0,
+      "output_per_mtok": 30.0,
+      "exact": true
+    },
+    {
+      "id": "gpt-5.6-terra",
+      "label": "GPT-5.6 Terra",
+      "provider": "openai",
+      "input_per_mtok": 2.5,
+      "output_per_mtok": 15.0,
+      "exact": true
+    },
+    {
+      "id": "gpt-5.6-luna",
+      "label": "GPT-5.6 Luna",
+      "provider": "openai",
+      "input_per_mtok": 1.0,
+      "output_per_mtok": 6.0,
+      "exact": true
+    },
+    {
+      "id": "claude-opus-5",
+      "label": "Claude Opus 5",
+      "provider": "anthropic",
+      "input_per_mtok": 5.0,
+      "output_per_mtok": 25.0,
+      "exact": false
+    },
+    {
+      "id": "claude-sonnet-5",
+      "label": "Claude Sonnet 5",
+      "provider": "anthropic",
+      "input_per_mtok": 2.0,
+      "output_per_mtok": 10.0,
+      "exact": false,
+      "note": "Introductory rate to 2026-08-31; standard rate $3/$15 from 2026-09-01."
+    },
+    {
+      "id": "claude-haiku-4-5",
+      "label": "Claude Haiku 4.5",
+      "provider": "anthropic",
+      "input_per_mtok": 1.0,
+      "output_per_mtok": 5.0,
+      "exact": false
+    }
+  ]
+}

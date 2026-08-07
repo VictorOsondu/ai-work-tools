@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      Scrub personal data — part of AI Work Tools by Victor Osondu.
+      MIT licensed. https://github.com/VictorOsondu/ai-work-tools
+      Hosted version with site chrome: https://tools.aitutorium.com/pii-scrubber/
+    -->
+    <title>Scrub personal data</title>
+    <meta name="description" content="Replace names, emails and reference numbers with placeholders before pasting into an AI assistant, then restore them in the reply. In-browser only." />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <script>(function(){try{var t=localStorage.getItem('theme');var dark=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',dark)}catch(e){}})()</script>
+    <script type="module" crossorigin>(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})();var e=`theme`;function t(e,t){return e===`light`||e===`dark`?e:t?`dark`:`light`}function n(e){document.documentElement.classList.toggle(`dark`,e===`dark`)}function r(){return document.documentElement.classList.contains(`dark`)?`dark`:`light`}function i(){let r=null;try{r=localStorage.getItem(e)}catch{}let i=window.matchMedia(`(prefers-color-scheme: dark)`).matches;n(t(r,i))}function a(){let t=r()===`dark`?`light`:`dark`;n(t);try{localStorage.setItem(e,t)}catch{}return t}var o={"file-text":`<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" />`,bold:`<path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8" />`,"image-minus":`<path d="M21 9v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7" /> <line x1="16" x2="22" y1="5" y2="5" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />`,"shield-check":`<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" />`,calculator:`<rect width="16" height="20" x="4" y="2" rx="2" /> <line x1="8" x2="16" y1="6" y2="6" /> <line x1="16" x2="16" y1="14" y2="18" /> <path d="M16 10h.01" /> <path d="M12 10h.01" /> <path d="M8 10h.01" /> <path d="M12 14h.01" /> <path d="M8 14h.01" /> <path d="M12 18h.01" /> <path d="M8 18h.01" />`,signpost:`<path d="M12 13v8" /> <path d="M12 3v3" /> <path d="M2.354 10.354a1.207 1.207 0 0 1 0-1.708l2.06-2.06A2 2 0 0 1 5.828 6h12.344a2 2 0 0 1 1.414.586l2.06 2.06a1.207 1.207 0 0 1 0 1.708l-2.06 2.06a2 2 0 0 1-1.414.586H5.828a2 2 0 0 1-1.414-.586z" />`,"scan-text":`<path d="M3 7V5a2 2 0 0 1 2-2h2" /> <path d="M17 3h2a2 2 0 0 1 2 2v2" /> <path d="M21 17v2a2 2 0 0 1-2 2h-2" /> <path d="M7 21H5a2 2 0 0 1-2-2v-2" /> <path d="M7 8h8" /> <path d="M7 12h10" /> <path d="M7 16h6" />`,"user-round-x":`<path d="M2 21a8 8 0 0 1 11.873-7" /> <circle cx="10" cy="8" r="5" /> <path d="m17 17 5 5" /> <path d="m22 17-5 5" />`,"file-cog":`<path d="M15 8a1 1 0 0 1-1-1V2a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8z" /> <path d="M20 8v12a2 2 0 0 1-2 2h-4.182" /> <path d="m3.305 19.53.923-.382" /> <path d="M4 10.592V4a2 2 0 0 1 2-2h8" /> <path d="m4.228 16.852-.924-.383" /> <path d="m5.852 15.228-.383-.923" /> <path d="m5.852 20.772-.383.924" /> <path d="m8.148 15.228.383-.923" /> <path d="m8.53 21.696-.382-.924" /> <path d="m9.773 16.852.922-.383" /> <path d="m9.773 19.148.922.383" /> <circle cx="7" cy="18" r="3" />`,repeat:`<path d="m17 2 4 4-4 4" /> <path d="M3 11v-1a4 4 0 0 1 4-4h14" /> <path d="m7 22-4-4 4-4" /> <path d="M21 13v1a4 4 0 0 1-4 4H3" />`,shield:`<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />`,compass:`<circle cx="12" cy="12" r="10" /> <path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" />`,sun:`<circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" />`,moon:`<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />`,menu:`<path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" />`,x:`<path d="M18 6 6 18" /> <path d="m6 6 12 12" />`,"chevron-down":`<path d="m6 9 6 6 6-6" />`,"chevron-right":`<path d="m9 18 6-6-6-6" />`};function s(e,t={}){let n=t.size??24;return`<svg xmlns="http://www.w3.org/2000/svg" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${t.className?` class="${t.className}"`:``}${t.title?` role="img" aria-label="${t.title.replace(/&/g,`&amp;`).replace(/</g,`&lt;`).replace(/>/g,`&gt;`).replace(/"/g,`&quot;`)}"`:` aria-hidden="true"`}>${o[e]}</svg>`}function c(e,t,n){let r=document.createElement(e);return t&&(r.className=t),n!==void 0&&(r.textContent=n),r}function l(e,t,n,r=`Copy failed — select the text and copy it manually`){let i=e.textContent,a;e.addEventListener(`click`,async()=>{try{await navigator.clipboard.writeText(n()),e.textContent=`Copied`,t.classList.remove(`is-error`),t.textContent=`Copied to clipboard`}catch{t.classList.add(`is-error`),t.textContent=r}clearTimeout(a),a=setTimeout(()=>{e.textContent=i,t.classList.remove(`is-error`),t.textContent=``},2e3)})}function u(e){for(let t of e.querySelectorAll(`[data-icon]`)){let e=t.dataset.icon;e&&e in o&&(t.innerHTML=s(e,{size:24}))}}var d=`https://github.com/VictorOsondu/ai-work-tools`;function f(){let e=c(`button`,`theme-toggle`);e.type=`button`;let t=()=>{let t=r()===`dark`;e.innerHTML=s(t?`sun`:`moon`,{size:18}),e.setAttribute(`aria-label`,t?`Switch to light theme`:`Switch to dark theme`)};return e.addEventListener(`click`,()=>{a(),t()}),t(),e}function p(e={}){i();let t=c(`header`,`tool-chrome`),n=c(`div`,`tool-chrome-left`),r=c(`a`,`tool-chrome-brand`,`AI Work Tools`);r.href=d,r.rel=`noopener noreferrer`,n.append(r);let a=c(`div`,`tool-chrome-right`);if(e.live){let t=c(`a`,`tool-chrome-live`,`Hosted version`);t.href=e.live,t.rel=`noopener noreferrer`,a.append(t)}a.append(f()),t.append(n,a),document.body.prepend(t);let o=c(`footer`,`tool-chrome-footer`),s=c(`p`);s.append(`Runs entirely in your browser — nothing you put in leaves your device. `,`Open the network tab, or switch off Wi-Fi and keep using it. `);let l=c(`a`,void 0,`Source on GitHub`);l.href=d,l.rel=`noopener noreferrer`,s.append(l,`.`),o.append(s),document.body.append(o),u(document)}function m(e){let t=[...e].filter(e=>e>=`0`&&e<=`9`).map(Number);if(t.length!==10)return!1;let n=11-t.slice(0,9).reduce((e,t,n)=>e+t*(10-n),0)%11;return n===11&&(n=0),n!==10&&n===t[9]}function h(e){let t=[...e].filter(e=>e>=`0`&&e<=`9`).map(Number);if(t.length<13||t.length>19)return!1;let n=0,r=!1;for(let e=t.length-1;e>=0;e--){let i=t[e];r&&(i*=2,i>9&&(i-=9)),n+=i,r=!r}return n%10==0}function g(e){let t=e.replace(/\s/g,``).toUpperCase();if(t.length<15||t.length>34)return!1;let n=t.slice(4)+t.slice(0,4),r=0;for(let e of n){let t=/[0-9]/.test(e)?e:String(e.charCodeAt(0)-55);for(let e of t)r=(r*10+Number(e))%97}return r===1}var _=String.raw`[A-Z][a-z][A-Za-z'’-]*(?:[ \t]+[A-Z][a-z][A-Za-z'’-]*){0,2}`,v=[{id:`email`,category:`EMAIL`,label:`Email addresses`,description:`Anything shaped like an address — near-certain, and rarely a false positive.`,confidence:`high`,pattern:/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g},{id:`uk_phone`,category:`PHONE`,label:`UK phone numbers`,description:`Landline and mobile formats, checked for a plausible digit count.`,confidence:`medium`,pattern:/(?:\+44\s?\(?0?\)?|\(?0)\s?\d{2,4}\)?[\s-]?\d{3,4}[\s-]?\d{3,4}/g,validate:e=>{let t=[...e].filter(e=>e>=`0`&&e<=`9`).length;return t>=10&&t<=12}},{id:`uk_postcode`,category:`POSTCODE`,label:`UK postcodes`,description:`Full postcodes only — a postcode plus a house number identifies a household.`,confidence:`high`,pattern:/\b[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}\b/gi},{id:`nhs_number`,category:`NHS_NUMBER`,label:`NHS numbers`,description:`Ten digits with a valid mod-11 check digit — a match is almost certainly real.`,confidence:`validated`,pattern:/\b\d{3}\s?\d{3}\s?\d{4}\b/g,validate:m},{id:`ni_number`,category:`NI_NUMBER`,label:`National Insurance numbers`,description:`Two valid prefix letters, six digits and an A–D suffix.`,confidence:`high`,pattern:/\b[ABCEGHJ-PRSTW-Z][ABCEGHJ-NPRSTW-Z]\s?\d{2}\s?\d{2}\s?\d{2}\s?[A-D]\b/g},{id:`uk_sort_code`,category:`SORT_CODE`,label:`Sort codes`,description:`Three hyphenated pairs. Six bare digits are too common to match safely.`,confidence:`medium`,pattern:/\b\d{2}-\d{2}-\d{2}\b/g},{id:`card_number`,category:`CARD_NUMBER`,label:`Payment card numbers`,description:`13–19 digits passing the Luhn check — validated, so false positives are rare.`,confidence:`validated`,pattern:/\b(?:\d[ -]?){12,18}\d\b/g,validate:h},{id:`iban`,category:`IBAN`,label:`IBANs`,description:`Bank account numbers passing the mod-97 check.`,confidence:`validated`,pattern:/\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,7}(?:\s?[A-Z0-9]{1,4})?\b/g,validate:g},{id:`ip_address`,category:`IP_ADDRESS`,label:`IP addresses`,description:`IPv4 addresses, which can identify a device or a household.`,confidence:`high`,pattern:/\b(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\b/g},{id:`date_of_birth`,category:`DATE_OF_BIRTH`,label:`Dates of birth`,description:`Only dates that are labelled as one — an unlabelled date is just a date.`,confidence:`high`,pattern:/\b(?:date of birth|d\.?o\.?b\.?|born|birth date)\s*[:\-–]?\s*(\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{1,2}\s+[A-Z][a-z]+\s+\d{4})/gi,group:1},{id:`name_honorific`,category:`NAME`,label:`Names after a title`,description:`A name following Dr, Mr, Ms and similar. The title stays; the name goes.`,confidence:`high`,pattern:new RegExp(String.raw`\b(?:Mr|Mrs|Ms|Miss|Mx|Dr|Prof|Sir|Dame|Lord|Lady|Rev|Fr|Capt|Col|Sgt|Hon)\.?\s+(`+_+String.raw`)`,`g`),group:1},{id:`name_labelled`,category:`NAME`,label:`Names after a field label`,description:`A name following "Name:", "Patient:", "Client:" and similar. Unlabelled names are deliberately not matched.`,confidence:`high`,pattern:new RegExp(String.raw`\b(?:Full name|Name|Author|Applicant|Patient|Candidate|Employee|Client|Customer|Signed|Signatory|Contact)\s*:\s*(`+_+String.raw`)`,`gi`),group:1}];function y(e,t=[]){let n=[];for(let r of v)if(!t.includes(r.id)){r.pattern.lastIndex=0;for(let t of e.matchAll(r.pattern)){let e=r.group??0,i=t[e];if(i===void 0||r.validate&&!r.validate(i))continue;let a=e===0?0:t[0].indexOf(i),o=(t.index??0)+(a===-1?0:a);n.push({ruleId:r.id,category:r.category,value:i,start:o,end:o+i.length})}}n.sort((e,t)=>e.start-t.start||t.end-e.end);let r=[],i=-1;for(let e of n)e.start<i||(r.push(e),i=e.end);return r}function b(e,t=`placeholder`,n=[]){let r=y(e,n),i=new Map,a=new Map,o=new Map,s=[],c=0;for(let n of r){if(s.push(e.slice(c,n.start)),t===`remove`)s.push(`[${n.category}]`);else{let e=`${n.category}:${n.value}`,t=a.get(e);if(!t){let r=(o.get(n.category)??0)+1;o.set(n.category,r),t=`[${n.category}_${r}]`,a.set(e,t),i.set(t,n.value)}s.push(t)}c=n.end}s.push(e.slice(c));let l=new Map;for(let e of r){let t=l.get(e.category)??new Set;t.add(e.value),l.set(e.category,t)}let u={};for(let[e,t]of l)u[e]=t.size;return{text:s.join(``),mapping:i,matches:r,counts:u}}function x(e,t){let n=e;for(let[e,r]of t)n=n.split(e).join(r);return n}p({live:`https://tools.aitutorium.com/pii-scrubber/`});var S=document.querySelector(`#ps-input`),C=document.querySelector(`#ps-found`),w=document.querySelector(`#ps-rules`),T=document.querySelector(`#ps-output`),E=document.querySelector(`#ps-copy`),D=document.querySelector(`#ps-copy-status`),O=document.querySelector(`#ps-reply`),k=document.querySelector(`#ps-restored`),A=document.querySelector(`#ps-restore-note`),j=document.querySelector(`#ps-copy-restored`),M=document.querySelector(`#ps-restore-status`),N=document.querySelector(`#ps-status`),P=150,F=new Set,I=new Map,L={validated:`checksum-verified`,high:`high confidence`,medium:`medium confidence`};for(let e of v){let t=c(`label`,`ps-rule`),n=document.createElement(`input`);n.type=`checkbox`,n.checked=!0,n.addEventListener(`change`,()=>{n.checked?F.delete(e.id):F.add(e.id),V()});let r=c(`span`,`ps-rule-body`),i=c(`span`,`ps-rule-name`,e.label),a=c(`span`,`ps-rule-badge ps-conf-${e.confidence}`,L[e.confidence]),o=c(`span`,`ps-rule-description`,e.description),s=c(`span`,`ps-rule-head`);s.append(i,a),r.append(s,o),t.append(n,r),w.append(t)}function R(){return document.querySelector(`input[name="ps-mode"]:checked`)?.value===`remove`?`remove`:`placeholder`}function z(e,t,n){if(C.textContent=``,!n){C.append(c(`p`,`ps-placeholder`,`Findings appear here as soon as you paste something.`));return}if(t===0){C.append(c(`p`,`ps-none`,`Nothing matched.`),c(`p`,`ps-none-caveat`,`That is not proof there is nothing personal left — the rules cannot know that a project code or a job title identifies somebody. Read it through yourself.`));return}let r=c(`ul`,`ps-found-list`);for(let[t,n]of Object.entries(e).sort((e,t)=>t[1]-e[1])){let e=c(`li`,`ps-found-item`),i=c(`span`,`ps-found-category`,t.replaceAll(`_`,` `).toLowerCase()),a=c(`span`,`ps-found-count`);a.textContent=n===1?`1 distinct value`:`${n} distinct values`,e.append(i,a),r.append(e)}C.append(r);let i=c(`p`,`ps-found-note`);i.textContent=`Values, not occurrences: the same email mentioned five times counts once and gets one placeholder.`,C.append(i)}function B(){let e=O.value;if(k.textContent=e.length===0?``:x(e,I),j.disabled=e.length===0,I.size===0){A.textContent=`Nothing to restore yet — scrub some text above, using placeholders, and the mapping will be held here while this tab is open.`;return}A.textContent=I.size===1?`1 placeholder is held in this page, in memory only. It is gone if you reload.`:`${I.size} placeholders are held in this page, in memory only. They are gone if you reload.`}function V(){let e=S.value,t=e.length>0,n=b(e,R(),[...F]);I=n.mapping,T.textContent=n.text,E.disabled=!t;let r=Object.values(n.counts).reduce((e,t)=>e+t,0);z(n.counts,r,t),B(),N.textContent=t?`${r} distinct value${r===1?``:`s`} replaced.`:``}var H;S.addEventListener(`input`,()=>{clearTimeout(H),H=setTimeout(V,P)}),O.addEventListener(`input`,()=>{clearTimeout(H),H=setTimeout(B,P)});for(let e of document.querySelectorAll(`input[name="ps-mode"]`))e.addEventListener(`change`,()=>{clearTimeout(H),V()});l(E,D,()=>b(S.value,R(),[...F]).text,`Copy failed — select the scrubbed text and copy it manually`),l(j,M,()=>x(O.value,I),`Copy failed — select the restored text and copy it manually`),V();</script>
+    <style rel="stylesheet" crossorigin>:root{--midnight:#0b1120;--deep:#151d2e;--electric-teal:#22d3ee;--teal-700:#0e7490;--indigo:#6366f1;--indigo-600:#4f46e5;--font-mono:"JetBrains Mono", ui-monospace, monospace;--grad-primary:linear-gradient(135deg, var(--electric-teal), var(--indigo));--color-bg:var(--midnight);--color-surface:var(--deep);--color-surface-elevated:var(--deep);--color-border:#ffffff1a;--color-text:#f8fafc;--color-text-secondary:#94a3b8;--color-text-muted:#8b99ad;--color-heading:#fff;--color-accent:var(--electric-teal);--color-link:var(--electric-teal);--color-logo-text:#f8fafc;--color-nav-text:#94a3b8;--color-nav-active:var(--electric-teal);--glass-bg:#0f172abf;--glass-bg-hover:#0f172ad9;--glass-border:#ffffff1a;--glass-shadow:none;--menu-panel-bg:#0f172af2;--header-height:80px;--glow-teal:#22d3ee1f;--glow-indigo:#6366f11f;--glow-violet:#a78bfa1f;--card-shadow:none;--card-shadow-hover:0 8px 24px #00000059;--color-success:#34d399;--color-error:#f87171;--color-warning:#fbbf24;--color-success-text:var(--color-success);--color-error-text:var(--color-error);--color-warning-text:var(--color-warning);--badge-success-bg:#34d3991f;--badge-success-text:#34d399;--badge-error-bg:#f871711f;--badge-error-text:#f87171;--badge-warning-bg:#fbbf241f;--badge-warning-text:#fbbf24}:root:not(.dark){--color-bg:#fff;--color-surface:#f8fafc;--color-surface-elevated:#f8fafc;--color-border:#e2e8f0;--color-text:#0f172a;--color-text-secondary:#475569;--color-text-muted:#64748b;--color-heading:#0f172a;--color-accent:var(--teal-700);--color-link:var(--indigo-600);--color-logo-text:#475569;--color-nav-text:#475569;--color-nav-active:var(--indigo-600);--glass-bg:#fffc;--glass-bg-hover:#f1f5f9;--glass-border:#e2e8f0;--glass-shadow:0 1px 3px #0000000f, 0 4px 12px #0000000a;--menu-panel-bg:#fffffff7;--glow-teal:#22d3ee14;--glow-indigo:#6366f114;--glow-violet:#a78bfa14;--card-shadow:0 1px 3px #0000000f, 0 4px 12px #0000000a;--card-shadow-hover:0 4px 16px #22d3ee14, 0 8px 24px #00000014;--color-success-text:#047857;--color-error-text:#b91c1c;--color-warning-text:#b45309;--badge-success-bg:#34d3991a;--badge-success-text:#047857;--badge-error-bg:#f871711a;--badge-error-text:#b91c1c;--badge-warning-bg:#fbbf241a;--badge-warning-text:#b45309}*,:before,:after{box-sizing:border-box}html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}body{background-color:var(--color-bg);min-height:100dvh;color:var(--color-text);flex-direction:column;margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.65;transition:background-color .2s,color .2s;display:flex;overflow-x:hidden}body:after{content:"";z-index:1;pointer-events:none;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-repeat:repeat;background-size:256px 256px;position:fixed;inset:0}:root:not(.dark) body:after{opacity:.025}main{flex:1}h1,h2,h3{color:var(--color-heading);margin:0 0 .5em;font-family:Plus Jakarta Sans,Inter,system-ui,sans-serif;line-height:1.2}h1{letter-spacing:-.5px;font-size:clamp(36px,5vw,56px);font-weight:800}h2{letter-spacing:-.5px;font-size:clamp(28px,3.5vw,36px);font-weight:700}h3{color:var(--color-accent);font-size:22px;font-weight:700}p{margin:0 0 1em}a{color:var(--color-link);text-decoration:none}a:hover{text-decoration:underline}.prose a,.page-lede a,.collapsible-body a,.footer-disclaimer a,.site-footer p a{text-underline-offset:.15em;text-decoration:underline}code,pre{font-family:var(--font-mono);font-size:14px}@media (prefers-reduced-motion:reduce){*,:before,:after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}.card:hover,.theme-toggle:active{transform:none}}.skip-link{z-index:100;background-color:var(--color-surface);color:var(--color-text);border:1px solid var(--color-border);border-radius:0 0 10px;padding:10px 16px;font-weight:600;position:absolute;top:0;left:-9999px}.skip-link:focus{left:0}:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}.container{width:100%;max-width:1100px;margin:0 auto;padding:0 24px}.page-intro{max-width:760px;padding-top:48px}.page-lede{color:var(--color-text-secondary);margin:0;font-size:17px}.card{background-color:var(--color-surface);border:1px solid var(--color-border);box-shadow:var(--card-shadow);border-radius:12px;padding:24px;transition:transform .2s,box-shadow .2s}.card:hover{box-shadow:var(--card-shadow-hover);transform:translateY(-2px)}.card-static:hover{box-shadow:var(--card-shadow);transform:none}.btn-primary{background:var(--grad-primary);color:#fff;cursor:pointer;border:none;border-radius:10px;padding:13px 22px;font-family:Inter,system-ui,sans-serif;font-size:15px;font-weight:600;line-height:1;transition:filter .15s;display:inline-block}.btn-primary:hover{filter:brightness(.9);text-decoration:none}.prose{max-width:68ch;color:var(--color-text-secondary);margin-top:48px}.prose h2{margin-bottom:16px;font-size:clamp(22px,2.6vw,28px)}.prose h3{color:var(--color-heading);margin:28px 0 8px;font-size:18px}.prose ul,.prose ol{margin:0 0 1em;padding-left:22px}.prose li{margin-bottom:10px}.prose strong{color:var(--color-text);font-weight:600}.related{border-top:1px solid var(--color-border);max-width:68ch;color:var(--color-text-secondary);margin:48px 0 8px;padding-top:24px}.related h2{margin-bottom:12px;font-size:18px}.related ul{margin:0;padding:0;list-style:none}.related li{margin-bottom:8px}.collapsible{background-color:var(--color-surface);border:1px solid var(--color-border);box-shadow:var(--card-shadow);border-radius:12px;margin:16px 0}.collapsible>summary{cursor:pointer;color:var(--color-text);border-radius:12px;align-items:center;gap:10px;padding:14px 20px;font-weight:600;list-style:none;display:flex}.collapsible>summary::-webkit-details-marker{display:none}.collapsible>summary:before{content:"";border-right:2px solid var(--color-accent);border-bottom:2px solid var(--color-accent);flex:none;width:8px;height:8px;transition:transform .2s;transform:rotate(-45deg)}.collapsible[open]>summary:before{transform:rotate(45deg)}.collapsible-body{color:var(--color-text-secondary);padding:2px 20px 18px}.visually-hidden{clip-path:inset(50%);white-space:nowrap;border:0;width:1px;height:1px;margin:-1px;padding:0;position:absolute;overflow:hidden}.badge{border-radius:999px;padding:6px 10px;font-size:13px;font-weight:600;line-height:1;display:inline-block}.badge-success{background-color:var(--badge-success-bg);color:var(--badge-success-text)}.badge-error{background-color:var(--badge-error-bg);color:var(--badge-error-text)}.badge-warning{background-color:var(--badge-warning-bg);color:var(--badge-warning-text)}.tool-chrome{justify-content:space-between;align-items:center;width:100%;max-width:1100px;margin:0 auto;padding:16px 24px 0;display:flex}.tool-chrome-brand{color:var(--color-heading);font-family:Plus Jakarta Sans,Inter,system-ui,sans-serif;font-weight:700}.tool-chrome-right{align-items:center;gap:16px;display:flex}.tool-chrome-live{font-size:14px}.theme-toggle{border:1px solid var(--color-border);background:var(--color-surface);width:34px;height:34px;color:var(--color-text);cursor:pointer;border-radius:10px;justify-content:center;align-items:center;display:inline-flex}.tool-chrome-footer{border-top:1px solid var(--color-border);max-width:1100px;color:var(--color-text-secondary);margin:64px auto 0;padding:16px 24px 24px;font-size:14px}.ps-section{margin-top:32px}.ps-section-title{color:var(--color-heading);margin:0 0 12px;font-size:20px}.ps-label{margin-bottom:8px;font-weight:600;display:block}.ps-input{width:100%;font-family:var(--font-mono);color:var(--color-text);background-color:var(--color-surface);border:1px solid var(--color-border);resize:vertical;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.6}.ps-found{padding:16px 20px}.ps-placeholder,.ps-none-caveat,.ps-found-note{color:var(--color-text-muted);margin:8px 0 0;font-size:15px}.ps-none{color:var(--color-success-text);margin:0;font-weight:600}.ps-found-list{margin:0;padding:0;list-style:none}.ps-found-item{border-bottom:1px dashed var(--color-border);justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;display:flex}.ps-found-item:last-child{border-bottom:none}.ps-found-category{color:var(--color-text);text-transform:capitalize;font-weight:600}.ps-found-count{color:var(--color-text-muted);flex:none;font-size:14px}.ps-rules{margin-top:12px}.ps-rules>summary{cursor:pointer;color:var(--color-link);font-size:15px}.ps-rules-body{gap:12px;padding:16px 4px 4px;display:grid}.ps-rule{cursor:pointer;align-items:flex-start;gap:10px;display:flex}.ps-rule-body{display:block}.ps-rule-head{flex-wrap:wrap;align-items:baseline;gap:8px;display:flex}.ps-rule-name{color:var(--color-text);font-weight:600}.ps-rule-badge{letter-spacing:.03em;text-transform:uppercase;border:1px solid var(--color-border);color:var(--color-text-muted);border-radius:999px;padding:2px 8px;font-size:12px}.ps-conf-validated{color:var(--color-success-text);border-color:var(--color-success)}.ps-rule-description{color:var(--color-text-secondary);margin-top:2px;font-size:14px;display:block}.ps-options{gap:8px;margin-bottom:12px;display:grid}.ps-radio{color:var(--color-text-secondary);cursor:pointer;align-items:center;gap:8px;font-size:15px;display:inline-flex}.ps-output-wrap{max-height:340px;padding:16px 20px;overflow:auto}.ps-output{font-family:var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--color-text);margin:0;font-size:14px;line-height:1.6}.ps-actions{align-items:center;gap:12px;margin-top:14px;display:flex}.ps-copy-status{color:var(--color-text-secondary);font-size:14px}.ps-copy-status.is-error{color:var(--color-error-text)}.ps-restore-note{color:var(--color-text-muted);margin:0 0 14px;font-size:14px}
+/*$vite$:1*/</style>
+  </head>
+  <body>
+    <main id="main" class="container">
+      <section class="page-intro">
+        <h1>Scrub personal data</h1>
+        <p class="page-lede">
+          Take the names, addresses and reference numbers out of your text
+          before you paste it into an AI &mdash; then put the real values back
+          into the reply. Everything runs entirely in your browser: the text and
+          the mapping never leave this page.
+        </p>
+      </section>
+
+      <section class="ps-section" aria-labelledby="ps-input-label">
+        <label class="ps-label" id="ps-input-label" for="ps-input">
+          1. Paste the text you want to send
+        </label>
+        <textarea
+          id="ps-input"
+          class="ps-input"
+          rows="10"
+          spellcheck="false"
+          placeholder="Paste the email, note or document you were about to put into an assistant&hellip;"
+        ></textarea>
+      </section>
+
+      <section class="ps-section" aria-labelledby="ps-found-title">
+        <h2 class="ps-section-title" id="ps-found-title">What was found</h2>
+        <div class="card card-static ps-found" id="ps-found"></div>
+        <details class="ps-rules">
+          <summary>Choose what to look for</summary>
+          <div class="ps-rules-body" id="ps-rules"></div>
+        </details>
+      </section>
+
+      <section class="ps-section" aria-labelledby="ps-output-title">
+        <h2 class="ps-section-title" id="ps-output-title">2. Scrubbed text</h2>
+        <div class="ps-options" role="radiogroup" aria-label="Replacement style">
+          <label class="ps-radio">
+            <input type="radio" name="ps-mode" value="placeholder" checked />
+            Numbered placeholders &mdash; so you can restore the reply
+          </label>
+          <label class="ps-radio">
+            <input type="radio" name="ps-mode" value="remove" />
+            Plain labels &mdash; nothing to restore
+          </label>
+        </div>
+        <div class="card card-static ps-output-wrap">
+          <pre class="ps-output" id="ps-output"></pre>
+        </div>
+        <div class="ps-actions">
+          <button class="btn-primary" id="ps-copy" type="button">Copy scrubbed text</button>
+          <span class="ps-copy-status" id="ps-copy-status" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <section class="ps-section" aria-labelledby="ps-restore-title">
+        <h2 class="ps-section-title" id="ps-restore-title">3. Restore the reply</h2>
+        <p class="ps-restore-note" id="ps-restore-note"></p>
+        <label class="ps-label" for="ps-reply">
+          Paste what the assistant sent back
+        </label>
+        <textarea
+          id="ps-reply"
+          class="ps-input"
+          rows="6"
+          spellcheck="false"
+          placeholder="Paste the assistant&rsquo;s reply, placeholders and all&hellip;"
+        ></textarea>
+        <div class="card card-static ps-output-wrap">
+          <pre class="ps-output" id="ps-restored"></pre>
+        </div>
+        <div class="ps-actions">
+          <button class="btn-primary" id="ps-copy-restored" type="button">
+            Copy restored text
+          </button>
+          <span class="ps-copy-status" id="ps-restore-status" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <span class="visually-hidden" id="ps-status" aria-live="polite"></span>
+
+      <!--
+        Static, author-written copy — not injected by pii-scrubber.ts — so it is
+        readable without JavaScript and the FAQPage JSON-LD restates something
+        genuinely visible.
+      -->
+      <section class="prose" aria-labelledby="ps-how-title">
+        <h2 id="ps-how-title">
+          How do I remove personal data before putting text into ChatGPT?
+        </h2>
+        <ol>
+          <li>
+            Paste the text above. Names after a title or a field label, email
+            addresses, phone numbers, postcodes, NHS and National Insurance
+            numbers, sort codes, card numbers, IBANs and IP addresses are found
+            and replaced with numbered placeholders such as
+            <code>[NAME_1]</code>.
+          </li>
+          <li>
+            Read what is left. The rules are conservative on purpose, so this
+            step is yours: take out anything identifying that a pattern could
+            not know about.
+          </li>
+          <li>
+            Copy the scrubbed version into the assistant and do the work.
+          </li>
+          <li>
+            Paste the reply into the restore box and the real values go back
+            where the placeholders are. The assistant did the job; it never saw
+            who it was about.
+          </li>
+        </ol>
+      </section>
+
+      <section class="prose" aria-labelledby="ps-names-title">
+        <h2 id="ps-names-title">Does it catch every name?</h2>
+        <p>
+          No, and that is deliberate. Names are only matched when anchored by a
+          title (&ldquo;Dr Sarah Okafor&rdquo;) or a field label
+          (&ldquo;Patient: &hellip;&rdquo;).
+        </p>
+        <p>
+          Matching any capitalised word would redact half of ordinary prose
+          &mdash; &ldquo;Mark the box&rdquo;, &ldquo;Rose early&rdquo;,
+          &ldquo;Brown Street&rdquo;, &ldquo;Will agreed&rdquo; &mdash; and a
+          tool that mangles your text is a tool you stop using after one go. The
+          trade is fewer names caught in exchange for a result you can trust
+          without re-reading every line.
+        </p>
+        <p>
+          Where a format has a checksum &mdash; NHS numbers, card numbers,
+          IBANs &mdash; it is verified, so a match there is very unlikely to be
+          a coincidence.
+        </p>
+      </section>
+
+      <section class="prose" aria-labelledby="ps-limits-title">
+        <h2 id="ps-limits-title">What this tool cannot do</h2>
+        <ul>
+          <li>
+            <strong>A clean result is not proof.</strong> Detection is a recall
+            aid: a match is a prompt to check, and the absence of matches is
+            never proof of absence.
+          </li>
+          <li>
+            <strong>It does not know your context.</strong> A project code, a
+            job title in a team of four, or a distinctive turn of phrase can
+            identify somebody as surely as a name. No pattern can see that.
+          </li>
+          <li>
+            <strong>It is UK-focused.</strong> NHS numbers, National Insurance
+            numbers, sort codes and postcodes are UK formats. Other countries'
+            identifiers are largely not covered.
+          </li>
+          <li>
+            <strong>It does not make unsafe material safe.</strong> Scrubbing
+            reduces what you expose; it does not turn restricted material into
+            something you are permitted to send.
+            <a href="/data-classifier/">Check the classification first</a>.
+          </li>
+          <li>
+            <strong>It only handles text.</strong> For what is hidden inside a
+            file, see the <a href="/image-metadata/">image metadata remover</a>.
+          </li>
+        </ul>
+      </section>
+
+      <section class="prose" aria-labelledby="ps-faq-title">
+        <h2 id="ps-faq-title">Questions</h2>
+
+        <h3>Is a clean result proof there is no personal data left?</h3>
+        <p>
+          No. Detection is a recall aid: a match is a prompt to check, and the
+          absence of matches is never proof of absence. The rules cannot know
+          that a project code, a job title in a small team, or a distinctive
+          turn of phrase identifies somebody as surely as a name does.
+        </p>
+
+        <h3>Where does the mapping back to the real values live?</h3>
+        <p>
+          In the page, in memory, for as long as the tab is open. It is never
+          uploaded, never stored and never written to your device. Close or
+          reload the tab and it is gone &mdash; so restore the reply before you
+          leave.
+        </p>
+      </section>
+
+      <details class="collapsible">
+        <summary>How this works</summary>
+        <div class="collapsible-body">
+          <p>
+            Each rule is a pattern plus, where the format allows it, a checksum:
+            NHS numbers are verified with their mod-11 check digit, card numbers
+            with the Luhn algorithm, IBANs with mod-97. A checksum turns a
+            pattern from a guess into near-certainty.
+          </p>
+          <p>
+            Names are the hard case, so they are anchored rather than guessed:
+            the tool looks for a title or a field label and redacts the name
+            after it, leaving the anchor in place. The same value always gets
+            the same placeholder, which is what makes the reply restorable.
+          </p>
+          <p>
+            The detection rules are derived from privpdf, an offline document
+            privacy tool by the same author.
+          </p>
+        </div>
+      </details>
+
+      <details class="collapsible">
+        <summary>Verify this yourself</summary>
+        <div class="collapsible-body">
+          <ol>
+            <li>
+              Open your browser&rsquo;s developer tools and choose the Network
+              tab.
+            </li>
+            <li>Paste some text containing an email address and scrub it.</li>
+            <li>
+              Observe that no requests leave the page. Your text never appears
+              in the requests &mdash; only the page&rsquo;s own assets do.
+            </li>
+          </ol>
+        </div>
+      </details>
+
+    </main>
+  </body>
+</html>

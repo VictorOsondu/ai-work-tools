@@ -1,0 +1,153 @@
+/* Image metadata — drop zone, reveal cards, strip actions, result panel */
+
+.im-section {
+  margin-top: 32px;
+}
+
+.im-section-title {
+  font-size: 22px;
+  margin: 0 0 12px;
+}
+
+/* Drop zone */
+.im-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 36px 24px;
+  border-style: dashed;
+  border-width: 2px;
+  text-align: center;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.im-drop.is-dragover {
+  border-color: var(--color-accent);
+  background-color: var(--glow-teal);
+}
+
+.im-drop-text {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-heading);
+}
+
+.im-drop-note {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--color-text-muted);
+}
+
+.im-error {
+  margin: 14px 0 0;
+  font-size: 14.5px;
+  color: var(--color-error-text);
+}
+
+/* Reveal cards */
+.im-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.im-reveal-card {
+  padding: 20px;
+}
+
+.im-card-title {
+  margin: 0 0 12px;
+  font-size: 16px;
+  color: var(--color-heading);
+}
+
+.im-card-rows {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  margin: 0;
+}
+
+.im-card-label {
+  font-size: 13.5px;
+  color: var(--color-text-muted);
+}
+
+.im-card-value {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text);
+  overflow-wrap: anywhere; /* file-derived strings can be arbitrarily long */
+}
+
+.im-card-note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+.im-map-link {
+  white-space: nowrap;
+}
+
+.im-none-found {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--color-text-secondary);
+}
+
+/* Actions */
+.im-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.im-btn-secondary {
+  padding: 13px 22px;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-text);
+  background-color: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.im-btn-secondary:hover {
+  border-color: var(--color-accent);
+}
+
+.im-actions-note {
+  margin: 12px 0 0;
+  font-size: 13.5px;
+  color: var(--color-text-muted);
+}
+
+/* Result panel */
+.im-result-line {
+  margin: 0 0 8px;
+  font-size: 14.5px;
+}
+
+.im-result-note {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--color-text-muted);
+}
+
+.im-result-error {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--color-error-text);
+}
+
+.im-download {
+  margin-top: 16px;
+  text-decoration: none;
+}

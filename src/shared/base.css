@@ -1,0 +1,407 @@
+/*
+ * AI Tutorium tools — lean base design system.
+ * Only what the tool pages use: typography, container, cards, buttons,
+ * nav/footer chrome, collapsible panels, badges, focus states.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh; /* fallback for browsers without dvh */
+  min-height: 100dvh;
+  /* Full-bleed decoration (the hero dot grid) is sized in vw; without this the
+     scrollbar's width would spill past the viewport and add a sideways scroll. */
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Subtle grain texture overlay — same treatment as the main site, so the two
+   surfaces match under the shared header. Fixed + pointer-events:none, and it
+   sits below the header (z-index 50) and above page content. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+}
+
+:root:not(.dark) body::after {
+  opacity: 0.025;
+}
+
+main {
+  flex: 1;
+}
+
+h1,
+h2,
+h3 {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  color: var(--color-heading);
+  line-height: 1.2;
+  margin: 0 0 0.5em;
+}
+
+h1 {
+  font-weight: 800;
+  font-size: clamp(36px, 5vw, 56px);
+  letter-spacing: -0.5px;
+}
+
+h2 {
+  font-weight: 700;
+  font-size: clamp(28px, 3.5vw, 36px);
+  letter-spacing: -0.5px;
+}
+
+h3 {
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--color-accent);
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+a {
+  color: var(--color-link);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Links sitting inside a block of running text must carry an affordance other
+   than colour (WCAG 1.4.1 — axe's link-in-text-block). Navigation, cards and
+   link lists are exempt: there the link *is* the block, so colour is not the
+   only cue. Keep this list in step with the prose containers below. */
+.prose a,
+.page-lede a,
+.collapsible-body a,
+.footer-disclaimer a,
+.site-footer p a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+code,
+pre {
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+/* Respect reduced-motion preferences: no transitions or movement effects */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  .card:hover,
+  .theme-toggle:active {
+    transform: none;
+  }
+}
+
+/* Skip-to-content link — visually hidden until keyboard-focused */
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: -9999px;
+  z-index: 100;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 600;
+  padding: 10px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 0 0 10px 0;
+}
+
+.skip-link:focus {
+  left: 0;
+}
+
+/* Accessible focus states — visible in both themes (WCAG AA) */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.container {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Page intro (h1 + lede) — shared by every tool page */
+.page-intro {
+  max-width: 760px;
+  padding-top: 48px;
+}
+
+.page-lede {
+  font-size: 17px;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+/* Cards */
+.card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  box-shadow: var(--card-shadow);
+  padding: 24px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--card-shadow-hover);
+}
+
+/* Static card variant — informational panels/previews that shouldn't lift */
+.card-static:hover {
+  transform: none;
+  box-shadow: var(--card-shadow);
+}
+
+/* Buttons */
+.btn-primary {
+  display: inline-block;
+  background: var(--grad-primary);
+  color: #FFFFFF;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1;
+  padding: 13px 22px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.btn-primary:hover {
+  filter: brightness(0.9); /* darken ~10% per brand guide */
+  text-decoration: none;
+}
+
+/* Explanatory prose below a tool: how it works, limits, questions. Narrow
+   measure — this is read, not scanned, unlike the tool UI above it. */
+.prose {
+  max-width: 68ch;
+  margin-top: 48px;
+  color: var(--color-text-secondary);
+}
+
+.prose h2 {
+  font-size: clamp(22px, 2.6vw, 28px);
+  margin-bottom: 16px;
+}
+
+.prose h3 {
+  font-size: 18px;
+  color: var(--color-heading);
+  margin: 28px 0 8px;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 22px;
+  margin: 0 0 1em;
+}
+
+.prose li {
+  margin-bottom: 10px;
+}
+
+.prose strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* Related-tools block — internal links with descriptive anchors, in the HTML
+   rather than only in the nav, so they survive a crawler that runs no scripts. */
+.related {
+  max-width: 68ch;
+  margin: 48px 0 8px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+.related h2 {
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+
+.related ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.related li {
+  margin-bottom: 8px;
+}
+
+/* Collapsible panels ("How this works" / "Verify this yourself") */
+.collapsible {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  box-shadow: var(--card-shadow);
+  margin: 16px 0;
+}
+
+.collapsible > summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 14px 20px;
+  color: var(--color-text);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 12px;
+}
+
+.collapsible > summary::-webkit-details-marker {
+  display: none;
+}
+
+.collapsible > summary::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-right: 2px solid var(--color-accent);
+  border-bottom: 2px solid var(--color-accent);
+  transform: rotate(-45deg);
+  transition: transform 0.2s ease;
+}
+
+.collapsible[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.collapsible-body {
+  padding: 2px 20px 18px;
+  color: var(--color-text-secondary);
+}
+
+/* Screen-reader-only text (aria-live announcements etc.) */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Badges */
+.badge {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 6px 10px;
+  border-radius: 999px;
+}
+
+.badge-success {
+  background-color: var(--badge-success-bg);
+  color: var(--badge-success-text);
+}
+
+.badge-error {
+  background-color: var(--badge-error-bg);
+  color: var(--badge-error-text);
+}
+
+.badge-warning {
+  background-color: var(--badge-warning-bg);
+  color: var(--badge-warning-text);
+}
+
+/* Standalone chrome for the built tool folders (repo copies) */
+.tool-chrome {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px 24px 0;
+}
+
+.tool-chrome-brand {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  font-weight: 700;
+  color: var(--color-heading);
+}
+
+.tool-chrome-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.tool-chrome-live {
+  font-size: 14px;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.tool-chrome-footer {
+  max-width: 1100px;
+  margin: 64px auto 0;
+  padding: 16px 24px 24px;
+  border-top: 1px solid var(--color-border);
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}

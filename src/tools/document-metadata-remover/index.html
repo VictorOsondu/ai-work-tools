@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      Document metadata remover — part of AI Work Tools by Victor Osondu.
+      MIT licensed. https://github.com/VictorOsondu/ai-work-tools
+      Hosted version with site chrome: https://tools.aitutorium.com/document-metadata/
+    -->
+    <title>Document metadata remover</title>
+    <meta name="description" content="Strip author, company and revision history from Word, Excel and PowerPoint files in your browser. Content stays byte-for-byte identical." />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <script>(function(){try{var t=localStorage.getItem('theme');var dark=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',dark)}catch(e){}})()</script>
+  </head>
+  <body>
+    <main id="main" class="container">
+      <section class="page-intro">
+        <h1>Document metadata remover</h1>
+        <p class="page-lede">
+          See who a Word, Excel or PowerPoint file says it was written by
+          &mdash; author, company, revision count, editing time &mdash; then
+          remove it without touching a word of the content. Everything runs
+          entirely in your browser: the file is never uploaded.
+        </p>
+      </section>
+
+      <section class="dm-section" aria-label="Choose a document">
+        <div class="card card-static dm-drop" id="dm-drop">
+          <p class="dm-drop-text">Drag and drop a .docx, .xlsx or .pptx here</p>
+          <button class="btn-primary" id="dm-pick" type="button">Choose a document</button>
+          <input
+            class="visually-hidden"
+            id="dm-file"
+            type="file"
+            accept=".docx,.xlsx,.pptx"
+            aria-label="Choose a document"
+          />
+          <p class="dm-drop-note">
+            One file at a time. The file is read on your device only &mdash;
+            checked by its actual contents, not its name.
+          </p>
+        </div>
+        <p class="dm-error" id="dm-error" hidden></p>
+      </section>
+
+      <section class="dm-section" id="dm-reveal-section" aria-labelledby="dm-reveal-title" hidden>
+        <h2 class="dm-section-title" id="dm-reveal-title">What this document reveals</h2>
+        <div class="card card-static dm-fields" id="dm-fields"></div>
+      </section>
+
+      <section class="dm-section" id="dm-actions-section" aria-labelledby="dm-actions-title" hidden>
+        <h2 class="dm-section-title" id="dm-actions-title">Remove it</h2>
+        <button class="btn-primary" id="dm-strip" type="button">Remove document properties</button>
+        <p class="dm-actions-note">
+          The content is repacked untouched &mdash; text, formatting, images and
+          formulas are byte-for-byte identical.
+        </p>
+      </section>
+
+      <section class="dm-section" id="dm-result-section" aria-labelledby="dm-result-title" hidden>
+        <h2 class="dm-section-title" id="dm-result-title" tabindex="-1">Result</h2>
+        <div class="card card-static dm-result" id="dm-result"></div>
+      </section>
+
+      <span class="visually-hidden" id="dm-status" aria-live="polite"></span>
+
+      <!--
+        Static, author-written copy — not injected by document-metadata.ts — so
+        it is readable without JavaScript and the FAQPage JSON-LD restates
+        something genuinely visible.
+      -->
+      <section class="prose" aria-labelledby="dm-what-title">
+        <h2 id="dm-what-title">What metadata does a Word document contain?</h2>
+        <p>
+          The author and the last person to modify it, the company and manager
+          recorded by the copy of Office that made it, the title and subject,
+          the revision number, the created, modified and last-printed dates, the
+          total editing time in minutes, the template it came from, and any
+          custom properties the organisation added &mdash; a client reference, a
+          matter number, a status.
+        </p>
+        <p>
+          None of it is visible when you read the document, and all of it
+          travels with the file. The usual way people find out is when a
+          recipient opens the properties panel and sees the name of the client
+          the template was originally written for, or a revision count that
+          contradicts &ldquo;we drafted this specially for you&rdquo;.
+        </p>
+      </section>
+
+      <section class="prose" aria-labelledby="dm-change-title">
+        <h2 id="dm-change-title">Does removing metadata change the document?</h2>
+        <p>
+          No. A Word, Excel or PowerPoint file is a ZIP archive, and the
+          metadata sits in separate parts inside it. Those parts are dropped and
+          everything else is repacked exactly as it was, so the text,
+          formatting, images and formulas are byte-for-byte identical. The file
+          opens the same way, minus the properties.
+        </p>
+      </section>
+
+      <section class="prose" aria-labelledby="dm-limits-title">
+        <h2 id="dm-limits-title">What this tool cannot do</h2>
+        <ul>
+          <li>
+            <strong>Tracked changes and comments stay.</strong> They are
+            content, not metadata &mdash; including the names attached to them.
+            Silently deleting somebody&rsquo;s editorial history would be a
+            nastier surprise than leaving it. Accept or reject the changes and
+            delete the comments before sharing.
+          </li>
+          <li>
+            <strong>Names inside the text stay.</strong> If the document says
+            who wrote it, it still says so. For that,
+            <a href="/pii-scrubber/">scrub the text</a> instead.
+          </li>
+          <li>
+            <strong>Embedded images keep their own metadata.</strong> A photo
+            pasted into a document carries its own EXIF, including GPS. Clean it
+            with the <a href="/image-metadata/">image metadata remover</a> first.
+          </li>
+          <li>
+            <strong>No PDFs, yet.</strong> A PDF&rsquo;s metadata lives in a
+            document information dictionary and an XMP packet, and editing them
+            properly means rewriting the file&rsquo;s cross-reference structure
+            rather than repacking an archive.
+          </li>
+          <li>
+            <strong>No older .doc or .xls files.</strong> Those use a different,
+            pre-2007 format entirely. Save as .docx first.
+          </li>
+        </ul>
+      </section>
+
+      <section class="prose" aria-labelledby="dm-faq-title">
+        <h2 id="dm-faq-title">Questions</h2>
+
+        <h3>Does this remove tracked changes and comments?</h3>
+        <p>
+          No, and deliberately not. Tracked changes, comments and the names
+          attached to them are content, not metadata &mdash; silently deleting
+          somebody&rsquo;s editorial history would be a nastier surprise than
+          leaving it. Accept or reject the changes and delete the comments in
+          your word processor before sharing the file.
+        </p>
+
+        <h3>Can it handle PDFs?</h3>
+        <p>
+          Not yet. Word, Excel and PowerPoint files are supported today; PDF
+          support needs a different and much heavier approach to do safely.
+        </p>
+
+        <h3>Is my document uploaded?</h3>
+        <p>
+          No. It is read and rewritten entirely in your browser. You can verify
+          this by opening your browser&rsquo;s developer tools on the Network
+          tab while cleaning a file &mdash; it never appears in the requests.
+        </p>
+      </section>
+
+      <details class="collapsible">
+        <summary>How this works</summary>
+        <div class="collapsible-body">
+          <p>
+            The file is unzipped in memory. Three parts hold the document
+            properties &mdash; <code>docProps/core.xml</code>,
+            <code>docProps/app.xml</code> and
+            <code>docProps/custom.xml</code> &mdash; and they are dropped, along
+            with the content-type declarations and relationship entries that
+            point at them, so the result is a valid archive rather than one with
+            dangling references.
+          </p>
+          <p>
+            Every other entry is repacked exactly as it came out. The format is
+            identified from the archive&rsquo;s own contents rather than the
+            filename.
+          </p>
+        </div>
+      </details>
+
+      <details class="collapsible">
+        <summary>Verify this yourself</summary>
+        <div class="collapsible-body">
+          <ol>
+            <li>
+              Open your browser&rsquo;s developer tools and choose the Network
+              tab.
+            </li>
+            <li>Drop a document in and download the cleaned copy.</li>
+            <li>
+              Observe that no requests leave the page. Your file never appears
+              in the requests &mdash; only the page&rsquo;s own assets do.
+            </li>
+          </ol>
+          <p>
+            Then check the result: open the cleaned file&rsquo;s properties in
+            Word, or drop it back into this page.
+          </p>
+        </div>
+      </details>
+
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

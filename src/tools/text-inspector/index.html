@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      Text inspector — part of AI Work Tools by Victor Osondu.
+      MIT licensed. https://github.com/VictorOsondu/ai-work-tools
+      Hosted version with site chrome: https://tools.aitutorium.com/text-inspector/
+    -->
+    <title>Text inspector</title>
+    <meta name="description" content="Find invisible characters and prompt-injection phrasing in text before you paste it into an AI assistant. No requests leave the page." />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <script>(function(){try{var t=localStorage.getItem('theme');var dark=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',dark)}catch(e){}})()</script>
+  </head>
+  <body>
+    <main id="main" class="container">
+      <section class="page-intro">
+        <h1>Text inspector</h1>
+        <p class="page-lede">
+          See what is hiding in a piece of text &mdash; invisible characters,
+          direction overrides, look-alike spaces &mdash; and whether it carries
+          instructions aimed at an AI rather than at you. Then clean it.
+          Everything runs entirely in your browser.
+        </p>
+      </section>
+
+      <section class="ti-section" aria-labelledby="ti-input-label">
+        <label class="ti-label" id="ti-input-label" for="ti-input">
+          Paste text to inspect
+        </label>
+        <textarea
+          id="ti-input"
+          class="ti-input"
+          rows="10"
+          spellcheck="false"
+          placeholder="Paste text from an AI, a PDF, a web page, or a document somebody sent you&hellip;"
+        ></textarea>
+      </section>
+
+      <section class="ti-section" aria-labelledby="ti-findings-title">
+        <h2 class="ti-section-title" id="ti-findings-title">What is in there</h2>
+        <div class="card card-static ti-findings" id="ti-findings"></div>
+      </section>
+
+      <section class="ti-section" aria-labelledby="ti-clean-title">
+        <h2 class="ti-section-title" id="ti-clean-title">Cleaned text</h2>
+        <div class="ti-options">
+          <label class="ti-check">
+            <input type="checkbox" id="ti-smart" />
+            Also replace curly quotes, dashes and ellipses with plain ASCII
+          </label>
+        </div>
+        <div class="card card-static ti-output-wrap">
+          <pre class="ti-output" id="ti-output"></pre>
+        </div>
+        <div class="ti-actions">
+          <button class="btn-primary" id="ti-copy" type="button">Copy cleaned text</button>
+          <span class="ti-copy-status" id="ti-copy-status" aria-live="polite"></span>
+        </div>
+        <p class="ti-actions-note">
+          Visible words are never removed &mdash; including any injection
+          phrasing found above. Deleting somebody&rsquo;s text would hide the
+          problem rather than show it.
+        </p>
+      </section>
+
+      <span class="visually-hidden" id="ti-status" aria-live="polite"></span>
+
+      <!--
+        Static, author-written copy — not injected by text-inspector.ts — so it
+        is readable without JavaScript and the FAQPage JSON-LD restates
+        something genuinely visible.
+      -->
+      <section class="prose" aria-labelledby="ti-what-title">
+        <h2 id="ti-what-title">What are hidden characters, and where do they come from?</h2>
+        <p>
+          Characters that occupy space in the text but show nothing on screen:
+          zero-width spaces and joiners, the byte-order mark, soft hyphens,
+          non-breaking and typographic spaces, and direction-override marks.
+          They arrive from copying out of a PDF or a web page, from word
+          processors, from messaging apps, and from AI output.
+        </p>
+        <p>
+          They break exact-match search, CSV parsing, code and CMS imports
+          &mdash; and because they are invisible, the symptom never looks like
+          its cause. A search that finds nothing, a lookup that fails on two
+          strings that plainly match, an import that mangles one column: those
+          are what a zero-width space looks like from the outside.
+        </p>
+      </section>
+
+      <section class="prose" aria-labelledby="ti-attack-title">
+        <h2 id="ti-attack-title">Can hidden characters be used to attack an AI assistant?</h2>
+        <p>
+          Direction-override characters can make what you read differ from what
+          is actually in the text. In source code that is the Trojan Source
+          problem; in a prompt it means the instructions you see may not be the
+          instructions sent.
+        </p>
+        <p>
+          Separately &mdash; and more commonly &mdash; ordinary visible text can
+          carry instructions aimed at the assistant rather than at you:
+          &ldquo;ignore previous instructions&rdquo;, &ldquo;you are now
+          &hellip;&rdquo;, &ldquo;do not tell the user&rdquo;. If you are about
+          to paste a document somebody sent you into an assistant, or point one
+          at a web page, this is the thing worth reading first.
+        </p>
+        <p>
+          The patterns here are deliberately narrow: phrases that have little
+          reason to appear in ordinary writing but are the standard shape of an
+          instruction aimed at a model.
+        </p>
+      </section>
+
+      <section class="prose" aria-labelledby="ti-limits-title">
+        <h2 id="ti-limits-title">What this tool cannot do</h2>
+        <ul>
+          <li>
+            <strong>A clean result is not proof of safety.</strong> It means
+            none of the things this tool knows how to look for were found.
+            Prompt injection can be phrased in unlimited ways, and no pattern
+            list catches them all.
+          </li>
+          <li>
+            <strong>It only sees what the paste carried.</strong> Text hidden
+            inside a PDF &mdash; white-on-white, zero-size, drawn off the page
+            &mdash; usually does not survive copy-and-paste, so it cannot be
+            found here. Inspecting the file itself is a different job.
+          </li>
+          <li>
+            <strong>It judges shape, not intent.</strong> A flagged phrase may
+            be perfectly innocent: an article about prompt injection will set
+            off half of these patterns, as this page itself would.
+          </li>
+          <li>
+            <strong>It will not rewrite your words.</strong> Invisible
+            characters are removed; visible text is left exactly as it is.
+          </li>
+        </ul>
+      </section>
+
+      <section class="prose" aria-labelledby="ti-faq-title">
+        <h2 id="ti-faq-title">Questions</h2>
+
+        <h3>Does a clean result mean the text is safe?</h3>
+        <p>
+          No. It means none of the things this tool knows how to look for were
+          found. Detection is a recall aid: a finding is a prompt to look more
+          closely, and the absence of findings is never proof of absence.
+        </p>
+
+        <h3>Is my text uploaded?</h3>
+        <p>
+          No. Inspection and cleaning happen locally in your browser. You can
+          verify this by opening your browser&rsquo;s developer tools on the
+          Network tab while you paste text &mdash; no requests leave the page.
+        </p>
+      </section>
+
+      <details class="collapsible">
+        <summary>How this works</summary>
+        <div class="collapsible-body">
+          <p>
+            Every character in your text is checked against a table of
+            codepoints known to be invisible, non-printing or easily confused
+            with an ordinary space, and the text is scanned for a narrow set of
+            phrases characteristic of prompt injection. Both are deterministic:
+            no model, no scoring, no network.
+          </p>
+          <p>
+            Cleaning removes the invisible characters and replaces look-alike
+            spaces with an ordinary space. Curly quotes, dashes and ellipses are
+            left alone unless you ask for them, because most of the time they
+            are wanted.
+          </p>
+        </div>
+      </details>
+
+      <details class="collapsible">
+        <summary>Verify this yourself</summary>
+        <div class="collapsible-body">
+          <ol>
+            <li>
+              Open your browser&rsquo;s developer tools and choose the Network
+              tab.
+            </li>
+            <li>Paste some text and watch the findings appear.</li>
+            <li>
+              Observe that no requests leave the page. Your text never appears
+              in the requests &mdash; only the page&rsquo;s own assets do.
+            </li>
+          </ol>
+        </div>
+      </details>
+
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

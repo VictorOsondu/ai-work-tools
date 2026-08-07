@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      Token counter — part of AI Work Tools by Victor Osondu.
+      MIT licensed. https://github.com/VictorOsondu/ai-work-tools
+      Hosted version with site chrome: https://tools.aitutorium.com/token-counter/
+    -->
+    <title>Token counter</title>
+    <meta name="description" content="Exact GPT token counts with a visualiser, labelled Claude estimates and dated pricing. Counted locally in your browser." />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <script>(function(){try{var t=localStorage.getItem('theme');var dark=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',dark)}catch(e){}})()</script>
+  </head>
+  <body>
+    <main id="main" class="container">
+      <section class="page-intro">
+        <h1>Token counter</h1>
+        <p class="page-lede">
+          Paste text to see exact GPT token counts, estimated Claude counts, the
+          split visualised, and what the text would cost per model. Everything
+          runs entirely in your browser &mdash; nothing is uploaded.
+        </p>
+      </section>
+
+      <section class="tc-section" aria-labelledby="tc-input-label">
+        <div class="tc-head">
+          <label class="tc-label" id="tc-input-label" for="tc-input">Paste your text</label>
+          <label class="tc-encoding" for="tc-encoding">
+            Encoding
+            <select id="tc-encoding">
+              <option value="o200k_base" selected>o200k_base (newer GPT models)</option>
+              <option value="cl100k_base">cl100k_base (older GPT models)</option>
+            </select>
+          </label>
+        </div>
+        <textarea
+          id="tc-input"
+          class="tc-input"
+          rows="10"
+          spellcheck="false"
+          placeholder="Paste or type text to count its tokens&hellip;"
+        ></textarea>
+      </section>
+
+      <section class="tc-section" aria-labelledby="tc-viz-title">
+        <h2 class="tc-section-title" id="tc-viz-title">Token visualiser</h2>
+        <!-- Visual duplicate of the textarea content — hidden from AT -->
+        <div class="card card-static tc-viz" id="tc-viz" aria-hidden="true"></div>
+      </section>
+
+      <section class="tc-section" aria-labelledby="tc-counts-title">
+        <h2 class="tc-section-title" id="tc-counts-title">Token counts</h2>
+        <div class="tc-cards" id="tc-cards"></div>
+      </section>
+
+      <section class="tc-section" aria-labelledby="tc-costs-title">
+        <div class="tc-costs-head">
+          <h2 class="tc-section-title" id="tc-costs-title">Cost estimate</h2>
+          <span class="badge tc-asof" id="tc-asof"></span>
+        </div>
+        <div class="card card-static tc-table-wrap">
+          <table class="tc-table">
+            <thead>
+              <tr>
+                <th scope="col">Model</th>
+                <th scope="col" class="tc-cost-value">Input cost</th>
+                <th scope="col" class="tc-cost-value">Output cost</th>
+              </tr>
+            </thead>
+            <tbody id="tc-cost-body"></tbody>
+          </table>
+          <p class="tc-table-note">
+            Costs shown price this text as input, and the same token count as
+            output.
+          </p>
+        </div>
+      </section>
+
+      <!--
+        Static, author-written copy — not injected by token-counter.ts — so it
+        is readable without JavaScript and the FAQPage JSON-LD restates
+        something genuinely visible.
+      -->
+      <section class="prose" aria-labelledby="tc-thousand-title">
+        <h2 id="tc-thousand-title">How many tokens is 1,000 words?</h2>
+        <p>
+          For ordinary English prose, roughly 1,300 to 1,400 tokens &mdash; the
+          common rule of thumb is about four characters, or three quarters of a
+          word, per token. Code, names, other languages and heavy punctuation
+          all push the number up, which is why it is worth checking the rule of
+          thumb against your actual text. Paste it above and you have the exact
+          figure for GPT models.
+        </p>
+      </section>
+
+      <section class="prose" aria-labelledby="tc-exact-title">
+        <h2 id="tc-exact-title">Are the token counts exact?</h2>
+        <p>
+          GPT counts are exact. They are computed in your browser with the
+          open-source tokeniser OpenAI publishes &mdash; the same one the models
+          use &mdash; so the number here is the number you will be billed for,
+          for the encoding you select.
+        </p>
+        <p>
+          Claude counts are estimates, and we would rather say so than imply a
+          precision we cannot deliver. Anthropic&rsquo;s tokeniser is not
+          public, so the GPT count is scaled instead, by a factor of 1.15,
+          rounded. That is a heuristic, not a measurement: it is close enough
+          for sizing a prompt against a context window and too rough for
+          invoicing.
+        </p>
+        <h3>How do I get an exact Claude token count?</h3>
+        <p>
+          Anthropic publishes a token-counting API endpoint that returns the
+          real number for a given request. It needs an API key and a network
+          call, which is the opposite of what this tool is for &mdash; but if
+          you are budgeting a production workload rather than sizing a prompt,
+          use it.
+        </p>
+      </section>
+
+      <section class="prose" aria-labelledby="tc-prices-title">
+        <h2 id="tc-prices-title">Where do the prices come from?</h2>
+        <p>
+          From a dated file that ships with this tool, with the
+          source for each provider recorded beside it. The date is shown on the
+          cost table above, and the sources are listed under &ldquo;How this
+          works&rdquo;. Check that date before relying on a figure &mdash; model
+          prices change often, and a stale price presented confidently is worse
+          than no price at all.
+        </p>
+        <p>
+          Costs are quoted per million tokens, which is how both providers bill.
+          The table prices your pasted text as input, and the same token count
+          again as output, so it answers &ldquo;what would one round trip of
+          this size cost?&rdquo; rather than predicting a whole conversation.
+        </p>
+      </section>
+
+      <section class="prose" aria-labelledby="tc-limits-title">
+        <h2 id="tc-limits-title">What this tool cannot do</h2>
+        <ul>
+          <li>
+            <strong>It counts text, not requests.</strong> A real API call also
+            carries a system prompt, tool definitions, prior turns and images.
+            All of those are billed and none of them are in this box.
+          </li>
+          <li>
+            <strong>Claude figures are estimates</strong> &mdash; see above. So
+            are any other non-GPT models shown.
+          </li>
+          <li>
+            <strong>No images, PDFs or audio.</strong> Those are tokenised by
+            rules of their own, which a text tokeniser cannot apply.
+          </li>
+          <li>
+            <strong>Discounts are not modelled.</strong> Prompt caching, batch
+            processing and negotiated rates all change the real bill,
+            substantially in the case of caching.
+          </li>
+          <li>
+            <strong>It is not a billing statement.</strong> For what you have
+            actually spent, read your provider&rsquo;s usage dashboard.
+          </li>
+        </ul>
+      </section>
+
+      <section class="prose" aria-labelledby="tc-faq-title">
+        <h2 id="tc-faq-title">Questions</h2>
+
+        <h3>What is a token?</h3>
+        <p>
+          A subword unit &mdash; the piece a model actually reads. Common words
+          are usually one token; rarer words get split into several. The
+          visualiser above colours each one, which is the fastest way to see why
+          your text costs what it does.
+        </p>
+
+        <h3>Why do two encodings give different counts?</h3>
+        <p>
+          Because they are different tokenisers. Newer GPT models use o200k_base
+          and older ones cl100k_base, and the same text splits differently under
+          each. Pick the one matching the model you are budgeting for.
+        </p>
+
+        <h3>Is my text uploaded?</h3>
+        <p>
+          No. Counting and pricing happen locally in your browser. You can
+          verify this by opening your browser&rsquo;s developer tools on the
+          Network tab while you paste text &mdash; no requests leave the page.
+        </p>
+      </section>
+
+      <details class="collapsible">
+        <summary>How this works</summary>
+        <div class="collapsible-body">
+          <p>
+            Language models read text as <strong>tokens</strong> &mdash; subword
+            units a tokeniser splits your text into. Common words are often a
+            single token; rarer words are split into pieces.
+          </p>
+          <p>
+            GPT counts are exact: they are computed in your browser with the
+            open-source tokeniser. Claude counts are estimates &mdash;
+            Anthropic&rsquo;s tokeniser is not public, so the GPT count is
+            scaled instead. Prices come from a dated file in this repository;
+            check the &ldquo;as of&rdquo; date before relying on a figure.
+          </p>
+          <!-- Filled from pricing.json by token-counter.ts, as text -->
+          <p class="tc-source-note" id="tc-source-note"></p>
+        </div>
+      </details>
+
+      <details class="collapsible">
+        <summary>Verify this yourself</summary>
+        <div class="collapsible-body">
+          <ol>
+            <li>
+              Open your browser&rsquo;s developer tools and choose the Network
+              tab.
+            </li>
+            <li>Paste some text and switch encodings.</li>
+            <li>
+              Observe that no requests leave the page. Your text never appears
+              in the requests &mdash; only the page&rsquo;s own assets do.
+            </li>
+          </ol>
+        </div>
+      </details>
+
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

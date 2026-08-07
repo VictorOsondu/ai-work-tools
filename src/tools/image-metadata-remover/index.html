@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      Image metadata remover — part of AI Work Tools by Victor Osondu.
+      MIT licensed. https://github.com/VictorOsondu/ai-work-tools
+      Hosted version with site chrome: https://tools.aitutorium.com/image-metadata/
+    -->
+    <title>Image metadata remover</title>
+    <meta name="description" content="See the GPS, device and timestamp data hidden in a photo, then strip it losslessly. The photo never leaves your device." />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <script>(function(){try{var t=localStorage.getItem('theme');var dark=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',dark)}catch(e){}})()</script>
+  </head>
+  <body>
+    <main id="main" class="container">
+      <section class="page-intro">
+        <h1>Image metadata remover</h1>
+        <p class="page-lede">
+          Remove EXIF, GPS and camera data from a JPEG, PNG or WebP &mdash; see
+          what your photo reveals first, then strip it. Nothing is uploaded and
+          nothing is re-compressed, so the picture itself is untouched.
+        </p>
+      </section>
+
+      <section class="im-section" aria-label="Choose an image">
+        <div class="card card-static im-drop" id="im-drop">
+          <p class="im-drop-text">Drag and drop a JPEG, PNG or WebP here</p>
+          <button class="btn-primary" id="im-pick" type="button">Choose an image</button>
+          <input
+            class="visually-hidden"
+            id="im-file"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            aria-label="Choose an image file"
+          />
+          <p class="im-drop-note">
+            One file at a time. The file is read on your device only &mdash;
+            checked by its actual bytes, not its name.
+          </p>
+        </div>
+        <p class="im-error" id="im-error" hidden></p>
+      </section>
+
+      <section class="im-section" id="im-reveal-section" aria-labelledby="im-reveal-title" hidden>
+        <h2 class="im-section-title" id="im-reveal-title">What this image reveals</h2>
+        <div class="im-cards" id="im-cards"></div>
+      </section>
+
+      <section class="im-section" id="im-actions-section" aria-labelledby="im-actions-title" hidden>
+        <h2 class="im-section-title" id="im-actions-title">Remove it</h2>
+        <div class="im-actions">
+          <button class="btn-primary" id="im-strip-keep" type="button">
+            Remove metadata (keep display settings)
+          </button>
+          <button class="im-btn-secondary" id="im-strip-all" type="button">Remove everything</button>
+        </div>
+        <p class="im-actions-note">
+          Keeping display settings preserves orientation and the colour profile,
+          so the cleaned image still looks right; &ldquo;Remove everything&rdquo;
+          strips those too.
+        </p>
+      </section>
+
+      <section class="im-section" id="im-result-section" aria-labelledby="im-result-title" hidden>
+        <h2 class="im-section-title" id="im-result-title" tabindex="-1">Result</h2>
+        <div class="card card-static im-result" id="im-result"></div>
+      </section>
+
+      <span class="visually-hidden" id="im-status" aria-live="polite"></span>
+
+      <!--
+        Everything below is static, author-written HTML rather than markup
+        injected by image-metadata.ts. Crawlers that do not run JavaScript —
+        which is most assistant fetchers — need to be able to read it, and the
+        FAQPage JSON-LD in the head must restate copy that is genuinely visible.
+      -->
+      <section class="prose" aria-labelledby="im-how-title">
+        <h2 id="im-how-title">How to remove EXIF data from a photo</h2>
+        <ol>
+          <li>
+            Drop a JPEG, PNG or WebP onto the box above. The file is read on
+            your device; it is not sent anywhere.
+          </li>
+          <li>
+            Read what the photo reveals &mdash; GPS coordinates, device make and
+            model, the date and time it was taken, exposure settings.
+          </li>
+          <li>
+            Choose <strong>Remove metadata</strong> to strip it while keeping
+            the orientation flag and colour profile, so the cleaned photo still
+            displays correctly, or <strong>Remove everything</strong> to take
+            those too. Then download the cleaned copy.
+          </li>
+        </ol>
+      </section>
+
+      <section class="prose" aria-labelledby="im-quality-title">
+        <h2 id="im-quality-title">Does removing metadata reduce image quality?</h2>
+        <p>
+          No. The tool walks the file&rsquo;s byte structure and removes the
+          metadata segments while copying the image data through untouched, so
+          the removal is lossless &mdash; not a single pixel is re-encoded. A
+          tool that re-saves your photo to clean it does lose quality; this one
+          does not. The cleaned file is usually a little smaller, because the
+          metadata and its embedded thumbnail are gone.
+        </p>
+      </section>
+
+      <section class="prose" aria-labelledby="im-platforms-title">
+        <h2 id="im-platforms-title">
+          Do WhatsApp, Instagram, Reddit and Discord remove EXIF data?
+        </h2>
+        <p>
+          Mostly yes for public feeds &mdash; and that is less reassuring than
+          it sounds. Two things are easy to miss:
+        </p>
+        <ul>
+          <li>
+            <strong>Stripping on the way out is not stripping on the way in.</strong>
+            A platform that serves a clean copy to everyone else still received
+            your original, GPS and all, and may keep it.
+          </li>
+          <li>
+            <strong>How you attach the photo changes the answer.</strong> In
+            messaging apps, sending an image as a file or document commonly
+            preserves everything, precisely because the point of that option is
+            to avoid re-processing the file.
+          </li>
+        </ul>
+        <p>
+          Behaviour also changes between app versions without any announcement,
+          so a table of platforms you read somewhere is a snapshot, not a rule.
+          The reliable move is to remove the metadata yourself before you upload
+          &mdash; then it does not matter what the platform does.
+        </p>
+        <h3>How to check any app for yourself</h3>
+        <ol>
+          <li>Send or upload a photo you know has GPS data in it.</li>
+          <li>
+            Download the copy back from the app &mdash; the file the recipient
+            or the public actually gets.
+          </li>
+          <li>
+            Drop that downloaded file into this tool and read the panel. What
+            you see is what survived.
+          </li>
+        </ol>
+      </section>
+
+      <section class="prose" aria-labelledby="im-limits-title">
+        <h2 id="im-limits-title">What this tool cannot do</h2>
+        <ul>
+          <li>
+            <strong>Formats.</strong> JPEG, PNG and WebP only. HEIC &mdash; the
+            iPhone default &mdash; RAW files, video, PDFs and Office documents
+            are not supported. Convert or export to JPEG first.
+          </li>
+          <li>
+            <strong>It removes what is recorded, not what is visible.</strong> A
+            street sign, a house number, a reflection or a screen in shot are
+            all still there. Metadata removal is not anonymisation.
+          </li>
+          <li>
+            <strong>It cannot reach photos you have already sent.</strong>
+            Cleaning your local copy does nothing about a file someone else
+            already has, or one a platform has already stored.
+          </li>
+          <li>
+            <strong>One file at a time.</strong> There is no batch or folder
+            mode; for bulk work, use a command-line tool such as exiftool.
+          </li>
+        </ul>
+      </section>
+
+      <section class="prose" aria-labelledby="im-faq-title">
+        <h2 id="im-faq-title">Questions</h2>
+
+        <h3>Is my photo uploaded?</h3>
+        <p>
+          No. Everything runs entirely in your browser. You can verify this by
+          opening your browser&rsquo;s developer tools on the Network tab while
+          cleaning a photo &mdash; your file never appears in the requests.
+        </p>
+
+        <h3>What metadata is removed?</h3>
+        <p>
+          EXIF, XMP, IPTC, comments, thumbnails and vendor data, plus data
+          appended after the image&rsquo;s formal end (&ldquo;trailers&rdquo;,
+          such as the hidden video in Motion Photos). Removing everything also
+          strips the orientation flag and the colour profile.
+        </p>
+
+        <h3>What is EXIF data?</h3>
+        <p>
+          EXIF is a block of information a camera or phone writes into an image
+          file: the GPS coordinates where the photo was taken, the device make
+          and model, the date and time, and the exposure settings. It travels
+          with the file when you send it.
+        </p>
+
+        <h3>Does removing metadata make a photo anonymous?</h3>
+        <p>
+          No. It removes what is recorded about the photo, not what is visible
+          in it &mdash; a street sign, a reflection, a screen, a face. Treat
+          metadata removal as one step, not as anonymisation.
+        </p>
+      </section>
+
+      <details class="collapsible">
+        <summary>How this works</summary>
+        <div class="collapsible-body">
+          <p>
+            Image files carry metadata in separate segments (JPEG) or chunks
+            (PNG, WebP) alongside the compressed picture. This tool walks those
+            byte structures and removes the metadata ones &mdash; EXIF, XMP,
+            IPTC, comments, thumbnails and vendor data &mdash; while copying the
+            image data through untouched, so the removal is lossless: not a
+            single pixel is re-encoded.
+          </p>
+          <p>
+            Data appended after the image&rsquo;s formal end
+            (&ldquo;trailers&rdquo;, such as the hidden video in Motion Photos)
+            is removed too.
+          </p>
+        </div>
+      </details>
+
+      <details class="collapsible">
+        <summary>Verify this yourself</summary>
+        <div class="collapsible-body">
+          <ol>
+            <li>
+              Open your browser&rsquo;s developer tools and choose the Network
+              tab.
+            </li>
+            <li>
+              Drop an image, review what it reveals, and download the cleaned
+              copy.
+            </li>
+            <li>
+              Observe that no requests leave the page. Your file never appears
+              in the requests &mdash; only the page&rsquo;s own assets do.
+            </li>
+          </ol>
+        </div>
+      </details>
+
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

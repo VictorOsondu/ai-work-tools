@@ -1,0 +1,28 @@
+{
+  "name": "ai-work-tools",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Practical browser-based tools for professionals using AI at work. Everything runs client-side.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config vite.config.ts",
+    "build": "node scripts/build-tools.mjs",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "exifr": "^7.1.3",
+    "fflate": "^0.8.3",
+    "gpt-tokenizer": "^3.4.0",
+    "marked": "^18.0.7",
+    "pdfjs-dist": "^6.2.108"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.2",
+    "jsdom": "^30.0.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.1.5",
+    "vite-plugin-singlefile": "^2.0.3",
+    "vitest": "^4.1.10"
+  }
+}

@@ -1,0 +1,104 @@
+/* Document metadata — drop zone, property list, strip action, result panel.
+   Deliberately mirrors image-metadata.css: the two tools do the same job on
+   different files and should not feel like different products. */
+
+.dm-section {
+  margin-top: 32px;
+}
+
+.dm-section-title {
+  font-size: 22px;
+  margin: 0 0 12px;
+}
+
+.dm-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 36px 24px;
+  border-style: dashed;
+  border-width: 2px;
+  text-align: center;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.dm-drop.is-dragover {
+  border-color: var(--color-accent);
+  background-color: var(--glow-teal);
+}
+
+.dm-drop-text {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-heading);
+}
+
+.dm-drop-note {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--color-text-muted);
+}
+
+.dm-error {
+  margin: 14px 0 0;
+  font-size: 14.5px;
+  color: var(--color-error-text);
+}
+
+.dm-fields {
+  padding: 20px;
+}
+
+.dm-summary {
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.dm-field-list {
+  display: grid;
+  grid-template-columns: minmax(140px, auto) 1fr;
+  gap: 8px 20px;
+  margin: 16px 0 0;
+}
+
+.dm-field-label {
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.dm-field-value {
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.dm-actions-note {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.dm-result {
+  padding: 20px;
+}
+
+.dm-result-line {
+  margin: 0 0 8px;
+  font-weight: 600;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.dm-result-kept {
+  margin: 0 0 16px;
+  font-size: 14.5px;
+  color: var(--color-text-secondary);
+}
+
+.dm-download {
+  display: inline-block;
+}

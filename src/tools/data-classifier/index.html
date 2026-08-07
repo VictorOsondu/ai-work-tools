@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      Can I put this in? — part of AI Work Tools by Victor Osondu.
+      MIT licensed. https://github.com/VictorOsondu/ai-work-tools
+      Hosted version with site chrome: https://tools.aitutorium.com/data-classifier/
+    -->
+    <title>Can I put this in?</title>
+    <meta name="description" content="A guided check that classifies what you are about to share with an AI tool as Public, Internal, Confidential or Restricted." />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <script>(function(){try{var t=localStorage.getItem('theme');var dark=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',dark)}catch(e){}})()</script>
+  </head>
+  <body>
+    <main id="main" class="container">
+      <section class="page-intro">
+        <h1>Can I put this in?</h1>
+        <p class="page-lede">
+          Answer three quick questions about the material you want to put into
+          an AI tool. Everything runs entirely in your browser &mdash; nothing
+          is uploaded.
+        </p>
+      </section>
+
+      <section class="dc-flow" aria-label="Data classification questions">
+        <div class="dc-progress" id="dc-progress" aria-hidden="true"></div>
+        <span class="visually-hidden" id="dc-step-status" aria-live="polite"></span>
+        <div id="dc-stage"></div>
+      </section>
+
+      <p class="dc-guidance">
+        Guidance, not policy or legal advice &mdash; your organisation&rsquo;s
+        rules always take precedence.
+      </p>
+
+      <!--
+        Static, author-written copy — not injected by data-classifier.ts — so it
+        is readable without JavaScript and the FAQPage JSON-LD restates
+        something genuinely visible.
+      -->
+      <section class="prose" aria-labelledby="dc-chatgpt-title">
+        <h2 id="dc-chatgpt-title">
+          Is it safe to put confidential information into ChatGPT?
+        </h2>
+        <p>
+          As a default, no &mdash; not on a consumer account, and not unless
+          your organisation has approved that tool for that class of material.
+        </p>
+        <p>
+          The safe answer does not rest on what a vendor&rsquo;s privacy page
+          says today, because those terms change and consumer tiers differ from
+          business ones. It rests on two things you control: what the material
+          actually is, and what your organisation has agreed to. Classify first,
+          then check the material against the tools you are allowed to use
+          &mdash; which is what the three questions above do.
+        </p>
+      </section>
+
+      <section class="prose" aria-labelledby="dc-vendors-title">
+        <h2 id="dc-vendors-title">What about Copilot, Claude and Gemini?</h2>
+        <p>
+          The same test applies. Changing vendor changes the contract, not the
+          classification: restricted material stays restricted whichever
+          assistant is in front of you. What differs is which tools your
+          organisation has approved for which class of material &mdash; that
+          list, not the vendor&rsquo;s marketing, is the thing to check.
+        </p>
+      </section>
+
+      <section class="prose" aria-labelledby="dc-levels-title">
+        <h2 id="dc-levels-title">What the four classifications mean</h2>
+        <ul>
+          <li>
+            <strong>Public</strong> &mdash; material that is already published
+            or clearly written for release; fine to use with any tool your
+            organisation has approved.
+          </li>
+          <li>
+            <strong>Internal</strong> &mdash; everyday working material with
+            nothing sensitive in it; fine with tools approved for internal work.
+          </li>
+          <li>
+            <strong>Confidential</strong> &mdash; unpublished client work,
+            commercial terms or internal financial detail; only for tools
+            approved for confidential material.
+          </li>
+          <li>
+            <strong>Restricted</strong> &mdash; personal information or
+            client-protected material; keep it out of AI tools unless it has
+            been explicitly agreed and allowed.
+          </li>
+        </ul>
+      </section>
+
+      <section class="prose" aria-labelledby="dc-limits-title">
+        <h2 id="dc-limits-title">What this tool cannot do</h2>
+        <ul>
+          <li>
+            <strong>It is guidance, not policy or legal advice.</strong> Your
+            organisation&rsquo;s rules and your contracts always take
+            precedence.
+          </li>
+          <li>
+            <strong>It does not read your document.</strong> Nothing is
+            uploaded; the verdict comes from your own answers, so a careless
+            answer gives a careless verdict.
+          </li>
+          <li>
+            <strong>It does not know your approved-tools list</strong> or what
+            your employer has signed with a vendor. Those are the facts that
+            turn a classification into a decision.
+          </li>
+          <li>
+            <strong>It is not a data-loss-prevention control.</strong> It stops
+            nothing; it helps you think for thirty seconds first.
+          </li>
+        </ul>
+      </section>
+
+      <section class="prose" aria-labelledby="dc-faq-title">
+        <h2 id="dc-faq-title">Questions</h2>
+
+        <h3>What if a document contains a mix of material?</h3>
+        <p>
+          Treat the whole document at the highest level it contains. One
+          restricted paragraph makes the file restricted; splitting out the
+          sensitive part first is usually easier than arguing the point
+          afterwards.
+        </p>
+
+        <h3>What do the four classifications mean?</h3>
+        <p>
+          Public is already published or clearly written for release; internal
+          is everyday working material; confidential covers unpublished client
+          work, commercial terms or internal financial detail; restricted covers
+          personal information or client-protected material. See the list above
+          for what each one allows.
+        </p>
+
+        <h3>Are my answers uploaded?</h3>
+        <p>
+          No. The questions and the verdict are computed in your browser. You
+          can verify this by opening your browser&rsquo;s developer tools on the
+          Network tab &mdash; no requests leave the page.
+        </p>
+      </section>
+
+      <details class="collapsible">
+        <summary>How this works</summary>
+        <div class="collapsible-body">
+          <p>
+            <strong>Public</strong> &mdash; material that is already published
+            or clearly written for release; fine to use with any tool your
+            organisation has approved.
+          </p>
+          <p>
+            <strong>Internal</strong> &mdash; everyday working material with
+            nothing sensitive in it; fine with tools approved for internal work.
+          </p>
+          <p>
+            <strong>Confidential</strong> &mdash; unpublished client work,
+            commercial terms or internal financial detail; only for tools
+            approved for confidential material.
+          </p>
+          <p>
+            <strong>Restricted</strong> &mdash; personal information or
+            client-protected material; keep it out of AI tools unless it has
+            been explicitly agreed and allowed.
+          </p>
+          <p class="dc-source-note">
+            Based on the data-classification model in AI Tutorium&rsquo;s AI
+            literacy training.
+          </p>
+        </div>
+      </details>
+
+      <details class="collapsible">
+        <summary>Verify this yourself</summary>
+        <div class="collapsible-body">
+          <ol>
+            <li>
+              Open your browser&rsquo;s developer tools and choose the Network
+              tab.
+            </li>
+            <li>Answer the three questions and copy a verdict.</li>
+            <li>
+              Observe that no requests leave the page. Your answers never appear
+              in the requests &mdash; only the page&rsquo;s own assets do.
+            </li>
+          </ol>
+        </div>
+      </details>
+
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

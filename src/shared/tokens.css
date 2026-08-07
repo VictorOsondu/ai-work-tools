@@ -1,0 +1,127 @@
+/*
+ * AI Tutorium brand tokens — transcribed from
+ * claude-membership/aitutorium/docs/brand-guide.md.
+ * Convention mirrors the main site's styles.css:
+ * dark mode is the DEFAULT design (`:root`); light mode is the
+ * `:root:not(.dark)` override — the `dark` class lives on <html>.
+ */
+
+:root {
+  /* Raw palette */
+  --midnight: #0B1120; /* Midnight — dark base */
+  --deep: #151D2E; /* Deep — dark elevated surfaces */
+  --electric-teal: #22D3EE;
+  --teal-700: #0E7490; /* accessible teal on white (5.5:1) */
+  --indigo: #6366F1;
+  --indigo-600: #4F46E5; /* accessible indigo on white (6.3:1) — #6366F1 is 4.47 */
+
+  /* Typography */
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Signature gradient (both modes) */
+  --grad-primary: linear-gradient(135deg, var(--electric-teal), var(--indigo));
+
+  /* Semantic — dark mode (default).
+     Values here are the main site's styles.css verbatim, so the shared header
+     reads as one continuous brand across aitutorium.com and this subdomain. */
+  --color-bg: var(--midnight);
+  --color-surface: var(--deep);
+  --color-surface-elevated: var(--deep); /* dropdown panels */
+  --color-border: rgba(255, 255, 255, 0.1);
+  --color-text: #F8FAFC;
+  --color-text-secondary: #94A3B8;
+  --color-text-muted: #8B99AD;
+  --color-heading: #FFFFFF;
+  --color-accent: var(--electric-teal); /* H3s, icons, emphasis */
+  --color-link: var(--electric-teal);
+  --color-logo-text: #F8FAFC; /* "AI " — the wordmark's non-gradient half */
+  --color-nav-text: #94A3B8;
+  --color-nav-active: var(--electric-teal);
+
+  /* Glassmorphism — the fixed header and its dropdown panels */
+  --glass-bg: rgba(15, 23, 42, 0.75);
+  --glass-bg-hover: rgba(15, 23, 42, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-shadow: none;
+  /* The mobile panel sits over page content, so it is near-opaque, not glass. */
+  --menu-panel-bg: rgba(15, 23, 42, 0.95);
+
+  /* Fixed header height — matches the main site's h-20. */
+  --header-height: 80px;
+
+  /* Dark-mode glows — one per accent, 12% following the teal pattern */
+  --glow-teal: rgba(34, 211, 238, 0.12);
+  --glow-indigo: rgba(99, 102, 241, 0.12);
+  --glow-violet: rgba(167, 139, 250, 0.12);
+
+  /* Cards: dark = 1px border, no shadow */
+  --card-shadow: none;
+  --card-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.35);
+
+  /* Functional colours — these are the *fill* values (traffic lights, bars,
+     borders). They are tuned for a dark background and fail contrast badly as
+     text on white, so anything setting `color:` must use the -text variants. */
+  --color-success: #34D399;
+  --color-error: #F87171;
+  --color-warning: #FBBF24;
+
+  /* Functional colours as text. Dark mode: the fill value already clears 6.8:1
+     on both dark surfaces, so they are the same. */
+  --color-success-text: var(--color-success);
+  --color-error-text: var(--color-error);
+  --color-warning-text: var(--color-warning);
+
+  /* Badges — dark context */
+  --badge-success-bg: rgba(52, 211, 153, 0.12);
+  --badge-success-text: #34D399;
+  --badge-error-bg: rgba(248, 113, 113, 0.12);
+  --badge-error-text: #F87171;
+  --badge-warning-bg: rgba(251, 191, 36, 0.12);
+  --badge-warning-text: #FBBF24;
+}
+
+/* Light mode override — applies when <html> lacks the `dark` class */
+:root:not(.dark) {
+  --color-bg: #FFFFFF;
+  --color-surface: #F8FAFC; /* Slate 50 — section/card backgrounds */
+  --color-surface-elevated: #F8FAFC;
+  --color-border: #E2E8F0;
+  --color-text: #0F172A;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748B;
+  --color-heading: #0F172A;
+  --color-accent: var(--teal-700); /* accessible on white */
+  --color-link: var(--indigo-600); /* not --indigo: 4.47:1 on white fails AA */
+  --color-logo-text: #475569;
+  --color-nav-text: #475569;
+  --color-nav-active: var(--indigo-600);
+
+  --glass-bg: rgba(255, 255, 255, 0.8);
+  --glass-bg-hover: rgba(241, 245, 249, 1);
+  --glass-border: #E2E8F0;
+  --glass-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.04);
+  --menu-panel-bg: rgba(255, 255, 255, 0.97);
+
+  --glow-teal: rgba(34, 211, 238, 0.08);
+  --glow-indigo: rgba(99, 102, 241, 0.08);
+  --glow-violet: rgba(167, 139, 250, 0.08);
+
+  /* Cards: light = subtle shadow */
+  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.04);
+  --card-shadow-hover: 0 4px 16px rgba(34, 211, 238, 0.08), 0 8px 24px rgba(0, 0, 0, 0.08);
+
+  /* Functional colours as text — the fill values are 1.7–2.8:1 on white.
+     Same values as the badge text below, which the badge table already
+     sanctioned for a light context. */
+  --color-success-text: #047857; /* 5.5:1 */
+  --color-error-text: #B91C1C; /* 6.5:1 */
+  --color-warning-text: #B45309; /* 5.0:1 */
+
+  /* Badges — light context (accessible text variants per badge table) */
+  --badge-success-bg: rgba(52, 211, 153, 0.1);
+  --badge-success-text: #047857;
+  --badge-error-bg: rgba(248, 113, 113, 0.1);
+  --badge-error-text: #B91C1C;
+  --badge-warning-bg: rgba(251, 191, 36, 0.1);
+  --badge-warning-text: #B45309;
+}

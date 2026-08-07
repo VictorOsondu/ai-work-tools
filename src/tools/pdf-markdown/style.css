@@ -1,0 +1,193 @@
+/* PDF ↔ Markdown — tabs, drop zone, output textarea, print controls */
+
+/* Tabs */
+.pm-tabs {
+  display: flex;
+  gap: 4px;
+  margin-top: 32px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.pm-tab {
+  appearance: none;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px; /* sit on the tablist rule */
+  padding: 10px 16px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.pm-tab:hover {
+  color: var(--color-heading);
+}
+
+.pm-tab[aria-selected='true'] {
+  color: var(--color-heading);
+  border-bottom-color: var(--color-accent);
+}
+
+.pm-panel {
+  margin-top: 28px;
+}
+
+/* Drop zone (mirrors the image-metadata pattern) */
+.pm-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 36px 24px;
+  border-style: dashed;
+  border-width: 2px;
+  text-align: center;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.pm-drop.is-dragover {
+  border-color: var(--color-accent);
+  background-color: var(--glow-teal);
+}
+
+.pm-drop-text {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-heading);
+}
+
+.pm-drop-note {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--color-text-muted);
+}
+
+.pm-error {
+  margin: 14px 0 0;
+  font-size: 14.5px;
+  color: var(--color-error-text);
+}
+
+.pm-progress {
+  margin: 14px 0 0;
+  font-size: 14.5px;
+  color: var(--color-text-secondary);
+  min-height: 1.4em; /* no layout jump when the text appears */
+}
+
+/* Output */
+.pm-output {
+  margin-top: 20px;
+}
+
+.pm-output-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+
+.pm-label {
+  font-weight: 600;
+  color: var(--color-heading);
+}
+
+.pm-output-head .pm-label {
+  margin-right: auto;
+}
+
+.pm-btn-small {
+  padding: 10px 16px;
+  font-size: 14px;
+}
+
+.pm-btn-secondary {
+  display: inline-block;
+  padding: 10px 16px;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-text);
+  background-color: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+
+.pm-btn-secondary:hover {
+  border-color: var(--color-accent);
+  text-decoration: none;
+}
+
+.pm-copy-status {
+  font-size: 13px;
+  color: var(--color-success-text);
+}
+
+.pm-copy-status.is-error {
+  color: var(--color-error-text);
+}
+
+.pm-sparse {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--badge-warning-text, var(--color-warning));
+}
+
+.pm-textarea {
+  width: 100%;
+  min-height: 320px;
+  resize: vertical;
+  padding: 16px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.pm-textarea::placeholder {
+  color: var(--color-text-muted);
+}
+
+.pm-limitations {
+  margin: 20px 0 0;
+  font-size: 13.5px;
+  color: var(--color-text-muted);
+}
+
+/* Markdown → PDF tab */
+.pm-input-label {
+  display: block;
+  margin-bottom: 10px;
+}
+
+.pm-print-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 14px;
+}
+
+.pm-print-status {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.pm-hint {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}

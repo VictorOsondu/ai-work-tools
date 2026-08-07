@@ -1,0 +1,233 @@
+/* Token counter — input + encoding select, token visualiser, count cards,
+   cost table */
+
+.tc-section {
+  margin-top: 32px;
+}
+
+.tc-section-title {
+  font-size: 22px;
+  margin: 0 0 12px;
+}
+
+/* Input row: label left, encoding select right */
+.tc-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+}
+
+.tc-label {
+  font-weight: 600;
+  color: var(--color-heading);
+}
+
+.tc-encoding {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.tc-encoding select {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+
+.tc-input {
+  width: 100%;
+  min-height: 220px;
+  resize: vertical;
+  padding: 16px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.tc-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* Visualiser — mono, whitespace preserved, wraps anywhere */
+.tc-viz {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.9;
+  min-height: 96px;
+  overflow-wrap: anywhere;
+}
+
+.tc-token {
+  white-space: pre-wrap;
+  border-radius: 4px;
+  padding: 2px 0;
+}
+
+/* Cycling 4-colour token backgrounds at ~12% opacity — the glow tokens plus
+   the amber badge background. */
+.tc-c0 {
+  background-color: var(--glow-teal);
+}
+
+.tc-c1 {
+  background-color: var(--glow-indigo);
+}
+
+.tc-c2 {
+  background-color: var(--badge-warning-bg);
+}
+
+.tc-c3 {
+  background-color: var(--glow-violet);
+}
+
+.tc-viz-placeholder,
+.tc-viz-notice {
+  margin: 0;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.tc-viz-placeholder {
+  color: var(--color-text-muted);
+}
+
+.tc-viz-notice {
+  color: var(--color-text-secondary);
+}
+
+/* Count cards */
+.tc-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.tc-card {
+  padding: 18px 20px;
+}
+
+.tc-card-label {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tc-card-count {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 26px;
+  line-height: 1.2;
+  color: var(--color-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.tc-card-sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.tc-estimate {
+  font-size: 11px;
+  padding: 4px 8px;
+  cursor: help;
+}
+
+/* Cost table */
+.tc-costs-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.tc-costs-head .tc-section-title {
+  margin: 0;
+}
+
+.tc-asof {
+  background-color: var(--glow-teal);
+  color: var(--color-accent);
+}
+
+.tc-table-wrap {
+  overflow-x: auto;
+  padding: 8px 24px;
+}
+
+.tc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+
+.tc-table th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.tc-table th,
+.tc-table td {
+  padding: 12px 12px 12px 0;
+}
+
+.tc-table tbody td {
+  border-top: 1px solid var(--color-border);
+}
+
+.tc-cost-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tc-table th.tc-cost-value {
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+/* Model note (e.g. introductory rate) — small muted line under its row */
+.tc-note-row td {
+  border-top: none;
+  padding-top: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+/* Caption under the cost table stating what the two columns price */
+.tc-table-note {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+/* Pricing source note inside "How this works" */
+.tc-source-note {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  margin: 8px 0 0;
+}
+
+#tc-collapsibles {
+  margin-top: 24px;
+}

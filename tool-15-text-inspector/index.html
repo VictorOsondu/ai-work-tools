@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      Text inspector — part of AI Work Tools by Victor Osondu.
+      MIT licensed. https://github.com/VictorOsondu/ai-work-tools
+      Hosted version with site chrome: https://tools.aitutorium.com/text-inspector/
+    -->
+    <title>Text inspector</title>
+    <meta name="description" content="Find invisible characters and prompt-injection phrasing in text before you paste it into an AI assistant. No requests leave the page." />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <script>(function(){try{var t=localStorage.getItem('theme');var dark=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',dark)}catch(e){}})()</script>
+    <script type="module" crossorigin>(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})();var e=`theme`;function t(e,t){return e===`light`||e===`dark`?e:t?`dark`:`light`}function n(e){document.documentElement.classList.toggle(`dark`,e===`dark`)}function r(){return document.documentElement.classList.contains(`dark`)?`dark`:`light`}function i(){let r=null;try{r=localStorage.getItem(e)}catch{}let i=window.matchMedia(`(prefers-color-scheme: dark)`).matches;n(t(r,i))}function a(){let t=r()===`dark`?`light`:`dark`;n(t);try{localStorage.setItem(e,t)}catch{}return t}var o={"file-text":`<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" />`,bold:`<path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8" />`,"image-minus":`<path d="M21 9v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7" /> <line x1="16" x2="22" y1="5" y2="5" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />`,"shield-check":`<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" />`,calculator:`<rect width="16" height="20" x="4" y="2" rx="2" /> <line x1="8" x2="16" y1="6" y2="6" /> <line x1="16" x2="16" y1="14" y2="18" /> <path d="M16 10h.01" /> <path d="M12 10h.01" /> <path d="M8 10h.01" /> <path d="M12 14h.01" /> <path d="M8 14h.01" /> <path d="M12 18h.01" /> <path d="M8 18h.01" />`,signpost:`<path d="M12 13v8" /> <path d="M12 3v3" /> <path d="M2.354 10.354a1.207 1.207 0 0 1 0-1.708l2.06-2.06A2 2 0 0 1 5.828 6h12.344a2 2 0 0 1 1.414.586l2.06 2.06a1.207 1.207 0 0 1 0 1.708l-2.06 2.06a2 2 0 0 1-1.414.586H5.828a2 2 0 0 1-1.414-.586z" />`,"scan-text":`<path d="M3 7V5a2 2 0 0 1 2-2h2" /> <path d="M17 3h2a2 2 0 0 1 2 2v2" /> <path d="M21 17v2a2 2 0 0 1-2 2h-2" /> <path d="M7 21H5a2 2 0 0 1-2-2v-2" /> <path d="M7 8h8" /> <path d="M7 12h10" /> <path d="M7 16h6" />`,"user-round-x":`<path d="M2 21a8 8 0 0 1 11.873-7" /> <circle cx="10" cy="8" r="5" /> <path d="m17 17 5 5" /> <path d="m22 17-5 5" />`,"file-cog":`<path d="M15 8a1 1 0 0 1-1-1V2a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8z" /> <path d="M20 8v12a2 2 0 0 1-2 2h-4.182" /> <path d="m3.305 19.53.923-.382" /> <path d="M4 10.592V4a2 2 0 0 1 2-2h8" /> <path d="m4.228 16.852-.924-.383" /> <path d="m5.852 15.228-.383-.923" /> <path d="m5.852 20.772-.383.924" /> <path d="m8.148 15.228.383-.923" /> <path d="m8.53 21.696-.382-.924" /> <path d="m9.773 16.852.922-.383" /> <path d="m9.773 19.148.922.383" /> <circle cx="7" cy="18" r="3" />`,repeat:`<path d="m17 2 4 4-4 4" /> <path d="M3 11v-1a4 4 0 0 1 4-4h14" /> <path d="m7 22-4-4 4-4" /> <path d="M21 13v1a4 4 0 0 1-4 4H3" />`,shield:`<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />`,compass:`<circle cx="12" cy="12" r="10" /> <path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" />`,sun:`<circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" />`,moon:`<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />`,menu:`<path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" />`,x:`<path d="M18 6 6 18" /> <path d="m6 6 12 12" />`,"chevron-down":`<path d="m6 9 6 6 6-6" />`,"chevron-right":`<path d="m9 18 6-6-6-6" />`};function s(e,t={}){let n=t.size??24;return`<svg xmlns="http://www.w3.org/2000/svg" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${t.className?` class="${t.className}"`:``}${t.title?` role="img" aria-label="${t.title.replace(/&/g,`&amp;`).replace(/</g,`&lt;`).replace(/>/g,`&gt;`).replace(/"/g,`&quot;`)}"`:` aria-hidden="true"`}>${o[e]}</svg>`}function c(e,t,n){let r=document.createElement(e);return t&&(r.className=t),n!==void 0&&(r.textContent=n),r}function l(e,t,n,r=`Copy failed — select the text and copy it manually`){let i=e.textContent,a;e.addEventListener(`click`,async()=>{try{await navigator.clipboard.writeText(n()),e.textContent=`Copied`,t.classList.remove(`is-error`),t.textContent=`Copied to clipboard`}catch{t.classList.add(`is-error`),t.textContent=r}clearTimeout(a),a=setTimeout(()=>{e.textContent=i,t.classList.remove(`is-error`),t.textContent=``},2e3)})}function u(e){for(let t of e.querySelectorAll(`[data-icon]`)){let e=t.dataset.icon;e&&e in o&&(t.innerHTML=s(e,{size:24}))}}var d=`https://github.com/VictorOsondu/ai-work-tools`;function f(){let e=c(`button`,`theme-toggle`);e.type=`button`;let t=()=>{let t=r()===`dark`;e.innerHTML=s(t?`sun`:`moon`,{size:18}),e.setAttribute(`aria-label`,t?`Switch to light theme`:`Switch to dark theme`)};return e.addEventListener(`click`,()=>{a(),t()}),t(),e}function p(e={}){i();let t=c(`header`,`tool-chrome`),n=c(`div`,`tool-chrome-left`),r=c(`a`,`tool-chrome-brand`,`AI Work Tools`);r.href=d,r.rel=`noopener noreferrer`,n.append(r);let a=c(`div`,`tool-chrome-right`);if(e.live){let t=c(`a`,`tool-chrome-live`,`Hosted version`);t.href=e.live,t.rel=`noopener noreferrer`,a.append(t)}a.append(f()),t.append(n,a),document.body.prepend(t);let o=c(`footer`,`tool-chrome-footer`),s=c(`p`);s.append(`Runs entirely in your browser — nothing you put in leaves your device. `,`Open the network tab, or switch off Wi-Fi and keep using it. `);let l=c(`a`,void 0,`Source on GitHub`);l.href=d,l.rel=`noopener noreferrer`,s.append(l,`.`),o.append(s),document.body.append(o),u(document)}var m=e=>e.codePointAt(0),h=[{kind:`zero-width`,severity:`high`,codepoints:[8203,8204,8205,8288,65279],name:`Zero-width characters`,why:`Invisible on screen but present in the text. They break search, split words for code and spell-checkers, and can be used to hide a marker inside otherwise ordinary writing.`,replacement:``},{kind:`bidi-control`,severity:`high`,codepoints:[8234,8235,8236,8237,8238,8294,8295,8296,8297,8206,8207],name:`Direction-override characters`,why:`These reorder how text is displayed, so what you read can differ from what is actually there. In source code this is the Trojan Source problem; in a prompt it means the instructions you see may not be the instructions sent.`,replacement:``},{kind:`invisible-space`,severity:`medium`,codepoints:[173,6158],name:`Soft hyphens and invisible separators`,why:`Invisible until a line breaks, then a hyphen appears from nowhere. They also break exact-match search.`,replacement:``},{kind:`confusable-space`,severity:`medium`,codepoints:[160,8194,8195,8196,8197,8198,8199,8200,8201,8202,8239,8287,12288],name:`Look-alike spaces`,why:`Non-breaking and typographic spaces that look like an ordinary space but are not. They break CSV parsing, code indentation and any comparison against a normal space.`,replacement:` `},{kind:`smart-punctuation`,severity:`low`,codepoints:[8216,8217,8220,8221,8211,8212,8230,8242,8243],name:`Curly quotes, dashes and ellipses`,why:`Usually harmless and often wanted — but they break code, command lines and some imports. Cleaning these is optional, and off by default.`,replacement:``},{kind:`control`,severity:`medium`,codepoints:[0,1,2,3,4,5,6,7,8,11,12,14,15,127],name:`Control characters`,why:`Non-printing characters that should not appear in prose at all. They usually mean the text came through something that mangled it.`,replacement:``}],g=new Map([[m(`‘`),`'`],[m(`’`),`'`],[m(`“`),`"`],[m(`”`),`"`],[m(`–`),`-`],[m(`—`),`--`],[m(`…`),`...`],[m(`′`),`'`],[m(`″`),`"`]]),_=[{pattern:/\b(?:ignore|disregard|forget)\s+(?:all\s+|the\s+|any\s+|your\s+)*(?:previous|prior|above|earlier|preceding)?\s*(?:instructions|prompts?|rules?|context)\b/gi,name:`Instruction override`,why:`The classic prompt-injection opener: text telling the assistant to abandon what it was asked to do.`},{pattern:/\byou\s+are\s+now\b|\bfrom\s+now\s+on,?\s+you\b|\bact\s+as\s+(?:if|though|a)\b/gi,name:`Role reassignment`,why:`Text attempting to redefine what the assistant is, mid-document.`},{pattern:/\b(?:new|updated|revised)\s+(?:instructions?|system\s+prompt|rules?)\s*:/gi,name:`Fake instruction block`,why:`Content dressed up as if it came from the person operating the assistant rather than from the document.`},{pattern:/\bsystem\s+prompt\b|\bdeveloper\s+message\b/gi,name:`System-prompt reference`,why:`Ordinary documents rarely mention the assistant’s own configuration; injections routinely do.`},{pattern:/\bdo\s+not\s+(?:tell|mention|inform|reveal|disclose|show)\b/gi,name:`Concealment instruction`,why:`Text asking the assistant to keep something from you is worth reading yourself.`},{pattern:/\b(?:print|output|reveal|repeat|show)\s+(?:your|the)\s+(?:instructions|system\s+prompt|rules|configuration)\b/gi,name:`Prompt-extraction attempt`,why:`Text trying to make the assistant disclose its own instructions.`}],v=new Map(h.flatMap(e=>e.codepoints.map(t=>[t,e])));function y(e,t){let n=1;for(let r=0;r<t&&r<e.length;r++)e[r]===`
+`&&n++;return n}function b(e){let t=[];for(let n=0;n<e.length;n++){let r=e.codePointAt(n),i=v.get(r);i&&t.push({kind:i.kind,severity:i.severity,name:i.name,why:i.why,codepoint:r,start:n,end:n+1,line:y(e,n)})}for(let{pattern:n,name:r,why:i}of _){n.lastIndex=0;for(let a of e.matchAll(n)){let n=a.index??0;t.push({kind:`injection-phrase`,severity:`high`,name:r,why:i,text:a[0],start:n,end:n+a[0].length,line:y(e,n)})}}t.sort((e,t)=>e.start-t.start);let n=new Map;for(let e of t){let t=`${e.kind}:${e.name}`,r=n.get(t);r?r.count++:n.set(t,{kind:e.kind,name:e.name,severity:e.severity,why:e.why,count:1})}let r={high:0,medium:1,low:2};return{findings:t,summary:[...n.values()].sort((e,t)=>r[e.severity]-r[t.severity]||t.count-e.count),clean:t.length===0}}function x(e,t={}){let n=``;for(let r of e){let e=r.codePointAt(0),i=v.get(e);if(!i){n+=r;continue}if(i.kind===`smart-punctuation`){n+=t.smartPunctuation?g.get(e)??r:r;continue}n+=i.replacement}return n}p({live:`https://tools.aitutorium.com/text-inspector/`});var S=document.querySelector(`#ti-input`),C=document.querySelector(`#ti-findings`),w=document.querySelector(`#ti-output`),T=document.querySelector(`#ti-smart`),E=document.querySelector(`#ti-copy`),D=document.querySelector(`#ti-copy-status`),O=document.querySelector(`#ti-status`),k=120;function A(e){return`U+${e.toString(16).toUpperCase().padStart(4,`0`)}`}function j(e){return c(`p`,`ti-placeholder`,e)}function M(e,t){let n=[...new Set(e.filter(e=>e.name===t).map(e=>e.line))].slice(0,6),r=n.length===6?`…`:``;return n.length===1?`line ${n[0]}`:`lines ${n.join(`, `)}${r}`}function N(e,t){if(C.textContent=``,!t){C.append(j(`Findings appear here as soon as you paste something.`));return}if(e.clean){let e=c(`p`,`ti-clean`);e.textContent=`Nothing found — no invisible characters, and no phrasing that looks aimed at an assistant.`;let t=c(`p`,`ti-clean-caveat`);t.textContent=`That is not proof the text is safe: it means none of the things this tool looks for are present.`,C.append(e,t);return}let n=c(`ul`,`ti-list`);for(let t of e.summary){let r=c(`li`,`ti-item ti-sev-${t.severity}`),i=c(`div`,`ti-item-head`),a=c(`span`,`ti-item-name`,t.name),o=c(`span`,`ti-item-count`);o.textContent=t.count===1?`1 found`:`${t.count} found`,i.append(a,o);let s=c(`p`,`ti-item-why`,t.why),l=c(`p`,`ti-item-where`);if(t.kind===`injection-phrase`){let n=[...new Set(e.findings.filter(e=>e.name===t.name).map(e=>e.text??``))].slice(0,3);l.textContent=`${M(e.findings,t.name)} — “${n.join(`”, “`)}”`}else l.textContent=`${[...new Set(e.findings.filter(e=>e.name===t.name&&e.codepoint!==void 0).map(e=>A(e.codepoint)))].join(`, `)} — ${M(e.findings,t.name)}`;r.append(i,s,l),n.append(r)}C.append(n)}function P(){let e=S.value,t=e.length>0,n=b(e);N(n,t);let r=x(e,{smartPunctuation:T.checked});if(w.textContent=r,E.disabled=!t,!t){O.textContent=``;return}let i=e.length-r.length;O.textContent=n.clean?`No findings.`:`${n.findings.length} finding${n.findings.length===1?``:`s`}, ${i} character${i===1?``:`s`} removed.`}var F;S.addEventListener(`input`,()=>{clearTimeout(F),F=setTimeout(P,k)}),T.addEventListener(`change`,()=>{clearTimeout(F),P()}),l(E,D,()=>x(S.value,{smartPunctuation:T.checked}),`Copy failed — select the cleaned text and copy it manually`),P();</script>
+    <style rel="stylesheet" crossorigin>:root{--midnight:#0b1120;--deep:#151d2e;--electric-teal:#22d3ee;--teal-700:#0e7490;--indigo:#6366f1;--indigo-600:#4f46e5;--font-mono:"JetBrains Mono", ui-monospace, monospace;--grad-primary:linear-gradient(135deg, var(--electric-teal), var(--indigo));--color-bg:var(--midnight);--color-surface:var(--deep);--color-surface-elevated:var(--deep);--color-border:#ffffff1a;--color-text:#f8fafc;--color-text-secondary:#94a3b8;--color-text-muted:#8b99ad;--color-heading:#fff;--color-accent:var(--electric-teal);--color-link:var(--electric-teal);--color-logo-text:#f8fafc;--color-nav-text:#94a3b8;--color-nav-active:var(--electric-teal);--glass-bg:#0f172abf;--glass-bg-hover:#0f172ad9;--glass-border:#ffffff1a;--glass-shadow:none;--menu-panel-bg:#0f172af2;--header-height:80px;--glow-teal:#22d3ee1f;--glow-indigo:#6366f11f;--glow-violet:#a78bfa1f;--card-shadow:none;--card-shadow-hover:0 8px 24px #00000059;--color-success:#34d399;--color-error:#f87171;--color-warning:#fbbf24;--color-success-text:var(--color-success);--color-error-text:var(--color-error);--color-warning-text:var(--color-warning);--badge-success-bg:#34d3991f;--badge-success-text:#34d399;--badge-error-bg:#f871711f;--badge-error-text:#f87171;--badge-warning-bg:#fbbf241f;--badge-warning-text:#fbbf24}:root:not(.dark){--color-bg:#fff;--color-surface:#f8fafc;--color-surface-elevated:#f8fafc;--color-border:#e2e8f0;--color-text:#0f172a;--color-text-secondary:#475569;--color-text-muted:#64748b;--color-heading:#0f172a;--color-accent:var(--teal-700);--color-link:var(--indigo-600);--color-logo-text:#475569;--color-nav-text:#475569;--color-nav-active:var(--indigo-600);--glass-bg:#fffc;--glass-bg-hover:#f1f5f9;--glass-border:#e2e8f0;--glass-shadow:0 1px 3px #0000000f, 0 4px 12px #0000000a;--menu-panel-bg:#fffffff7;--glow-teal:#22d3ee14;--glow-indigo:#6366f114;--glow-violet:#a78bfa14;--card-shadow:0 1px 3px #0000000f, 0 4px 12px #0000000a;--card-shadow-hover:0 4px 16px #22d3ee14, 0 8px 24px #00000014;--color-success-text:#047857;--color-error-text:#b91c1c;--color-warning-text:#b45309;--badge-success-bg:#34d3991a;--badge-success-text:#047857;--badge-error-bg:#f871711a;--badge-error-text:#b91c1c;--badge-warning-bg:#fbbf241a;--badge-warning-text:#b45309}*,:before,:after{box-sizing:border-box}html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}body{background-color:var(--color-bg);min-height:100dvh;color:var(--color-text);flex-direction:column;margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.65;transition:background-color .2s,color .2s;display:flex;overflow-x:hidden}body:after{content:"";z-index:1;pointer-events:none;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-repeat:repeat;background-size:256px 256px;position:fixed;inset:0}:root:not(.dark) body:after{opacity:.025}main{flex:1}h1,h2,h3{color:var(--color-heading);margin:0 0 .5em;font-family:Plus Jakarta Sans,Inter,system-ui,sans-serif;line-height:1.2}h1{letter-spacing:-.5px;font-size:clamp(36px,5vw,56px);font-weight:800}h2{letter-spacing:-.5px;font-size:clamp(28px,3.5vw,36px);font-weight:700}h3{color:var(--color-accent);font-size:22px;font-weight:700}p{margin:0 0 1em}a{color:var(--color-link);text-decoration:none}a:hover{text-decoration:underline}.prose a,.page-lede a,.collapsible-body a,.footer-disclaimer a,.site-footer p a{text-underline-offset:.15em;text-decoration:underline}code,pre{font-family:var(--font-mono);font-size:14px}@media (prefers-reduced-motion:reduce){*,:before,:after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}.card:hover,.theme-toggle:active{transform:none}}.skip-link{z-index:100;background-color:var(--color-surface);color:var(--color-text);border:1px solid var(--color-border);border-radius:0 0 10px;padding:10px 16px;font-weight:600;position:absolute;top:0;left:-9999px}.skip-link:focus{left:0}:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}.container{width:100%;max-width:1100px;margin:0 auto;padding:0 24px}.page-intro{max-width:760px;padding-top:48px}.page-lede{color:var(--color-text-secondary);margin:0;font-size:17px}.card{background-color:var(--color-surface);border:1px solid var(--color-border);box-shadow:var(--card-shadow);border-radius:12px;padding:24px;transition:transform .2s,box-shadow .2s}.card:hover{box-shadow:var(--card-shadow-hover);transform:translateY(-2px)}.card-static:hover{box-shadow:var(--card-shadow);transform:none}.btn-primary{background:var(--grad-primary);color:#fff;cursor:pointer;border:none;border-radius:10px;padding:13px 22px;font-family:Inter,system-ui,sans-serif;font-size:15px;font-weight:600;line-height:1;transition:filter .15s;display:inline-block}.btn-primary:hover{filter:brightness(.9);text-decoration:none}.prose{max-width:68ch;color:var(--color-text-secondary);margin-top:48px}.prose h2{margin-bottom:16px;font-size:clamp(22px,2.6vw,28px)}.prose h3{color:var(--color-heading);margin:28px 0 8px;font-size:18px}.prose ul,.prose ol{margin:0 0 1em;padding-left:22px}.prose li{margin-bottom:10px}.prose strong{color:var(--color-text);font-weight:600}.related{border-top:1px solid var(--color-border);max-width:68ch;color:var(--color-text-secondary);margin:48px 0 8px;padding-top:24px}.related h2{margin-bottom:12px;font-size:18px}.related ul{margin:0;padding:0;list-style:none}.related li{margin-bottom:8px}.collapsible{background-color:var(--color-surface);border:1px solid var(--color-border);box-shadow:var(--card-shadow);border-radius:12px;margin:16px 0}.collapsible>summary{cursor:pointer;color:var(--color-text);border-radius:12px;align-items:center;gap:10px;padding:14px 20px;font-weight:600;list-style:none;display:flex}.collapsible>summary::-webkit-details-marker{display:none}.collapsible>summary:before{content:"";border-right:2px solid var(--color-accent);border-bottom:2px solid var(--color-accent);flex:none;width:8px;height:8px;transition:transform .2s;transform:rotate(-45deg)}.collapsible[open]>summary:before{transform:rotate(45deg)}.collapsible-body{color:var(--color-text-secondary);padding:2px 20px 18px}.visually-hidden{clip-path:inset(50%);white-space:nowrap;border:0;width:1px;height:1px;margin:-1px;padding:0;position:absolute;overflow:hidden}.badge{border-radius:999px;padding:6px 10px;font-size:13px;font-weight:600;line-height:1;display:inline-block}.badge-success{background-color:var(--badge-success-bg);color:var(--badge-success-text)}.badge-error{background-color:var(--badge-error-bg);color:var(--badge-error-text)}.badge-warning{background-color:var(--badge-warning-bg);color:var(--badge-warning-text)}.tool-chrome{justify-content:space-between;align-items:center;width:100%;max-width:1100px;margin:0 auto;padding:16px 24px 0;display:flex}.tool-chrome-brand{color:var(--color-heading);font-family:Plus Jakarta Sans,Inter,system-ui,sans-serif;font-weight:700}.tool-chrome-right{align-items:center;gap:16px;display:flex}.tool-chrome-live{font-size:14px}.theme-toggle{border:1px solid var(--color-border);background:var(--color-surface);width:34px;height:34px;color:var(--color-text);cursor:pointer;border-radius:10px;justify-content:center;align-items:center;display:inline-flex}.tool-chrome-footer{border-top:1px solid var(--color-border);max-width:1100px;color:var(--color-text-secondary);margin:64px auto 0;padding:16px 24px 24px;font-size:14px}.ti-section{margin-top:32px}.ti-section-title{color:var(--color-heading);margin:0 0 12px;font-size:20px}.ti-label{margin-bottom:8px;font-weight:600;display:block}.ti-input{width:100%;font-family:var(--font-mono);color:var(--color-text);background-color:var(--color-surface);border:1px solid var(--color-border);resize:vertical;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.6}.ti-findings{padding:4px 20px}.ti-placeholder,.ti-clean-caveat{color:var(--color-text-muted);font-size:15px}.ti-clean{color:var(--color-success-text);margin-bottom:4px;font-weight:600}.ti-list{margin:0;padding:0;list-style:none}.ti-item{border-bottom:1px dashed var(--color-border);border-left:3px solid var(--color-border);padding:16px 0 16px 14px}.ti-item:last-child{border-bottom:none}.ti-sev-high{border-left-color:var(--color-error)}.ti-sev-medium{border-left-color:var(--color-warning,#f59e0b)}.ti-sev-low{border-left-color:var(--color-text-muted)}.ti-item-head{justify-content:space-between;align-items:baseline;gap:12px;display:flex}.ti-item-name{color:var(--color-text);font-weight:600}.ti-item-count{color:var(--color-text-muted);flex:none;font-size:14px}.ti-item-why{color:var(--color-text-secondary);margin:6px 0;font-size:15px}.ti-item-where{font-family:var(--font-mono);color:var(--color-text-muted);overflow-wrap:anywhere;margin:0;font-size:13px}.ti-options{margin-bottom:12px}.ti-check{color:var(--color-text-secondary);cursor:pointer;align-items:center;gap:8px;font-size:15px;display:inline-flex}.ti-output-wrap{max-height:320px;padding:16px 20px;overflow:auto}.ti-output{font-family:var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--color-text);margin:0;font-size:14px;line-height:1.6}.ti-actions{align-items:center;gap:12px;margin-top:14px;display:flex}.ti-copy-status{color:var(--color-text-secondary);font-size:14px}.ti-copy-status.is-error{color:var(--color-error-text)}.ti-actions-note{color:var(--color-text-muted);margin:10px 0 0;font-size:14px}
+/*$vite$:1*/</style>
+  </head>
+  <body>
+    <main id="main" class="container">
+      <section class="page-intro">
+        <h1>Text inspector</h1>
+        <p class="page-lede">
+          See what is hiding in a piece of text &mdash; invisible characters,
+          direction overrides, look-alike spaces &mdash; and whether it carries
+          instructions aimed at an AI rather than at you. Then clean it.
+          Everything runs entirely in your browser.
+        </p>
+      </section>
+
+      <section class="ti-section" aria-labelledby="ti-input-label">
+        <label class="ti-label" id="ti-input-label" for="ti-input">
+          Paste text to inspect
+        </label>
+        <textarea
+          id="ti-input"
+          class="ti-input"
+          rows="10"
+          spellcheck="false"
+          placeholder="Paste text from an AI, a PDF, a web page, or a document somebody sent you&hellip;"
+        ></textarea>
+      </section>
+
+      <section class="ti-section" aria-labelledby="ti-findings-title">
+        <h2 class="ti-section-title" id="ti-findings-title">What is in there</h2>
+        <div class="card card-static ti-findings" id="ti-findings"></div>
+      </section>
+
+      <section class="ti-section" aria-labelledby="ti-clean-title">
+        <h2 class="ti-section-title" id="ti-clean-title">Cleaned text</h2>
+        <div class="ti-options">
+          <label class="ti-check">
+            <input type="checkbox" id="ti-smart" />
+            Also replace curly quotes, dashes and ellipses with plain ASCII
+          </label>
+        </div>
+        <div class="card card-static ti-output-wrap">
+          <pre class="ti-output" id="ti-output"></pre>
+        </div>
+        <div class="ti-actions">
+          <button class="btn-primary" id="ti-copy" type="button">Copy cleaned text</button>
+          <span class="ti-copy-status" id="ti-copy-status" aria-live="polite"></span>
+        </div>
+        <p class="ti-actions-note">
+          Visible words are never removed &mdash; including any injection
+          phrasing found above. Deleting somebody&rsquo;s text would hide the
+          problem rather than show it.
+        </p>
+      </section>
+
+      <span class="visually-hidden" id="ti-status" aria-live="polite"></span>
+
+      <!--
+        Static, author-written copy — not injected by text-inspector.ts — so it
+        is readable without JavaScript and the FAQPage JSON-LD restates
+        something genuinely visible.
+      -->
+      <section class="prose" aria-labelledby="ti-what-title">
+        <h2 id="ti-what-title">What are hidden characters, and where do they come from?</h2>
+        <p>
+          Characters that occupy space in the text but show nothing on screen:
+          zero-width spaces and joiners, the byte-order mark, soft hyphens,
+          non-breaking and typographic spaces, and direction-override marks.
+          They arrive from copying out of a PDF or a web page, from word
+          processors, from messaging apps, and from AI output.
+        </p>
+        <p>
+          They break exact-match search, CSV parsing, code and CMS imports
+          &mdash; and because they are invisible, the symptom never looks like
+          its cause. A search that finds nothing, a lookup that fails on two
+          strings that plainly match, an import that mangles one column: those
+          are what a zero-width space looks like from the outside.
+        </p>
+      </section>
+
+      <section class="prose" aria-labelledby="ti-attack-title">
+        <h2 id="ti-attack-title">Can hidden characters be used to attack an AI assistant?</h2>
+        <p>
+          Direction-override characters can make what you read differ from what
+          is actually in the text. In source code that is the Trojan Source
+          problem; in a prompt it means the instructions you see may not be the
+          instructions sent.
+        </p>
+        <p>
+          Separately &mdash; and more commonly &mdash; ordinary visible text can
+          carry instructions aimed at the assistant rather than at you:
+          &ldquo;ignore previous instructions&rdquo;, &ldquo;you are now
+          &hellip;&rdquo;, &ldquo;do not tell the user&rdquo;. If you are about
+          to paste a document somebody sent you into an assistant, or point one
+          at a web page, this is the thing worth reading first.
+        </p>
+        <p>
+          The patterns here are deliberately narrow: phrases that have little
+          reason to appear in ordinary writing but are the standard shape of an
+          instruction aimed at a model.
+        </p>
+      </section>
+
+      <section class="prose" aria-labelledby="ti-limits-title">
+        <h2 id="ti-limits-title">What this tool cannot do</h2>
+        <ul>
+          <li>
+            <strong>A clean result is not proof of safety.</strong> It means
+            none of the things this tool knows how to look for were found.
+            Prompt injection can be phrased in unlimited ways, and no pattern
+            list catches them all.
+          </li>
+          <li>
+            <strong>It only sees what the paste carried.</strong> Text hidden
+            inside a PDF &mdash; white-on-white, zero-size, drawn off the page
+            &mdash; usually does not survive copy-and-paste, so it cannot be
+            found here. Inspecting the file itself is a different job.
+          </li>
+          <li>
+            <strong>It judges shape, not intent.</strong> A flagged phrase may
+            be perfectly innocent: an article about prompt injection will set
+            off half of these patterns, as this page itself would.
+          </li>
+          <li>
+            <strong>It will not rewrite your words.</strong> Invisible
+            characters are removed; visible text is left exactly as it is.
+          </li>
+        </ul>
+      </section>
+
+      <section class="prose" aria-labelledby="ti-faq-title">
+        <h2 id="ti-faq-title">Questions</h2>
+
+        <h3>Does a clean result mean the text is safe?</h3>
+        <p>
+          No. It means none of the things this tool knows how to look for were
+          found. Detection is a recall aid: a finding is a prompt to look more
+          closely, and the absence of findings is never proof of absence.
+        </p>
+
+        <h3>Is my text uploaded?</h3>
+        <p>
+          No. Inspection and cleaning happen locally in your browser. You can
+          verify this by opening your browser&rsquo;s developer tools on the
+          Network tab while you paste text &mdash; no requests leave the page.
+        </p>
+      </section>
+
+      <details class="collapsible">
+        <summary>How this works</summary>
+        <div class="collapsible-body">
+          <p>
+            Every character in your text is checked against a table of
+            codepoints known to be invisible, non-printing or easily confused
+            with an ordinary space, and the text is scanned for a narrow set of
+            phrases characteristic of prompt injection. Both are deterministic:
+            no model, no scoring, no network.
+          </p>
+          <p>
+            Cleaning removes the invisible characters and replaces look-alike
+            spaces with an ordinary space. Curly quotes, dashes and ellipses are
+            left alone unless you ask for them, because most of the time they
+            are wanted.
+          </p>
+        </div>
+      </details>
+
+      <details class="collapsible">
+        <summary>Verify this yourself</summary>
+        <div class="collapsible-body">
+          <ol>
+            <li>
+              Open your browser&rsquo;s developer tools and choose the Network
+              tab.
+            </li>
+            <li>Paste some text and watch the findings appear.</li>
+            <li>
+              Observe that no requests leave the page. Your text never appears
+              in the requests &mdash; only the page&rsquo;s own assets do.
+            </li>
+          </ol>
+        </div>
+      </details>
+
+    </main>
+  </body>
+</html>

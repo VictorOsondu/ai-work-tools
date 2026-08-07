@@ -1,0 +1,156 @@
+/*
+ * Print stylesheet for the Markdown → PDF flow. This CSS is inlined into a
+ * standalone print window via `?raw`, so it cannot reference any bundled
+ * assets. The brand fonts (Inter / Plus Jakarta Sans / JetBrains Mono) lead
+ * each font-family list and apply when installed on the device; the system
+ * stack after them is the fallback, since the detached window cannot reach
+ * the @fontsource files bundled with the main pages.
+ *
+ * Decision (quality review): we deliberately do NOT inline woff2 data here.
+ * The brand guide itself specifies "Print fallback: Helvetica Neue or
+ * Calibri", so the system stack IS the sanctioned print behaviour —
+ * inlining fonts would bloat every print document for no brand gain.
+ */
+
+@page {
+  size: A4;
+  margin: 2cm;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, 'Helvetica Neue', Calibri, Helvetica, Arial, sans-serif;
+  font-size: 11pt;
+  line-height: 1.6;
+  color: #0f172a;
+  background: #ffffff;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: 'Plus Jakarta Sans', Inter, 'Helvetica Neue', Calibri, Helvetica, Arial, sans-serif;
+  line-height: 1.25;
+  margin: 1.2em 0 0.5em;
+  page-break-after: avoid;
+}
+
+h1 {
+  font-size: 24pt;
+  margin-top: 0;
+}
+
+h2 {
+  font-size: 18pt;
+}
+
+h3 {
+  font-size: 14pt;
+}
+
+h4,
+h5,
+h6 {
+  font-size: 11pt;
+}
+
+p,
+li,
+blockquote {
+  orphans: 2;
+  widows: 2;
+}
+
+code,
+pre,
+kbd,
+samp {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 9.5pt;
+}
+
+pre {
+  padding: 10pt 12pt;
+  background: #f1f5f9;
+  border: 1pt solid #e2e8f0;
+  border-radius: 4pt;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  page-break-inside: avoid;
+}
+
+pre code {
+  padding: 0;
+  background: none;
+  border: none;
+}
+
+code {
+  padding: 1pt 3pt;
+  background: #f1f5f9;
+  border-radius: 3pt;
+}
+
+blockquote {
+  margin: 1em 0;
+  padding: 2pt 12pt;
+  border-left: 3pt solid #cbd5e1;
+  color: #334155;
+  page-break-inside: avoid;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1em 0;
+}
+
+th,
+td {
+  border: 1pt solid #cbd5e1;
+  padding: 4pt 8pt;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: #f1f5f9;
+}
+
+img {
+  max-width: 100%;
+}
+
+hr {
+  border: none;
+  border-top: 1pt solid #cbd5e1;
+  margin: 1.5em 0;
+}
+
+a {
+  color: #1d4ed8;
+}
+
+/* On-screen instruction banner — hidden on the printed page itself. */
+.print-note {
+  padding: 10px 14px;
+  margin: 0 0 20px;
+  font-size: 10pt;
+  color: #334155;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+@media print {
+  .print-note {
+    display: none;
+  }
+}

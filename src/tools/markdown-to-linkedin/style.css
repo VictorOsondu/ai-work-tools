@@ -1,0 +1,149 @@
+/* LinkedIn formatter — two-pane layout, post-shaped preview, fold markers */
+
+.lf-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 32px;
+  align-items: start;
+}
+
+@media (max-width: 820px) {
+  .lf-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lf-pane-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+  min-height: 40px;
+}
+
+.lf-label {
+  font-weight: 600;
+  color: var(--color-heading);
+}
+
+.lf-input {
+  width: 100%;
+  min-height: 320px;
+  resize: vertical;
+  padding: 16px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.lf-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.lf-hint {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+/* Counter — neutral by default; amber near the limit; red over it */
+.lf-count {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.lf-count.is-warning {
+  color: var(--badge-warning-text);
+  font-weight: 600;
+}
+
+.lf-count.is-error {
+  color: var(--badge-error-text);
+  font-weight: 600;
+}
+
+.lf-copy {
+  padding: 10px 16px;
+  font-size: 14px;
+}
+
+.lf-copy-status {
+  font-size: 13px;
+  color: var(--color-success-text);
+}
+
+.lf-copy-status.is-error {
+  color: var(--color-error-text);
+}
+
+/* Post-shaped preview card: plain text, preserved line breaks. Deliberately
+   generic — Inter on a plain card, no LinkedIn trade dress. */
+.lf-post {
+  min-height: 320px;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.lf-segment {
+  white-space: pre-wrap;
+}
+
+.lf-placeholder {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* Fold markers — thin labelled rules at the ~140 / ~210 truncation points */
+.lf-fold {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+  user-select: none; /* manual copy of the preview should exclude fold labels */
+}
+
+.lf-fold::before,
+.lf-fold::after {
+  content: '';
+  flex: 1;
+  border-top: 1px dashed var(--color-warning);
+  opacity: 0.55;
+}
+
+.lf-fold-label {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--badge-warning-text);
+  white-space: nowrap;
+}
+
+/* Accessibility warning — always visible, near the output */
+.lf-warning {
+  margin-top: 24px;
+  border-color: var(--badge-warning-text);
+}
+
+.lf-warning-head {
+  margin: 0 0 10px;
+}
+
+.lf-warning-body {
+  margin: 0;
+  color: var(--color-text);
+}
+
+#lf-collapsibles {
+  margin-top: 24px;
+}
+
+/* .visually-hidden now lives in src/shared/base.css (shared by three pages) */

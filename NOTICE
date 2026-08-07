@@ -1,0 +1,27 @@
+AI Work Tools
+Copyright (c) 2026 Victor Osondu
+
+--------------------------------------------------------------------------------
+
+This repository includes software derived from privpdf, Copyright (c) 2026
+Arnet Digital Ltd, licensed under the Apache License, Version 2.0. You may
+obtain a copy of the Licence at:
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+The following files contain work derived from privpdf:
+
+  src/tools/pii-scrubber/scrub.ts        — identifier detection rules, checksum
+                                           validators and placeholder
+                                           substitution, ported from privpdf's
+                                           src/privpdf/core/detect/ (rules.py,
+                                           placeholders.py, export.py).
+
+  src/tools/text-inspector/inspect-text.ts — prompt-injection phrase patterns,
+                                           ported from privpdf's
+                                           src/privpdf/core/agentsafety.py.
+
+Changes made: translated from Python to TypeScript; rules extended with payment
+card (Luhn), IBAN (mod-97), IPv4 and labelled date-of-birth detection; the
+value-to-placeholder mapping is retained in memory to support restoring an
+assistant's reply, where privpdf deliberately discards it.

@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      Scrub personal data — part of AI Work Tools by Victor Osondu.
+      MIT licensed. https://github.com/VictorOsondu/ai-work-tools
+      Hosted version with site chrome: https://tools.aitutorium.com/pii-scrubber/
+    -->
+    <title>Scrub personal data</title>
+    <meta name="description" content="Replace names, emails and reference numbers with placeholders before pasting into an AI assistant, then restore them in the reply. In-browser only." />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <script>(function(){try{var t=localStorage.getItem('theme');var dark=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',dark)}catch(e){}})()</script>
+  </head>
+  <body>
+    <main id="main" class="container">
+      <section class="page-intro">
+        <h1>Scrub personal data</h1>
+        <p class="page-lede">
+          Take the names, addresses and reference numbers out of your text
+          before you paste it into an AI &mdash; then put the real values back
+          into the reply. Everything runs entirely in your browser: the text and
+          the mapping never leave this page.
+        </p>
+      </section>
+
+      <section class="ps-section" aria-labelledby="ps-input-label">
+        <label class="ps-label" id="ps-input-label" for="ps-input">
+          1. Paste the text you want to send
+        </label>
+        <textarea
+          id="ps-input"
+          class="ps-input"
+          rows="10"
+          spellcheck="false"
+          placeholder="Paste the email, note or document you were about to put into an assistant&hellip;"
+        ></textarea>
+      </section>
+
+      <section class="ps-section" aria-labelledby="ps-found-title">
+        <h2 class="ps-section-title" id="ps-found-title">What was found</h2>
+        <div class="card card-static ps-found" id="ps-found"></div>
+        <details class="ps-rules">
+          <summary>Choose what to look for</summary>
+          <div class="ps-rules-body" id="ps-rules"></div>
+        </details>
+      </section>
+
+      <section class="ps-section" aria-labelledby="ps-output-title">
+        <h2 class="ps-section-title" id="ps-output-title">2. Scrubbed text</h2>
+        <div class="ps-options" role="radiogroup" aria-label="Replacement style">
+          <label class="ps-radio">
+            <input type="radio" name="ps-mode" value="placeholder" checked />
+            Numbered placeholders &mdash; so you can restore the reply
+          </label>
+          <label class="ps-radio">
+            <input type="radio" name="ps-mode" value="remove" />
+            Plain labels &mdash; nothing to restore
+          </label>
+        </div>
+        <div class="card card-static ps-output-wrap">
+          <pre class="ps-output" id="ps-output"></pre>
+        </div>
+        <div class="ps-actions">
+          <button class="btn-primary" id="ps-copy" type="button">Copy scrubbed text</button>
+          <span class="ps-copy-status" id="ps-copy-status" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <section class="ps-section" aria-labelledby="ps-restore-title">
+        <h2 class="ps-section-title" id="ps-restore-title">3. Restore the reply</h2>
+        <p class="ps-restore-note" id="ps-restore-note"></p>
+        <label class="ps-label" for="ps-reply">
+          Paste what the assistant sent back
+        </label>
+        <textarea
+          id="ps-reply"
+          class="ps-input"
+          rows="6"
+          spellcheck="false"
+          placeholder="Paste the assistant&rsquo;s reply, placeholders and all&hellip;"
+        ></textarea>
+        <div class="card card-static ps-output-wrap">
+          <pre class="ps-output" id="ps-restored"></pre>
+        </div>
+        <div class="ps-actions">
+          <button class="btn-primary" id="ps-copy-restored" type="button">
+            Copy restored text
+          </button>
+          <span class="ps-copy-status" id="ps-restore-status" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <span class="visually-hidden" id="ps-status" aria-live="polite"></span>
+
+      <!--
+        Static, author-written copy — not injected by pii-scrubber.ts — so it is
+        readable without JavaScript and the FAQPage JSON-LD restates something
+        genuinely visible.
+      -->
+      <section class="prose" aria-labelledby="ps-how-title">
+        <h2 id="ps-how-title">
+          How do I remove personal data before putting text into ChatGPT?
+        </h2>
+        <ol>
+          <li>
+            Paste the text above. Names after a title or a field label, email
+            addresses, phone numbers, postcodes, NHS and National Insurance
+            numbers, sort codes, card numbers, IBANs and IP addresses are found
+            and replaced with numbered placeholders such as
+            <code>[NAME_1]</code>.
+          </li>
+          <li>
+            Read what is left. The rules are conservative on purpose, so this
+            step is yours: take out anything identifying that a pattern could
+            not know about.
+          </li>
+          <li>
+            Copy the scrubbed version into the assistant and do the work.
+          </li>
+          <li>
+            Paste the reply into the restore box and the real values go back
+            where the placeholders are. The assistant did the job; it never saw
+            who it was about.
+          </li>
+        </ol>
+      </section>
+
+      <section class="prose" aria-labelledby="ps-names-title">
+        <h2 id="ps-names-title">Does it catch every name?</h2>
+        <p>
+          No, and that is deliberate. Names are only matched when anchored by a
+          title (&ldquo;Dr Sarah Okafor&rdquo;) or a field label
+          (&ldquo;Patient: &hellip;&rdquo;).
+        </p>
+        <p>
+          Matching any capitalised word would redact half of ordinary prose
+          &mdash; &ldquo;Mark the box&rdquo;, &ldquo;Rose early&rdquo;,
+          &ldquo;Brown Street&rdquo;, &ldquo;Will agreed&rdquo; &mdash; and a
+          tool that mangles your text is a tool you stop using after one go. The
+          trade is fewer names caught in exchange for a result you can trust
+          without re-reading every line.
+        </p>
+        <p>
+          Where a format has a checksum &mdash; NHS numbers, card numbers,
+          IBANs &mdash; it is verified, so a match there is very unlikely to be
+          a coincidence.
+        </p>
+      </section>
+
+      <section class="prose" aria-labelledby="ps-limits-title">
+        <h2 id="ps-limits-title">What this tool cannot do</h2>
+        <ul>
+          <li>
+            <strong>A clean result is not proof.</strong> Detection is a recall
+            aid: a match is a prompt to check, and the absence of matches is
+            never proof of absence.
+          </li>
+          <li>
+            <strong>It does not know your context.</strong> A project code, a
+            job title in a team of four, or a distinctive turn of phrase can
+            identify somebody as surely as a name. No pattern can see that.
+          </li>
+          <li>
+            <strong>It is UK-focused.</strong> NHS numbers, National Insurance
+            numbers, sort codes and postcodes are UK formats. Other countries'
+            identifiers are largely not covered.
+          </li>
+          <li>
+            <strong>It does not make unsafe material safe.</strong> Scrubbing
+            reduces what you expose; it does not turn restricted material into
+            something you are permitted to send.
+            <a href="/data-classifier/">Check the classification first</a>.
+          </li>
+          <li>
+            <strong>It only handles text.</strong> For what is hidden inside a
+            file, see the <a href="/image-metadata/">image metadata remover</a>.
+          </li>
+        </ul>
+      </section>
+
+      <section class="prose" aria-labelledby="ps-faq-title">
+        <h2 id="ps-faq-title">Questions</h2>
+
+        <h3>Is a clean result proof there is no personal data left?</h3>
+        <p>
+          No. Detection is a recall aid: a match is a prompt to check, and the
+          absence of matches is never proof of absence. The rules cannot know
+          that a project code, a job title in a small team, or a distinctive
+          turn of phrase identifies somebody as surely as a name does.
+        </p>
+
+        <h3>Where does the mapping back to the real values live?</h3>
+        <p>
+          In the page, in memory, for as long as the tab is open. It is never
+          uploaded, never stored and never written to your device. Close or
+          reload the tab and it is gone &mdash; so restore the reply before you
+          leave.
+        </p>
+      </section>
+
+      <details class="collapsible">
+        <summary>How this works</summary>
+        <div class="collapsible-body">
+          <p>
+            Each rule is a pattern plus, where the format allows it, a checksum:
+            NHS numbers are verified with their mod-11 check digit, card numbers
+            with the Luhn algorithm, IBANs with mod-97. A checksum turns a
+            pattern from a guess into near-certainty.
+          </p>
+          <p>
+            Names are the hard case, so they are anchored rather than guessed:
+            the tool looks for a title or a field label and redacts the name
+            after it, leaving the anchor in place. The same value always gets
+            the same placeholder, which is what makes the reply restorable.
+          </p>
+          <p>
+            The detection rules are derived from privpdf, an offline document
+            privacy tool by the same author.
+          </p>
+        </div>
+      </details>
+
+      <details class="collapsible">
+        <summary>Verify this yourself</summary>
+        <div class="collapsible-body">
+          <ol>
+            <li>
+              Open your browser&rsquo;s developer tools and choose the Network
+              tab.
+            </li>
+            <li>Paste some text containing an email address and scrub it.</li>
+            <li>
+              Observe that no requests leave the page. Your text never appears
+              in the requests &mdash; only the page&rsquo;s own assets do.
+            </li>
+          </ol>
+        </div>
+      </details>
+
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

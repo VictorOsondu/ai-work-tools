@@ -1,0 +1,158 @@
+/* Data classifier — one-question-at-a-time flow and verdict card */
+
+.dc-flow {
+  max-width: 640px;
+  margin-top: 32px;
+}
+
+/* Progress dots — decorative (aria-hidden); the live region announces steps */
+.dc-progress {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+/* `display: flex` above would defeat the [hidden] attribute's UA rule */
+.dc-progress[hidden] {
+  display: none;
+}
+
+.dc-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--color-border);
+  transition: background-color 0.2s ease;
+}
+
+.dc-dot.is-done {
+  background-color: var(--color-text-muted);
+}
+
+.dc-dot.is-current {
+  background-color: var(--color-accent);
+}
+
+/* Question card (focus outline comes from the global :focus-visible rule) */
+.dc-question-text {
+  margin: 0 0 8px;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--color-heading);
+}
+
+.dc-question-help {
+  margin: 0 0 20px;
+  font-size: 14.5px;
+  color: var(--color-text-muted);
+}
+
+/* Yes / No — large tappable buttons */
+.dc-answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.dc-answer {
+  padding: 16px;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.dc-answer:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* Verdict card */
+.dc-headline {
+  margin: 12px 0 8px;
+  font-size: clamp(22px, 3vw, 28px);
+}
+
+.dc-reasoning {
+  margin: 0 0 16px;
+  color: var(--color-text);
+}
+
+/* Mixed-content rule — always shown, visually set apart */
+.dc-rule {
+  margin: 0 0 20px;
+  padding: 10px 14px;
+  font-size: 14.5px;
+  color: var(--color-text-secondary);
+  border-left: 3px solid var(--color-accent);
+  background-color: var(--glow-teal);
+  border-radius: 0 8px 8px 0;
+}
+
+/* Internal level badge — teal/accent, from existing tokens */
+.dc-badge-internal {
+  background-color: var(--glow-teal);
+  color: var(--color-accent);
+}
+
+.dc-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+}
+
+.dc-copy {
+  padding: 10px 16px;
+  font-size: 14px;
+}
+
+.dc-restart {
+  padding: 10px 16px;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+  background-color: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.dc-restart:hover {
+  border-color: var(--color-accent);
+}
+
+.dc-copy-status {
+  font-size: 13px;
+  color: var(--color-success-text);
+}
+
+.dc-copy-status.is-error {
+  color: var(--color-error-text);
+}
+
+/* Always-visible guidance line */
+.dc-guidance {
+  max-width: 640px;
+  margin: 20px 0 0;
+  font-size: 14.5px;
+  color: var(--color-text-muted);
+}
+
+#dc-collapsibles {
+  margin-top: 24px;
+}
+
+.dc-source-note {
+  margin-bottom: 0;
+  font-size: 13.5px;
+  color: var(--color-text-muted);
+}

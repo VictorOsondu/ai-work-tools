@@ -1,0 +1,158 @@
+/* Text inspector — paste, findings, cleaned copy */
+
+.ti-section {
+  margin-top: 32px;
+}
+
+.ti-section-title {
+  font-size: 20px;
+  margin: 0 0 12px;
+  color: var(--color-heading);
+}
+
+.ti-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.ti-input {
+  width: 100%;
+  padding: 14px 16px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  resize: vertical;
+}
+
+.ti-findings {
+  padding: 4px 20px;
+}
+
+.ti-placeholder,
+.ti-clean-caveat {
+  color: var(--color-text-muted);
+  font-size: 15px;
+}
+
+.ti-clean {
+  color: var(--color-success-text);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.ti-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.ti-item {
+  padding: 16px 0 16px 14px;
+  border-bottom: 1px dashed var(--color-border);
+  /* Severity reads as a colour on the left edge, and as words in the text. */
+  border-left: 3px solid var(--color-border);
+}
+
+.ti-item:last-child {
+  border-bottom: none;
+}
+
+.ti-sev-high {
+  border-left-color: var(--color-error);
+}
+
+.ti-sev-medium {
+  border-left-color: var(--color-warning, #f59e0b);
+}
+
+.ti-sev-low {
+  border-left-color: var(--color-text-muted);
+}
+
+.ti-item-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ti-item-name {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.ti-item-count {
+  flex: none;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.ti-item-why {
+  margin: 6px 0 6px;
+  font-size: 15px;
+  color: var(--color-text-secondary);
+}
+
+.ti-item-where {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.ti-options {
+  margin-bottom: 12px;
+}
+
+.ti-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.ti-output-wrap {
+  padding: 16px 20px;
+  max-height: 320px;
+  overflow: auto;
+}
+
+.ti-output {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+}
+
+.ti-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.ti-copy-status {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.ti-copy-status.is-error {
+  color: var(--color-error-text);
+}
+
+.ti-actions-note {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
