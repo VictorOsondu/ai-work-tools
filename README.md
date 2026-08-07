@@ -46,7 +46,7 @@ Open any `index.html` file in a browser. That's it.
 
 ## Development
 
-Tools 6–9 are hand-written single-file HTML. Tools 10–17 are built from TypeScript source in `src/`:
+Tools 6, 8 and 9 are hand-written single-file HTML. Tool 7 and tools 10–17 are built from TypeScript source in `src/`:
 
 ```sh
 npm install
@@ -62,4 +62,4 @@ The committed `tool-N-*/index.html` files are build outputs — edit `src/tools/
 
 ## License
 
-Code is [MIT](LICENSE). The original single-file tools (6–9) may also be reused under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) as noted in their attribution headers. Detection rules in the PII Scrubber and Text Inspector derive from privpdf (Apache-2.0) — see [NOTICE](NOTICE).
+Code is [MIT](LICENSE). The original single-file tools (6, 8 and 9) may also be reused under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) as noted in their attribution headers. Detection rules in the PII Scrubber and Text Inspector derive from privpdf (Apache-2.0) — see [NOTICE](NOTICE).

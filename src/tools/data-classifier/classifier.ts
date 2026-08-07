@@ -1,22 +1,44 @@
-// Data classification decision engine.
-// Four-level model (Public / Internal / Confidential / Restricted), vendor-neutral.
-// Mixed content always takes the highest level found anywhere in it.
+// Data classification decision engine — v2, gate-first.
+//
+// Four-level model (Public / Internal / Confidential / Restricted),
+// vendor-neutral. Two rules the questions cannot outvote:
+//
+//   1. Mixed content always takes the highest level found anywhere in it.
+//   2. Hard gates decide alone. Credentials and special-category personal
+//      data are Restricted whatever else is true of the document — no
+//      combination of other answers can lower them, and only the gates
+//      carry no "how to lower this" path (credentials must be removed AND
+//      rotated; special-category data should simply not go in).
+//
+// Ordinary personal data, by contrast, gets a remediation path: swap names
+// and reference numbers for placeholders (the PII scrubber does this) and
+// the material drops to the level the rest of its content earns.
 
 export type Level = 'public' | 'internal' | 'confidential' | 'restricted'
 
+/** Question ids that force Restricted on their own. */
+export type GateReason = 'credentials' | 'special-category' | 'protected'
+
 export interface Answers {
-  /** Is the material already public, or clearly intended for release? */
-  published: boolean
-  /** Does it contain personal information about people, or material protected by an NDA or explicit client restrictions? */
+  /** Passwords, API keys, access tokens, private keys, session cookies. */
+  credentials: boolean
+  /** Health, biometric, criminal-record data; data about children; full payment-card or bank numbers. */
+  specialCategory: boolean
+  /** Material under an NDA, an explicit client restriction, or a security classification. */
+  protected: boolean
+  /** Ordinary personal information about identifiable people — names, emails, addresses, reference numbers. */
   personal: boolean
-  /** Does it contain unpublished client work, commercial terms, or internal financial detail? */
+  /** Unpublished client work, commercial terms, or internal financial detail. */
   clientCommercial: boolean
+  /** Already public, or clearly written for release. */
+  published: boolean
 }
 
 export interface Question {
   id: keyof Answers
   text: string
   help?: string
+  gate?: GateReason
 }
 
 export interface Verdict {
@@ -25,38 +47,106 @@ export interface Verdict {
   headline: string
   reasoning: string
   rule: string
+  /** Set when a hard gate decided the level; the other answers did not. */
+  gate?: GateReason
+  /** How to legitimately lower the level, when a path exists. */
+  lower?: string
 }
 
 export const QUESTIONS: Question[] = [
   {
-    id: 'published',
-    text: 'Is this material already public — published by you or clearly intended for release?',
-    help: 'Think published articles, public posts, press releases, or anything written to be released.',
+    id: 'credentials',
+    text: 'Does it contain passwords, API keys, access tokens or other credentials?',
+    help: 'Anything that grants access: passwords, API keys, private keys, session cookies, connection strings.',
+    gate: 'credentials',
+  },
+  {
+    id: 'specialCategory',
+    text: 'Does it contain health, biometric or criminal-record information, data about children, or full payment-card or bank numbers?',
+    help: 'The categories regulators treat as special. Patient details, disciplinary records, card numbers — even one of them anywhere in the document counts.',
+    gate: 'special-category',
+  },
+  {
+    id: 'protected',
+    text: 'Is any of it under an NDA, an explicit client restriction, or a security classification?',
+    help: 'If someone else set the restriction, it is not yours to waive.',
+    gate: 'protected',
   },
   {
     id: 'personal',
-    text: 'Does it include personal information about people, or material a client has protected — for example under an NDA or an explicit restriction?',
-    help: 'Names, contact details, health or other sensitive details about individuals, or anything a client has asked you to keep restricted.',
+    text: 'Does it include ordinary personal information about identifiable people?',
+    help: 'Names, contact details, addresses, reference numbers that point at a real person.',
   },
   {
     id: 'clientCommercial',
     text: 'Does it include unpublished client work, commercial terms, or internal financial detail?',
     help: 'Work in progress for a client, pricing, contract terms, supplier agreements, or internal finance.',
   },
+  {
+    id: 'published',
+    text: 'Is the rest of it already public, or clearly written for release?',
+    help: 'Published articles, public posts, press releases, or anything written to be released.',
+  },
 ]
 
 const RULE = 'A document with mixed content takes the highest level found anywhere in it.'
 
+const SCRUB_HINT =
+  'If the personal details are incidental — names on an email thread, a reference number in a report — replace them with placeholders first (the PII scrubber automates this and restores them in the reply). Scrubbed, the material takes the level the rest of its content earns.'
+
 export function classify(a: Answers): Verdict {
-  // Precedence: restricted > confidential > internal > public.
-  if (a.personal) {
+  // Hard gates first — these decide alone.
+  if (a.credentials) {
     return {
       level: 'restricted',
       allowed: false,
+      gate: 'credentials',
+      headline: 'Restricted — never. Remove the credentials, and rotate them.',
+      reasoning:
+        'Credentials grant access to systems; a paste is a disclosure. No AI tool, enterprise or otherwise, is an approved place for them. Remove them before doing anything else with this text — and if they have already been pasted somewhere, rotate them.',
+      rule: RULE,
+    }
+  }
+  if (a.specialCategory) {
+    return {
+      level: 'restricted',
+      allowed: false,
+      gate: 'special-category',
       headline: 'Restricted — don’t put it in.',
       reasoning:
-        'This contains personal information or client-protected material. Keep it out of AI tools unless the people or clients involved have agreed and your organisation’s rules explicitly allow it. If in doubt, leave it out.',
+        'Health, biometric, criminal-record, children’s and full payment data are the categories regulators treat as special. Placeholders don’t change what the surrounding text reveals, so scrubbing is not a route down from here. Keep it out of AI tools unless your organisation has an explicit, written basis for this exact use.',
       rule: RULE,
+    }
+  }
+  if (a.protected) {
+    return {
+      level: 'restricted',
+      allowed: false,
+      gate: 'protected',
+      headline: 'Restricted — the restriction is not yours to waive.',
+      reasoning:
+        'NDA material, client-restricted work and classified documents are restricted by someone else’s decision. Only their explicit agreement — not a judgement about how capable or private the tool is — changes that.',
+      rule: RULE,
+      lower:
+        'Ask the client or counterparty for written agreement covering AI-tool use; with it, treat the material as Confidential.',
+    }
+  }
+
+  // Below the gates, the ladder — with the scrub path attached where it applies.
+  if (a.personal) {
+    const rest: Level = a.clientCommercial ? 'confidential' : a.published ? 'public' : 'internal'
+    return {
+      level: 'confidential',
+      allowed: 'caveat',
+      headline: 'Confidential — scrub it first, or use a tool approved for confidential work.',
+      reasoning:
+        'Ordinary personal data about real people should only go into tools your organisation has approved for confidential material — or go in with the personal details replaced by placeholders.',
+      rule: RULE,
+      lower:
+        SCRUB_HINT +
+        (rest !== 'confidential'
+          ? ` Here, that would make it ${rest === 'public' ? 'Public' : 'Internal'}.`
+          : ''),
     }
   }
   if (a.clientCommercial) {

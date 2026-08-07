@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      AI Task Decision — part of AI Work Tools by Victor Osondu.
+      MIT licensed. https://github.com/VictorOsondu/ai-work-tools
+      Hosted version with site chrome: https://tools.aitutorium.com/ai-triage/
+    -->
+    <title>AI Task Decision</title>
+    <meta name="description" content="Should I use AI for this task? Five scored dimensions plus four hard gates that force a red whatever the total says. Runs entirely in your browser." />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <script>(function(){try{var t=localStorage.getItem('theme');var dark=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',dark)}catch(e){}})()</script>
+  </head>
+  <body>
+    <main id="main" class="container">
+      <section class="page-intro">
+        <h1>AI Task Decision</h1>
+        <p class="page-lede">
+          Answer five quick questions about the task you have in mind and get a
+          traffic-light answer &mdash; plus which answer decided it. Everything
+          runs entirely in your browser &mdash; nothing is uploaded.
+        </p>
+      </section>
+
+      <div class="dt-deck">
+        <section aria-label="AI triage questions">
+          <div class="dt-questions" id="at-questions"></div>
+          <p class="dt-dim-note" id="at-dim-note" hidden>&#9650; a hard-gate answer is selected &mdash; the questions below it no longer change the verdict</p>
+        </section>
+        <aside class="dt-verdict is-waiting" id="at-verdict" aria-live="polite"></aside>
+      </div>
+
+      <p class="at-guidance">
+        Guidance, not policy or legal advice &mdash; your organisation&rsquo;s
+        rules always take precedence.
+      </p>
+
+      <section class="at-lists" id="at-lists" aria-label="What AI tools are good and bad at"></section>
+
+      <!--
+        Static, author-written copy — not injected by ai-triage.ts — so it is
+        readable without JavaScript and the FAQPage JSON-LD restates something
+        genuinely visible. (The good-at / lets-you-down cards above are rendered
+        from src/lib/triage.ts; this prose summarises the same ground for
+        readers and crawlers that never run it.)
+      -->
+      <section class="prose" aria-labelledby="at-when-title">
+        <h2 id="at-when-title">When should you not use AI?</h2>
+        <p>
+          The clearest rule is the one you can apply without knowing anything
+          about the model: <strong>do not use it where you could not tell a
+          wrong answer from a right one.</strong> Everything else is a matter of
+          degree &mdash; the worse a mistake would be, the more the review
+          becomes the real work.
+        </p>
+        <p>The specific red cases:</p>
+        <ul>
+          <li>
+            Anything needing guaranteed accuracy or a citable source &mdash;
+            statistics, quotations, case law, prices, dates.
+          </li>
+          <li>Decisions about identifiable people, made or ranked by the tool.</li>
+          <li>
+            Restricted or personal data &mdash;
+            <a href="/data-classifier/">check the material first</a>.
+          </li>
+          <li>
+            Deterministic work &mdash; arithmetic, scheduling, optimisation
+            &mdash; where ordinary software gives the right answer every time
+            and a model only usually does.
+          </li>
+        </ul>
+        <p>
+          The green end is the mirror image: drafting, rewriting, summarising,
+          brainstorming and explaining, where you supply the truth and it
+          supplies the fluency. The cards above set out both sides in detail.
+        </p>
+      </section>
+
+      <section class="prose" aria-labelledby="at-worked-title">
+        <h2 id="at-worked-title">Worked answers</h2>
+
+        <h3>Should I use AI to write my CV or cover letter?</h3>
+        <p>
+          Amber, on both counts. You can judge the output &mdash; it is your own
+          history &mdash; and a bad draft is recoverable, so use it to
+          structure, shorten and sharpen. What it must not do is invent:
+          fabricated employers, dates, qualifications or numbers are the failure
+          mode here, and a recruiter checking one reference finds them. Generic
+          phrasing is the other cost, and it is the reason an unedited AI cover
+          letter reads like every other one in the pile.
+        </p>
+
+        <h3>Should I use AI for coding?</h3>
+        <p>
+          It depends entirely on whether you can review what comes back. Code
+          you can read, test and run is a green case &mdash; that is the
+          strongest use of these tools. Code you cannot review, in a language
+          you do not know or touching authentication, payments or personal data,
+          is a red one: it compiles, it looks confident, and you have no way to
+          see the flaw.
+        </p>
+      </section>
+
+      <section class="prose" aria-labelledby="at-limits-title">
+        <h2 id="at-limits-title">What this tool cannot do</h2>
+        <ul>
+          <li>
+            <strong>It is guidance, not policy or legal advice.</strong> Your
+            organisation&rsquo;s rules always take precedence.
+          </li>
+          <li>
+            <strong>It does not know your task.</strong> The verdict is only as
+            honest as your two answers &mdash; and people routinely overrate how
+            well they would spot a wrong answer.
+          </li>
+          <li>
+            <strong>It says nothing about which tool to use</strong>, or whether
+            the material is allowed in one. That is
+            <a href="/data-classifier/">a separate question</a>.
+          </li>
+          <li>
+            <strong>A green light is not a promise.</strong> It means the cost
+            of being wrong is low and you can catch it &mdash; not that the
+            output will be right.
+          </li>
+        </ul>
+      </section>
+
+      <section class="prose" aria-labelledby="at-faq-title">
+        <h2 id="at-faq-title">Questions</h2>
+
+        <h3>How does the traffic-light triage decide?</h3>
+        <p>
+          Five things are weighed: the kind of task, the stakes if the output
+          is wrong, how sensitive the material is, how well you know the
+          subject, and how much time it would actually save. Four answers act as
+          hard gates and force a red on their own, whatever the rest say &mdash;
+          you could not tell a wrong answer from a right one, the material is
+          regulated or protected, the task is deterministic (arithmetic,
+          scheduling, optimisation), or it is a judgement about a specific
+          person. Only when no gate fires does the balance of the other answers
+          decide between green, amber and probably-not.
+        </p>
+
+        <h3>Are my answers sent anywhere?</h3>
+        <p>
+          No. The questions and the verdict are computed in your browser. You
+          can verify this by opening your browser&rsquo;s developer tools on the
+          Network tab &mdash; no requests leave the page.
+        </p>
+      </section>
+
+      <details class="collapsible">
+        <summary>How this works</summary>
+        <div class="collapsible-body">
+          <p>
+            Each answer scores for or against, and the total picks the light
+            &mdash; but four answers are treated as gates rather than points,
+            because a score that can be outvoted is the wrong shape for them. No
+            amount of time saved makes it sensible to use output you could not
+            check, or to paste regulated material into somebody else&rsquo;s
+            servers.
+          </p>
+          <p>
+            The verdict names the answer that decided it, so you can see whether
+            it turned on something you can change &mdash; getting approval for a
+            tool, taking the names out first &mdash; or on something you cannot.
+          </p>
+          <p class="at-source-note">
+            The five dimensions come from AI Tutorium&rsquo;s AI literacy
+            training; the gates are this tool&rsquo;s own.
+          </p>
+        </div>
+      </details>
+
+      <details class="collapsible">
+        <summary>Verify this yourself</summary>
+        <div class="collapsible-body">
+          <ol>
+            <li>
+              Open your browser&rsquo;s developer tools and choose the Network
+              tab.
+            </li>
+            <li>Answer the five questions and copy a verdict.</li>
+            <li>
+              Observe that no requests leave the page. Your answers never appear
+              in the requests &mdash; only the page&rsquo;s own assets do.
+            </li>
+          </ol>
+        </div>
+      </details>
+
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

@@ -18,17 +18,20 @@
       <section class="page-intro">
         <h1>Can I put this in?</h1>
         <p class="page-lede">
-          Answer three quick questions about the material you want to put into
-          an AI tool. Everything runs entirely in your browser &mdash; nothing
-          is uploaded.
+          Answer what is true of the material you want to put into an AI tool.
+          The first three questions are hard gates &mdash; a yes on any of them
+          decides the level by itself. Everything runs entirely in your browser
+          &mdash; nothing is uploaded.
         </p>
       </section>
 
-      <section class="dc-flow" aria-label="Data classification questions">
-        <div class="dc-progress" id="dc-progress" aria-hidden="true"></div>
-        <span class="visually-hidden" id="dc-step-status" aria-live="polite"></span>
-        <div id="dc-stage"></div>
-      </section>
+      <div class="dt-deck">
+        <section aria-label="Data classification questions">
+          <div class="dt-questions" id="dc-questions"></div>
+          <p class="dt-dim-note" id="dc-dim-note" hidden>&#9650; a hard gate answered yes &mdash; the questions below it no longer change the verdict</p>
+        </section>
+        <aside class="dt-verdict is-waiting" id="dc-verdict" aria-live="polite"></aside>
+      </div>
 
       <p class="dc-guidance">
         Guidance, not policy or legal advice &mdash; your organisation&rsquo;s
@@ -54,7 +57,7 @@
           business ones. It rests on two things you control: what the material
           actually is, and what your organisation has agreed to. Classify first,
           then check the material against the tools you are allowed to use
-          &mdash; which is what the three questions above do.
+          &mdash; which is what the questions above do.
         </p>
       </section>
 
@@ -184,7 +187,7 @@
               Open your browser&rsquo;s developer tools and choose the Network
               tab.
             </li>
-            <li>Answer the three questions and copy a verdict.</li>
+            <li>Answer the questions and copy a verdict.</li>
             <li>
               Observe that no requests leave the page. Your answers never appear
               in the requests &mdash; only the page&rsquo;s own assets do.

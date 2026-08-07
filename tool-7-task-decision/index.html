@@ -1,733 +1,202 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<!--
-ATTRIBUTION:
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      AI Task Decision — part of AI Work Tools by Victor Osondu.
+      MIT licensed. https://github.com/VictorOsondu/ai-work-tools
+      Hosted version with site chrome: https://tools.aitutorium.com/ai-triage/
+    -->
+    <title>AI Task Decision</title>
+    <meta name="description" content="Should I use AI for this task? Five scored dimensions plus four hard gates that force a red whatever the total says. Runs entirely in your browser." />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <script>(function(){try{var t=localStorage.getItem('theme');var dark=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',dark)}catch(e){}})()</script>
+    <script type="module" crossorigin>(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})();var e=`theme`;function t(e,t){return e===`light`||e===`dark`?e:t?`dark`:`light`}function n(e){document.documentElement.classList.toggle(`dark`,e===`dark`)}function r(){return document.documentElement.classList.contains(`dark`)?`dark`:`light`}function i(){let r=null;try{r=localStorage.getItem(e)}catch{}let i=window.matchMedia(`(prefers-color-scheme: dark)`).matches;n(t(r,i))}function a(){let t=r()===`dark`?`light`:`dark`;n(t);try{localStorage.setItem(e,t)}catch{}return t}var o={"file-text":`<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" />`,bold:`<path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8" />`,"image-minus":`<path d="M21 9v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7" /> <line x1="16" x2="22" y1="5" y2="5" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />`,"shield-check":`<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" />`,calculator:`<rect width="16" height="20" x="4" y="2" rx="2" /> <line x1="8" x2="16" y1="6" y2="6" /> <line x1="16" x2="16" y1="14" y2="18" /> <path d="M16 10h.01" /> <path d="M12 10h.01" /> <path d="M8 10h.01" /> <path d="M12 14h.01" /> <path d="M8 14h.01" /> <path d="M12 18h.01" /> <path d="M8 18h.01" />`,signpost:`<path d="M12 13v8" /> <path d="M12 3v3" /> <path d="M2.354 10.354a1.207 1.207 0 0 1 0-1.708l2.06-2.06A2 2 0 0 1 5.828 6h12.344a2 2 0 0 1 1.414.586l2.06 2.06a1.207 1.207 0 0 1 0 1.708l-2.06 2.06a2 2 0 0 1-1.414.586H5.828a2 2 0 0 1-1.414-.586z" />`,"scan-text":`<path d="M3 7V5a2 2 0 0 1 2-2h2" /> <path d="M17 3h2a2 2 0 0 1 2 2v2" /> <path d="M21 17v2a2 2 0 0 1-2 2h-2" /> <path d="M7 21H5a2 2 0 0 1-2-2v-2" /> <path d="M7 8h8" /> <path d="M7 12h10" /> <path d="M7 16h6" />`,"user-round-x":`<path d="M2 21a8 8 0 0 1 11.873-7" /> <circle cx="10" cy="8" r="5" /> <path d="m17 17 5 5" /> <path d="m22 17-5 5" />`,"file-cog":`<path d="M15 8a1 1 0 0 1-1-1V2a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8z" /> <path d="M20 8v12a2 2 0 0 1-2 2h-4.182" /> <path d="m3.305 19.53.923-.382" /> <path d="M4 10.592V4a2 2 0 0 1 2-2h8" /> <path d="m4.228 16.852-.924-.383" /> <path d="m5.852 15.228-.383-.923" /> <path d="m5.852 20.772-.383.924" /> <path d="m8.148 15.228.383-.923" /> <path d="m8.53 21.696-.382-.924" /> <path d="m9.773 16.852.922-.383" /> <path d="m9.773 19.148.922.383" /> <circle cx="7" cy="18" r="3" />`,repeat:`<path d="m17 2 4 4-4 4" /> <path d="M3 11v-1a4 4 0 0 1 4-4h14" /> <path d="m7 22-4-4 4-4" /> <path d="M21 13v1a4 4 0 0 1-4 4H3" />`,shield:`<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />`,compass:`<circle cx="12" cy="12" r="10" /> <path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" />`,sun:`<circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" />`,moon:`<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />`,menu:`<path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" />`,x:`<path d="M18 6 6 18" /> <path d="m6 6 12 12" />`,"chevron-down":`<path d="m6 9 6 6 6-6" />`,"chevron-right":`<path d="m9 18 6-6-6-6" />`};function s(e,t={}){let n=t.size??24;return`<svg xmlns="http://www.w3.org/2000/svg" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${t.className?` class="${t.className}"`:``}${t.title?` role="img" aria-label="${t.title.replace(/&/g,`&amp;`).replace(/</g,`&lt;`).replace(/>/g,`&gt;`).replace(/"/g,`&quot;`)}"`:` aria-hidden="true"`}>${o[e]}</svg>`}var c=`tools.aitutorium.com`;function l(e,t,n){let r=document.createElement(e);return t&&(r.className=t),n!==void 0&&(r.textContent=n),r}function u(e,t,n,r=`Copy failed — select the text and copy it manually`){let i=e.textContent,a;e.addEventListener(`click`,async()=>{try{await navigator.clipboard.writeText(n()),e.textContent=`Copied`,t.classList.remove(`is-error`),t.textContent=`Copied to clipboard`}catch{t.classList.add(`is-error`),t.textContent=r}clearTimeout(a),a=setTimeout(()=>{e.textContent=i,t.classList.remove(`is-error`),t.textContent=``},2e3)})}function d(e){for(let t of e.querySelectorAll(`[data-icon]`)){let e=t.dataset.icon;e&&e in o&&(t.innerHTML=s(e,{size:24}))}}var f=`https://github.com/VictorOsondu/ai-work-tools`;function p(){let e=l(`button`,`theme-toggle`);e.type=`button`;let t=()=>{let t=r()===`dark`;e.innerHTML=s(t?`sun`:`moon`,{size:18}),e.setAttribute(`aria-label`,t?`Switch to light theme`:`Switch to dark theme`)};return e.addEventListener(`click`,()=>{a(),t()}),t(),e}function m(e={}){i();let t=l(`header`,`tool-chrome`),n=l(`div`,`tool-chrome-left`),r=l(`a`,`tool-chrome-brand`,`AI Work Tools`);r.href=f,r.rel=`noopener noreferrer`,n.append(r);let a=l(`div`,`tool-chrome-right`);if(e.live){let t=l(`a`,`tool-chrome-live`,`Hosted version`);t.href=e.live,t.rel=`noopener noreferrer`,a.append(t)}a.append(p()),t.append(n,a),document.body.prepend(t);let o=l(`footer`,`tool-chrome-footer`),s=l(`p`);s.append(`Runs entirely in your browser — nothing you put in leaves your device. `,`Open the network tab, or switch off Wi-Fi and keep using it. `);let c=l(`a`,void 0,`Source on GitHub`);c.href=f,c.rel=`noopener noreferrer`,s.append(c,`.`),o.append(s),document.body.append(o),d(document)}var h=[{id:`task`,short:`Task`,text:`What kind of task is this?`,help:`AI tools are strongest where a decent starting point saves you time, and weakest where judgement, arithmetic or accountability are the actual work.`,options:[{value:`drafting`,label:`Drafting`,text:`Drafting or rewriting`,note:`Emails, reports, summaries, a first pass at something you will edit`,score:2},{value:`creative`,label:`Ideas`,text:`Ideas and brainstorming`,note:`Angles, names, objections — you are after raw material and you pick`,score:2},{value:`research`,label:`Research`,text:`Research or explanation`,note:`Finding and comparing information you will verify yourself`,score:1},{value:`analysis`,label:`Analysis`,text:`Analysis or recommendation`,note:`Interpreting information and suggesting what to do about it`,score:0},{value:`calculation`,label:`Calculation`,text:`Calculation, scheduling or optimisation`,note:`Work with one right answer that ordinary software gets right every time`,score:-2,gate:`deterministic`},{value:`about-a-person`,label:`About a person`,text:`A judgement about a specific person`,note:`Hiring, grading, discipline, assessment, or anything similar`,score:-3,gate:`about-a-person`},{value:`relationship`,label:`Relationship`,text:`A sensitive human conversation`,note:`Difficult feedback, conflict, condolence, anything where being felt matters`,score:-2}]},{id:`stakes`,short:`Stakes`,text:`If the output were wrong and you used it, how bad would that be?`,help:`Think about who would be affected and whether the mistake could be undone. A clumsy draft is recoverable; a wrong figure in a decision may not be.`,options:[{value:`personal`,label:`Just me`,text:`Embarrassing at worst`,note:`Only I would see it, and it is trivially fixable`,score:2},{value:`team`,label:`My team`,text:`A few colleagues would see it`,note:`Internal, and easy enough to correct`,score:1},{value:`external`,label:`External`,text:`It goes to clients or the public`,note:`Visible outside the organisation; a mistake is a credibility cost`,score:-1},{value:`significant`,label:`Significant`,text:`It affects money, reputation or a real decision`,note:`The kind of mistake that takes weeks to undo`,score:-2},{value:`critical`,label:`Critical`,text:`Legal, safety or compliance consequences`,note:`Somebody could be harmed, or the organisation could be liable`,score:-3}]},{id:`data`,short:`Data`,text:`Does the task involve sensitive or confidential information?`,help:`Most AI tools send what you paste to somebody else’s servers. Whether that is allowed depends on the material and on what your organisation has approved.`,options:[{value:`none`,label:`Public`,text:`Nothing sensitive`,note:`Published material or general knowledge`,score:1},{value:`internal`,label:`Internal`,text:`Ordinary internal material`,note:`Everyday working information with nothing sensitive in it`,score:0},{value:`personal`,label:`Personal data`,text:`Client or personal detail`,note:`Names, financial, health or legal information about people`,score:-2},{value:`regulated`,label:`Regulated`,text:`Regulated or protected material`,note:`Covered by GDPR, an NDA, professional privilege or similar`,score:-3,gate:`regulated-data`}]},{id:`skill`,short:`Your skill`,text:`How well do you know this subject yourself?`,help:`Be honest here — it is the single most decisive answer. AI output reads as confident whether or not it is correct, so your ability to catch an error is the only thing standing between a wrong answer and a used one.`,options:[{value:`expert`,label:`Expert`,text:`I could do this myself`,note:`The tool is saving me time, not supplying the knowledge`,score:2},{value:`competent`,label:`Competent`,text:`I would spot a wrong answer`,note:`I know enough to review it critically`,score:1},{value:`some`,label:`Some`,text:`I would catch an obvious mistake`,note:`Familiar with the area, but a subtle error could get past me`,score:-1},{value:`beginner`,label:`Beginner`,text:`I would have to take it on trust`,note:`I would not know whether the output was right`,score:-3,gate:`cannot-evaluate`}]},{id:`time`,short:`Time saved`,text:`How much time would the tool actually save you?`,help:`There is a setup cost: writing the prompt, reading the output, fixing it. Below a certain size, doing it yourself is simply faster.`,options:[{value:`hours`,label:`Hours`,text:`Hours of work`,note:`Long drafts, repetitive work, compiling from many sources`,score:2},{value:`meaningful`,label:`30+ min`,text:`Half an hour or more`,note:`A structured piece of writing, or a running start on something hard`,score:1},{value:`moderate`,label:`10–30 min`,text:`Ten to thirty minutes`,note:`A short draft or a quick bit of research`,score:0},{value:`minimal`,label:`Minutes`,text:`Barely any`,note:`I would be about as fast doing it myself`,score:-1}]}],g={"cannot-evaluate":{headline:`Don’t use an AI tool for this`,reasoning:`If you could not tell a wrong answer from a right one, nothing else on this page can rescue the task. You would have no way to catch an error, so the tool is not helping you — it is outsourcing your judgement to something that has none. Hand this to someone who can assess the answer, or learn enough to check it first.`},"regulated-data":{headline:`Not with this material`,reasoning:`Regulated or protected material is the one input where a good result does not make it a good idea. Unless your organisation has explicitly approved a specific tool for exactly this class of material, the answer is no — and if it has, use that tool and nothing else.`},deterministic:{headline:`Wrong instrument`,reasoning:`Arithmetic, scheduling and optimisation have exactly one right answer, and ordinary software produces it every time. A language model produces something that looks like the right answer, confidently, and is sometimes wrong in ways that are hard to see. Use a spreadsheet, a solver, or a script.`},"about-a-person":{headline:`Not for a decision about a person`,reasoning:`Hiring, grading, discipline and assessment decisions need a human who can be asked to explain them and held responsible for them. A model can help you prepare — gathering your notes, drafting the wording — but it must not rank, score or decide, and the person affected deserves better than an unexplainable output.`}},_=new Map(h.flatMap(e=>e.options.map(t=>[`${e.id}:${t.value}`,t])));function v(e,t){let n=_.get(`${e}:${t}`);if(!n)throw Error(`Unknown ${e} answer: ${t}`);return n}function y(e,t){let n=[];return t===`cannot-evaluate`&&n.push(`If you want to use a tool here anyway, use it to learn the subject — not to produce the deliverable.`),(t===`regulated-data`||e.data===`personal`)&&n.push(`Check the material against the four classifications before it goes anywhere near a prompt.`),t===`deterministic`&&n.push(`If you want help, ask for the formula or the script — then run it yourself and check it.`),t===`about-a-person`&&n.push(`Use it on the parts nobody is judged by: your own notes, the wording of a message you have already decided to send.`),t||((e.data===`personal`||e.data===`internal`)&&n.push(`Take the names and identifiers out first — the tool rarely needs them to do the job.`),e.skill===`some`&&n.push(`Ask it to show its reasoning and cite what it relied on, so there is something to check rather than a confident paragraph.`),(e.stakes===`critical`||e.stakes===`significant`)&&n.push(`Budget as much time for the review as you think you are saving on the draft, and keep the final call with a person.`),(e.task===`research`||e.task===`analysis`)&&n.push(`Treat every specific — a number, a date, a citation, a name — as an unverified claim until you have checked the source yourself.`),e.task===`relationship`&&n.push(`Use it to rehearse, not to send. The value of a difficult message is that a person wrote it.`),e.time===`minimal`&&n.push(`Prompting, reading and fixing may cost more than the task. Try it once, honestly timed, before making it a habit.`)),n}function b(e){let t=h.map(t=>({q:t,option:v(t.id,e[t.id])})),n=t.reduce((e,{option:t})=>e+t.score,0),r=t.map(({q:e,option:t})=>({dimension:e.id,short:e.short,label:t.label,score:t.score,tone:t.score>0?`positive`:t.score===0?`neutral`:`negative`,gate:t.gate})),i=[`cannot-evaluate`,`regulated-data`,`about-a-person`,`deterministic`],a=t.map(({option:e})=>e.gate).filter(Boolean),o=i.find(e=>a.includes(e));return o?{light:`red`,...g[o],gate:o,score:n,breakdown:r,tips:y(e,o)}:n>=4?{light:`green`,headline:`Good use of an AI tool`,reasoning:`Nothing here blocks it: you can judge the output, a mistake is recoverable, and there is real time in it. Read what comes back before it goes anywhere that matters — a quick check is the price of the shortcut — but this is the kind of task these tools are actually good at.`,score:n,breakdown:r,tips:y(e,void 0)}:n>=0?{light:`amber`,headline:`Use it carefully — the review is the work`,reasoning:`This one cuts both ways. You can spot a wrong answer, so a tool can help you prepare, but enough of the answers push against it that the reviewing is the real job. Treat every specific claim as unverified, and keep the decision with a person.`,score:n,breakdown:r,tips:y(e,void 0)}:{light:`red`,headline:`Probably not worth it`,reasoning:`No single answer rules this out, but together they add up against it: the stakes, the material or the thinness of the time saving mean you would likely spend longer checking the output than doing the work. If you try it anyway, treat it as a rehearsal rather than a draft.`,score:n,breakdown:r,tips:y(e,void 0)}}var x=[{title:`Drafting`,note:`Turning your notes and half-thoughts into a fluent first draft — drafts are easy to fix, blank pages aren’t.`},{title:`Rewriting and reformatting`,note:`Making text shorter, longer, a different tone, or a different shape — the content you give it is the truth check.`},{title:`Summarising`,note:`Pulling the highlights out of a long document or thread — but it can miss something subtle or invent a plausible point, so spot-check the summary against the source.`},{title:`Brainstorming`,note:`Generating angles, titles, and objections when you’re stuck — you’re after raw material, not correctness, and you pick the good ideas.`},{title:`Translation and tone shifting`,note:`Moving text between languages, formality levels, and styles — quality varies, so anything client-facing still needs a human reviewer who knows the target.`},{title:`Helping you learn`,note:`Explaining a concept or walking you through a worked example — treat it like an enthusiastic study buddy, not a teacher, because it won’t tell you when it’s wrong.`}],S=[{title:`Facts about specific things`,note:`Statistics, citations, prices, dates, names — without a verified source in front of it, it’s predicting plausible facts, so treat every specific as a claim to verify.`},{title:`Maths`,note:`Even simple maths — it can write a beautiful explanation of a calculation and get the final number wrong, so assume the arithmetic is suspect unless your tool has a real calculator.`},{title:`High-stakes decisions about people`,note:`Health, money, hiring, safety — it may help a qualified person prepare, but it must not be the decision-maker or the final source.`},{title:`Private information that isn’t yours to share`,note:`The tool runs on someone else’s servers — paste client or staff information into a public tool and you have just handed it to a third party.`},{title:`Anything you can’t evaluate`,note:`If you don’t know how to assess the output, you can’t catch its errors — the tool is only making you feel ready to use something you can’t verify.`}];function C({title:e,verdict:t,lines:n,url:r}){return[e,t,...n,``,`— ${r} (guidance, not policy)`].join(`
+`)}m({live:`https://tools.aitutorium.com/ai-triage/`});var w=document.querySelector(`#at-questions`),T=document.querySelector(`#at-verdict`),E=document.querySelector(`#at-dim-note`),D={green:`is-good`,amber:`is-warn`,red:`is-stop`},O={green:`Green — go ahead`,amber:`Amber — use with care`,red:`Red — don’t`},k=new Map(h.map(e=>[e.id,null])),A=[],j=new Map;function M(){return h.findIndex(e=>{let t=k.get(e.id);return t!==null&&e.options.find(e=>e.value===t)?.gate})}function N(){return h.filter(e=>k.get(e.id)!==null).length}for(let e of h){let t=l(`div`,`dt-q`),n=l(`div`),r=l(`span`,`dt-q-title`,e.text);e.options.some(e=>e.gate)&&r.append(l(`span`,`dt-gate-chip`,`■ HAS HARD-GATE ANSWERS`)),n.append(r),n.append(l(`p`,`dt-q-help`,e.help));let i=l(`div`,`dt-choices`);i.setAttribute(`role`,`group`),i.setAttribute(`aria-label`,e.text);for(let t of e.options){let n=l(`button`,`dt-choice`);n.type=`button`,n.textContent=t.gate?`⛔ ${t.label}`:t.label,n.title=t.note,n.setAttribute(`aria-pressed`,`false`),n.addEventListener(`click`,()=>{k.set(e.id,t.value),B()}),i.append(n),j.set(`${e.id}:${t.value}`,n)}n.append(i);let a=l(`p`,`dt-q-help at-selected-detail`);a.hidden=!0,n.append(a),t.append(n),A.push(t),w.append(t)}function P(e,t){T.className=`dt-verdict ${e}`,T.textContent=``,t&&T.append(l(`div`,`dt-ribbon`,`⛔ DECIDED BY A HARD GATE — THE SCORE HAD NO SAY`));let n=l(`div`,`dt-verdict-body`);return T.append(n),n}function F(e,t){let n=l(`div`,`dt-rows`);h.forEach((e,r)=>{let i=k.get(e.id),a=i===null?void 0:e.options.find(e=>e.value===i),o=l(`div`,`dt-row`),s=l(`span`,void 0,e.short.toLowerCase()),c=l(`span`,`dt-val`);a?.gate&&r===t?(c.classList.add(`dt-decided`),c.textContent=`GATE · ${a.label.toLowerCase()}`):a?(c.textContent=`${a.score>0?`+${a.score}`:String(a.score)} ${a.label.toLowerCase()}`,t!==-1&&r>t&&o.classList.add(`is-mut`)):c.textContent=`–`,o.append(s,c),n.append(o)}),e.append(n)}function I(e,t){let n=l(`div`,`dt-actions`),r=l(`button`,`dt-primary`);r.type=`button`,r.textContent=`Copy verdict card`;let i=l(`button`);i.type=`button`,i.textContent=`Start again`,n.append(r,i),e.append(n);let a=l(`span`,`dt-copy-status`);a.setAttribute(`aria-live`,`polite`),e.append(a),u(r,a,t,`Copy failed — select the verdict text and copy it manually`),i.addEventListener(`click`,()=>{for(let e of h)k.set(e.id,null);B()})}function L(){let e=P(`is-waiting`,!1);e.append(l(`div`,`dt-kicker`,`Verdict`)),e.append(l(`div`,`dt-word`,`—`)),e.append(l(`p`,`dt-progress`,`${N()} of ${h.length} answered — the verdict appears when they all are, or the moment a hard-gate answer is chosen.`))}function R(e){let t=h[e],n=g[t.options.find(e=>e.value===k.get(t.id)).gate],r=P(`is-stop`,!0);r.append(l(`div`,`dt-kicker`,`Verdict`)),r.append(l(`div`,`dt-word`,`Red — don’t`)),r.append(l(`p`,`dt-why`,n.headline+`.`)),r.append(l(`p`,`dt-why`,n.reasoning)),F(r,e),I(r,()=>C({title:`AI Task Decision — should I use AI for this?`,verdict:`Red — ${n.headline}`,lines:[n.reasoning],url:`${c}/ai-triage/`}))}function z(){let e=b(Object.fromEntries(h.map(e=>[e.id,k.get(e.id)]))),t=M(),n=P(D[e.light],!!e.gate);if(n.append(l(`div`,`dt-kicker`,e.gate?`Verdict`:`Verdict · scored ${e.score}`)),n.append(l(`div`,`dt-word`,O[e.light])),n.append(l(`p`,`dt-why`,e.headline+(e.headline.endsWith(`.`)?``:`.`))),n.append(l(`p`,`dt-why`,e.reasoning)),F(n,t),e.tips.length>0){let t=l(`div`,`dt-route`);t.append(l(`b`,void 0,e.light===`green`?`KEEP IT GREEN`:`WHAT WOULD CHANGE THE ANSWER`));let r=l(`ul`,`dt-tips`);for(let t of e.tips)r.append(l(`li`,void 0,t));t.append(r),n.append(t)}I(n,()=>C({title:`AI Task Decision — should I use AI for this?`,verdict:`${O[e.light]}: ${e.headline}`,lines:[e.reasoning,...e.breakdown.map(e=>{let t=e.score>0?`+${e.score}`:String(e.score);return`${e.short}: ${e.label} (${e.gate?`hard gate`:t})`}),...e.tips.map(e=>`Tip: ${e}`)],url:`${c}/ai-triage/`}))}function B(){let e=M();h.forEach((t,n)=>{let r=k.get(t.id);for(let e of t.options)j.get(`${t.id}:${e.value}`).setAttribute(`aria-pressed`,String(r===e.value));let i=A[n].querySelector(`.at-selected-detail`),a=t.options.find(e=>e.value===r);i.hidden=!a,a&&(i.textContent=`${a.text} — ${a.note}`),A[n].classList.toggle(`is-dim`,e!==-1&&n>e)}),E.hidden=e===-1,N()===h.length?z():e===-1?L():R(e)}B();function V(e,t,n){let r=l(`div`,`card card-static at-list`),i=l(`h2`,`at-list-head at-list-head-${t}`);i.textContent=e,r.append(i);let a=l(`ul`,`at-list-items`);for(let e of n){let t=l(`li`,`at-list-item`),n=l(`strong`,`at-list-item-title`);n.textContent=e.title;let r=l(`span`,`at-list-item-note`);r.textContent=e.note,t.append(n,r),a.append(t)}return r.append(a),r}document.querySelector(`#at-lists`).append(V(`What AI is good at`,`success`,x),V(`Where it lets you down`,`error`,S));</script>
+    <style rel="stylesheet" crossorigin>:root{--midnight:#0b1120;--deep:#151d2e;--electric-teal:#22d3ee;--teal-700:#0e7490;--indigo:#6366f1;--indigo-600:#4f46e5;--font-mono:"JetBrains Mono", ui-monospace, monospace;--grad-primary:linear-gradient(135deg, var(--electric-teal), var(--indigo));--color-bg:var(--midnight);--color-surface:var(--deep);--color-surface-elevated:var(--deep);--color-border:#ffffff1a;--color-text:#f8fafc;--color-text-secondary:#94a3b8;--color-text-muted:#8b99ad;--color-heading:#fff;--color-accent:var(--electric-teal);--color-link:var(--electric-teal);--color-logo-text:#f8fafc;--color-nav-text:#94a3b8;--color-nav-active:var(--electric-teal);--glass-bg:#0f172abf;--glass-bg-hover:#0f172ad9;--glass-border:#ffffff1a;--glass-shadow:none;--menu-panel-bg:#0f172af2;--header-height:80px;--glow-teal:#22d3ee1f;--glow-indigo:#6366f11f;--glow-violet:#a78bfa1f;--card-shadow:none;--card-shadow-hover:0 8px 24px #00000059;--color-success:#34d399;--color-error:#f87171;--color-warning:#fbbf24;--color-success-text:var(--color-success);--color-error-text:var(--color-error);--color-warning-text:var(--color-warning);--badge-success-bg:#34d3991f;--badge-success-text:#34d399;--badge-error-bg:#f871711f;--badge-error-text:#f87171;--badge-warning-bg:#fbbf241f;--badge-warning-text:#fbbf24}:root:not(.dark){--color-bg:#fff;--color-surface:#f8fafc;--color-surface-elevated:#f8fafc;--color-border:#e2e8f0;--color-text:#0f172a;--color-text-secondary:#475569;--color-text-muted:#64748b;--color-heading:#0f172a;--color-accent:var(--teal-700);--color-link:var(--indigo-600);--color-logo-text:#475569;--color-nav-text:#475569;--color-nav-active:var(--indigo-600);--glass-bg:#fffc;--glass-bg-hover:#f1f5f9;--glass-border:#e2e8f0;--glass-shadow:0 1px 3px #0000000f, 0 4px 12px #0000000a;--menu-panel-bg:#fffffff7;--glow-teal:#22d3ee14;--glow-indigo:#6366f114;--glow-violet:#a78bfa14;--card-shadow:0 1px 3px #0000000f, 0 4px 12px #0000000a;--card-shadow-hover:0 4px 16px #22d3ee14, 0 8px 24px #00000014;--color-success-text:#047857;--color-error-text:#b91c1c;--color-warning-text:#b45309;--badge-success-bg:#34d3991a;--badge-success-text:#047857;--badge-error-bg:#f871711a;--badge-error-text:#b91c1c;--badge-warning-bg:#fbbf241a;--badge-warning-text:#b45309}*,:before,:after{box-sizing:border-box}html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}body{background-color:var(--color-bg);min-height:100dvh;color:var(--color-text);flex-direction:column;margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.65;transition:background-color .2s,color .2s;display:flex;overflow-x:hidden}body:after{content:"";z-index:1;pointer-events:none;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-repeat:repeat;background-size:256px 256px;position:fixed;inset:0}:root:not(.dark) body:after{opacity:.025}main{flex:1}h1,h2,h3{color:var(--color-heading);margin:0 0 .5em;font-family:Plus Jakarta Sans,Inter,system-ui,sans-serif;line-height:1.2}h1{letter-spacing:-.5px;font-size:clamp(36px,5vw,56px);font-weight:800}h2{letter-spacing:-.5px;font-size:clamp(28px,3.5vw,36px);font-weight:700}h3{color:var(--color-accent);font-size:22px;font-weight:700}p{margin:0 0 1em}a{color:var(--color-link);text-decoration:none}a:hover{text-decoration:underline}.prose a,.page-lede a,.collapsible-body a,.footer-disclaimer a,.site-footer p a{text-underline-offset:.15em;text-decoration:underline}code,pre{font-family:var(--font-mono);font-size:14px}@media (prefers-reduced-motion:reduce){*,:before,:after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}.card:hover,.theme-toggle:active{transform:none}}.skip-link{z-index:100;background-color:var(--color-surface);color:var(--color-text);border:1px solid var(--color-border);border-radius:0 0 10px;padding:10px 16px;font-weight:600;position:absolute;top:0;left:-9999px}.skip-link:focus{left:0}:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}.container{width:100%;max-width:1100px;margin:0 auto;padding:0 24px}.page-intro{max-width:760px;padding-top:48px}.page-lede{color:var(--color-text-secondary);margin:0;font-size:17px}.card{background-color:var(--color-surface);border:1px solid var(--color-border);box-shadow:var(--card-shadow);border-radius:12px;padding:24px;transition:transform .2s,box-shadow .2s}.card:hover{box-shadow:var(--card-shadow-hover);transform:translateY(-2px)}.card-static:hover{box-shadow:var(--card-shadow);transform:none}.btn-primary{background:var(--grad-primary);color:#fff;cursor:pointer;border:none;border-radius:10px;padding:13px 22px;font-family:Inter,system-ui,sans-serif;font-size:15px;font-weight:600;line-height:1;transition:filter .15s;display:inline-block}.btn-primary:hover{filter:brightness(.9);text-decoration:none}.prose{max-width:68ch;color:var(--color-text-secondary);margin-top:48px}.prose h2{margin-bottom:16px;font-size:clamp(22px,2.6vw,28px)}.prose h3{color:var(--color-heading);margin:28px 0 8px;font-size:18px}.prose ul,.prose ol{margin:0 0 1em;padding-left:22px}.prose li{margin-bottom:10px}.prose strong{color:var(--color-text);font-weight:600}.related{border-top:1px solid var(--color-border);max-width:68ch;color:var(--color-text-secondary);margin:48px 0 8px;padding-top:24px}.related h2{margin-bottom:12px;font-size:18px}.related ul{margin:0;padding:0;list-style:none}.related li{margin-bottom:8px}.collapsible{background-color:var(--color-surface);border:1px solid var(--color-border);box-shadow:var(--card-shadow);border-radius:12px;margin:16px 0}.collapsible>summary{cursor:pointer;color:var(--color-text);border-radius:12px;align-items:center;gap:10px;padding:14px 20px;font-weight:600;list-style:none;display:flex}.collapsible>summary::-webkit-details-marker{display:none}.collapsible>summary:before{content:"";border-right:2px solid var(--color-accent);border-bottom:2px solid var(--color-accent);flex:none;width:8px;height:8px;transition:transform .2s;transform:rotate(-45deg)}.collapsible[open]>summary:before{transform:rotate(45deg)}.collapsible-body{color:var(--color-text-secondary);padding:2px 20px 18px}.visually-hidden{clip-path:inset(50%);white-space:nowrap;border:0;width:1px;height:1px;margin:-1px;padding:0;position:absolute;overflow:hidden}.badge{border-radius:999px;padding:6px 10px;font-size:13px;font-weight:600;line-height:1;display:inline-block}.badge-success{background-color:var(--badge-success-bg);color:var(--badge-success-text)}.badge-error{background-color:var(--badge-error-bg);color:var(--badge-error-text)}.badge-warning{background-color:var(--badge-warning-bg);color:var(--badge-warning-text)}.tool-chrome{justify-content:space-between;align-items:center;width:100%;max-width:1100px;margin:0 auto;padding:16px 24px 0;display:flex}.tool-chrome-brand{color:var(--color-heading);font-family:Plus Jakarta Sans,Inter,system-ui,sans-serif;font-weight:700}.tool-chrome-right{align-items:center;gap:16px;display:flex}.tool-chrome-live{font-size:14px}.theme-toggle{border:1px solid var(--color-border);background:var(--color-surface);width:34px;height:34px;color:var(--color-text);cursor:pointer;border-radius:10px;justify-content:center;align-items:center;display:inline-flex}.tool-chrome-footer{border-top:1px solid var(--color-border);max-width:1100px;color:var(--color-text-secondary);margin:64px auto 0;padding:16px 24px 24px;font-size:14px}.dt-deck{grid-template-columns:minmax(0,1fr) 380px;align-items:start;gap:28px;margin-top:28px;display:grid}@media (width<=960px){.dt-deck{grid-template-columns:1fr}}.dt-questions{counter-reset:dtq;gap:10px;display:grid}.dt-q{background:var(--color-surface);border:1px solid var(--color-border);border-radius:14px;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:16px 18px;transition:opacity .25s,filter .25s;display:grid}.dt-q:before{counter-increment:dtq;content:counter(dtq, decimal-leading-zero);font-family:var(--font-mono);color:var(--color-text-secondary);border:1px solid var(--color-border);border-radius:8px;place-items:center;width:34px;height:34px;font-size:13px;font-weight:600;display:grid}.dt-q-title{color:var(--color-text);font-size:15px;font-weight:600}.dt-q-help{color:var(--color-text-secondary);margin:3px 0 0;font-size:13px}.dt-gate-chip{font-family:var(--font-mono);letter-spacing:.06em;color:var(--color-error-text);vertical-align:2px;white-space:nowrap;border:1px solid;border-radius:99px;align-items:center;margin-left:8px;padding:3px 8px;font-size:10.5px;font-weight:600;display:inline-flex}.dt-q.is-dim{opacity:.38;filter:saturate(.3)}.dt-dim-note{font-family:var(--font-mono);color:var(--color-error-text);margin:10px 0 0;font-size:12px;line-height:1.4}.dt-choices{flex-wrap:wrap;gap:8px;margin-top:12px;display:flex}.dt-choice{border:1px solid var(--color-border);color:var(--color-text-secondary);cursor:pointer;background:0 0;border-radius:10px;padding:9px 14px;font:600 13px/1 Inter,system-ui,sans-serif}.dt-choice:hover{border-color:var(--color-accent);color:var(--color-text)}.dt-choice[aria-pressed=true]{background:var(--color-accent);border-color:var(--color-accent);color:var(--color-bg)}.dt-verdict{border:1px solid var(--color-border);background:var(--color-surface);border-radius:18px;position:sticky;top:24px;overflow:hidden}@media (width<=960px){.dt-verdict{position:static}}.dt-verdict.is-good{--dt-ink:var(--color-success-text);--dt-wash:var(--badge-success-bg)}.dt-verdict.is-warn{--dt-ink:var(--color-warning-text);--dt-wash:var(--badge-warning-bg)}.dt-verdict.is-stop{--dt-ink:var(--color-error-text);--dt-wash:var(--badge-error-bg)}.dt-verdict.is-neutral{--dt-ink:var(--color-accent);--dt-wash:var(--glow-teal)}.dt-verdict-body{background:var(--dt-wash,transparent);padding:22px 24px 24px}.dt-ribbon{background:var(--dt-ink);color:var(--color-bg);font-family:var(--font-mono);letter-spacing:.08em;padding:9px 18px;font-size:11.5px;font-weight:600}.dt-kicker{font-family:var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--color-text-secondary);font-size:11px;font-weight:600}.dt-word{color:var(--dt-ink,var(--color-heading));margin:6px 0 10px;font-family:Plus Jakarta Sans,Inter,system-ui,sans-serif;font-size:clamp(30px,4vw,42px);font-weight:800;line-height:1.05}.dt-why{color:var(--color-text);margin:0;font-size:14px;line-height:1.55}.dt-rows{border-top:1px dashed var(--color-border);gap:8px;margin:16px 0 0;padding:14px 0 0;display:grid}.dt-row{font-family:var(--font-mono);color:var(--color-text-secondary);justify-content:space-between;gap:12px;font-size:12.5px;line-height:1.5;display:flex}.dt-row .dt-decided{color:var(--dt-ink);font-weight:600}.dt-row.is-mut .dt-val{opacity:.6;text-decoration:line-through}.dt-route{border:1.5px dashed var(--dt-ink,var(--color-border));color:var(--color-text);border-radius:12px;margin-top:16px;padding:12px 14px;font-size:13px;line-height:1.5}.dt-route b{font-family:var(--font-mono);letter-spacing:.1em;color:var(--dt-ink);margin-bottom:5px;font-size:11px;display:block}.dt-tips{color:var(--color-text);margin:16px 0 0;padding-left:18px;font-size:13px;line-height:1.55}.dt-tips li{margin:6px 0}.dt-actions{gap:10px;margin-top:18px;display:flex}.dt-actions button{border:1px solid var(--color-border);color:var(--color-text);cursor:pointer;background:0 0;border-radius:10px;padding:10px 14px;font:600 13px/1 Inter,system-ui,sans-serif}.dt-actions .dt-primary{background:var(--color-accent);border-color:var(--color-accent);color:var(--color-bg)}.dt-copy-status{color:var(--color-text-secondary);min-height:1.2em;margin-top:8px;font-size:12.5px;display:block}.dt-copy-status.is-error{color:var(--color-error-text)}.dt-verdict.is-waiting .dt-verdict-body{background:0 0}.dt-progress{font-family:var(--font-mono);color:var(--color-text-secondary);font-size:12.5px}@media (prefers-reduced-motion:reduce){.dt-q{transition:none}}.at-lists{grid-template-columns:1fr 1fr;gap:16px;margin-top:24px;display:grid}@media (width<=720px){.at-lists{grid-template-columns:1fr}}.at-list-head{border-radius:8px;margin:0 0 14px;padding:6px 12px;font-size:15px;font-weight:700;display:inline-block}.at-list-head-success{background-color:var(--badge-success-bg);color:var(--badge-success-text)}.at-list-head-error{background-color:var(--badge-error-bg);color:var(--badge-error-text)}.at-list-items{gap:12px;margin:0;padding:0;list-style:none;display:grid}.at-list-item-title{color:var(--color-heading);font-weight:600;display:block}.at-list-item-note{color:var(--color-text-secondary);font-size:14px}#at-collapsibles{margin-top:24px}.at-source-note{color:var(--color-text-muted);margin-bottom:0;font-size:13.5px}
+/*$vite$:1*/</style>
+  </head>
+  <body>
+    <main id="main" class="container">
+      <section class="page-intro">
+        <h1>AI Task Decision</h1>
+        <p class="page-lede">
+          Answer five quick questions about the task you have in mind and get a
+          traffic-light answer &mdash; plus which answer decided it. Everything
+          runs entirely in your browser &mdash; nothing is uploaded.
+        </p>
+      </section>
 
-"AI Task Decision" by Victor Osondu
-
-Licensed under CC BY 4.0
-https://creativecommons.org/licenses/by/4.0/
-
-To attribute this work, please include the above text and link.
--->
-<title>AI Task Decision</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="license" href="https://creativecommons.org/licenses/by/4.0/" />
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#1a1a2e;--bg-nav:#16213e;
-  --surface:rgba(255,255,255,0.05);--surface-input:rgba(255,255,255,0.07);
-  --border:rgba(255,255,255,0.1);
-  --accent:#e07a5f;--accent-glow:rgba(224,122,95,0.3);
-  --text:#e8e8e8;--heading:#fff;--muted:#888;
-  --teal:#4ade80;--amber:#f0a500;--coral:#e07a5f;--red-light:#ef6461;--red-dark:#dc2626;
-  --radius:16px;
-  --font:"Inter",system-ui,sans-serif;
-  --mono:"JetBrains Mono","Fira Code",monospace;
-}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
-}
-body{font-family:var(--font);background:radial-gradient(ellipse at 50% 30%,var(--bg-nav),var(--bg) 70%);color:var(--text);min-height:100vh;display:flex;justify-content:center;padding:32px 16px;line-height:1.6}
-.container{width:100%;max-width:720px}
-.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
-.header h2{font-size:1.35rem;font-weight:700;color:var(--heading)}
-.header-line{height:2px;background:linear-gradient(90deg,var(--accent),transparent);margin-bottom:28px}
-
-/* Progress bar */
-.progress-bar{display:flex;align-items:flex-start;justify-content:space-between;position:relative;margin-bottom:32px;padding:0 4px}
-.progress-bar::before{content:'';position:absolute;top:14px;left:24px;right:24px;height:2px;background:rgba(255,255,255,0.1)}
-.progress-node{display:flex;flex-direction:column;align-items:center;position:relative;z-index:1;gap:6px;min-width:0;flex:1}
-.node-circle{width:28px;height:28px;border-radius:50%;border:2px solid #555;background:transparent;transition:all .3s;flex-shrink:0}
-.node-circle.completed{border-color:var(--accent);background:var(--accent)}
-.node-circle.current{border-color:var(--accent);background:var(--accent);animation:pulse-node 1.5s ease-in-out infinite}
-.node-circle.future{border-color:#555;background:transparent}
-.node-label{font-size:.7rem;color:var(--muted);text-align:center;line-height:1.2;white-space:nowrap}
-.node-circle.completed+.node-label,.node-circle.current+.node-label{color:var(--text)}
-@keyframes pulse-node{0%,100%{opacity:1}50%{opacity:.7}}
-.progress-line-fill{position:absolute;top:14px;left:24px;height:2px;background:var(--accent);transition:width .3s ease-out;z-index:0}
-
-/* Cards */
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;margin-bottom:20px;backdrop-filter:blur(12px)}
-
-/* Wizard */
-.wizard-viewport{position:relative;overflow:hidden;min-height:380px}
-.step-panel{position:absolute;top:0;left:0;width:100%;opacity:1;transition:transform .3s ease-out,opacity .3s ease-out}
-.step-panel.exit-left{transform:translateX(-100%);opacity:0}
-.step-panel.exit-right{transform:translateX(100%);opacity:0}
-.step-panel.enter-from-right{transform:translateX(100%);opacity:0}
-.step-panel.enter-from-left{transform:translateX(-100%);opacity:0}
-.step-panel.active{transform:translateX(0);opacity:1}
-.step-panel.hidden{display:none}
-.step-question{font-size:1.1rem;font-weight:600;color:var(--heading);margin-bottom:16px}
-
-/* Options */
-.option-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
-.option-btn{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-radius:12px;cursor:pointer;transition:background .2s,border-color .2s;border:1px solid var(--border);background:var(--surface-input);text-align:left;color:var(--text);font-family:var(--font);font-size:.9rem;line-height:1.5}
-.option-btn:hover{background:rgba(255,255,255,0.1)}
-.option-btn.selected{border-color:var(--accent);background:rgba(224,122,95,0.1)}
-.option-btn .opt-radio{width:18px;height:18px;border-radius:50%;border:2px solid #555;flex-shrink:0;margin-top:2px;transition:all .2s;display:flex;align-items:center;justify-content:center}
-.option-btn.selected .opt-radio{border-color:var(--accent)}
-.option-btn.selected .opt-radio::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent)}
-.option-btn .opt-content{flex:1}
-.option-btn .opt-title{font-weight:600;color:var(--heading);display:block;margin-bottom:2px}
-.option-btn .opt-desc{font-size:.8rem;color:var(--muted);display:block}
-
-/* Why card */
-.why-box{background:rgba(224,122,95,0.06);border:1px solid rgba(224,122,95,0.15);border-radius:12px;padding:14px 16px;margin-top:4px}
-.why-label{font-size:.7rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
-.why-text{font-size:.85rem;color:var(--text);line-height:1.55}
-
-/* Contextual insight */
-.insight-box{background:rgba(224,122,95,0.08);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:12px 16px;margin-top:12px;font-size:.84rem;color:var(--text);line-height:1.55;animation:fadeSlideIn .3s ease-out}
-@keyframes fadeSlideIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-
-/* Navigation */
-.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:24px;gap:12px}
-.btn{padding:10px 24px;border-radius:10px;font-family:var(--font);font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s;border:none}
-.btn-back{background:transparent;border:1px solid var(--border);color:var(--muted)}
-.btn-back:hover{border-color:var(--text);color:var(--text)}
-.btn-back:disabled{opacity:.3;cursor:not-allowed}
-.btn-next{background:var(--accent);color:#fff}
-.btn-next:hover:not(:disabled){filter:brightness(1.1);box-shadow:0 0 16px var(--accent-glow)}
-.btn-next:disabled{opacity:.35;cursor:not-allowed}
-
-/* Verdict screen */
-.verdict-screen{display:none}
-.verdict-screen.visible{display:block}
-.verdict-icon{font-size:3rem;text-align:center;animation:scaleIn .4s ease-out}
-@keyframes scaleIn{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
-.verdict-label{text-align:center;font-size:1.4rem;font-weight:700;margin:8px 0 4px;animation:scaleIn .4s ease-out}
-.verdict-sublabel{text-align:center;font-size:.88rem;color:var(--text);margin-bottom:20px;line-height:1.55;animation:scaleIn .4s ease-out}
-
-/* Score bar */
-.score-bar-wrap{margin-bottom:24px}
-.score-bar-labels{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-bottom:6px}
-.score-bar-track{height:10px;background:rgba(255,255,255,0.08);border-radius:5px;overflow:hidden}
-.score-bar-fill{height:100%;border-radius:5px;width:0;transition:width .6s ease-out}
-.score-value{text-align:center;font-family:var(--mono);font-size:1.1rem;font-weight:700;color:var(--heading);margin-top:8px}
-
-/* Summary rows */
-.summary-section{margin-bottom:20px}
-.summary-row{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;margin-bottom:4px;font-size:.85rem;opacity:0;transform:translateY(6px);animation:fadeRowIn .3s ease-out forwards}
-.summary-row .sr-icon{font-size:.9rem;flex-shrink:0;width:20px;text-align:center}
-.summary-row .sr-label{color:var(--muted);min-width:54px}
-.summary-row .sr-option{flex:1;color:var(--text)}
-.summary-row .sr-score{font-family:var(--mono);font-size:.8rem;font-weight:600;min-width:32px;text-align:right}
-.sr-positive{color:var(--teal)}
-.sr-neutral{color:var(--amber)}
-.sr-negative{color:var(--coral)}
-@keyframes fadeRowIn{to{opacity:1;transform:translateY(0)}}
-
-/* Tips */
-.tips-section{margin-bottom:20px}
-.tips-title{font-size:.75rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
-.tip-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;font-size:.84rem;color:var(--text);line-height:1.5}
-.tip-item .tip-bullet{color:var(--accent);flex-shrink:0;margin-top:1px}
-
-/* Verdict insight */
-.verdict-insight{background:rgba(224,122,95,0.08);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:12px 16px;margin-bottom:20px;font-size:.84rem;color:var(--text);line-height:1.55}
-
-/* Verdict actions */
-.verdict-actions{display:flex;gap:12px;flex-wrap:wrap}
-.btn-reset{background:transparent;border:1px solid var(--border);color:var(--muted);padding:10px 20px;border-radius:10px;font-family:var(--font);font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s}
-.btn-reset:hover{border-color:var(--text);color:var(--text)}
-.btn-share{background:var(--accent);color:#fff;padding:10px 20px;border-radius:10px;font-family:var(--font);font-size:.85rem;font-weight:600;cursor:pointer;border:none;transition:all .2s}
-.btn-share:hover{filter:brightness(1.1);box-shadow:0 0 16px var(--accent-glow)}
-
-/* Toast */
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--bg-nav);border:1px solid var(--border);color:var(--heading);padding:10px 20px;border-radius:10px;font-size:.85rem;font-weight:500;opacity:0;transition:all .3s ease-out;pointer-events:none;z-index:100}
-.toast.visible{transform:translateX(-50%) translateY(0);opacity:1}
-
-.explainer-toggle{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;user-select:none}
-.explainer.collapsed .chevron{transform:rotate(-90deg)!important}
-.explainer.collapsed .explainer-text{display:none}
-
-/* Footer */
-.license-info{text-align:center;padding:24px 0 8px;font-size:.72rem;color:#555}
-.license-info a{color:#666;text-decoration:none}
-.license-info a:hover{color:var(--accent)}
-
-/* Disclaimer */
-.disclaimer{font-size:.72rem;color:var(--muted);text-align:center;margin-top:8px;line-height:1.4}
-
-@media(max-width:480px){
-  .container{padding:0}
-  .card{padding:16px}
-  .step-question{font-size:1rem}
-  .option-btn{padding:10px 12px;font-size:.85rem}
-  .node-label{font-size:.6rem}
-  .node-circle{width:24px;height:24px}
-  .progress-bar::before{top:12px}
-  .progress-line-fill{top:12px}
-  .verdict-label{font-size:1.2rem}
-  .nav-row{gap:8px}
-  .btn{padding:10px 16px;font-size:.85rem}
-}
-@media(max-width:360px){
-  .node-label{font-size:.55rem}
-}
-</style>
-</head>
-<body>
-<div class="container">
-  <div class="header"><h2>AI Task Decision</h2></div>
-  <div class="header-line"></div>
-
-  <div class="card explainer" id="explainer" tabindex="0" role="button" aria-expanded="true" style="cursor:pointer">
-    <div class="explainer-toggle"><span>How this works</span><span class="chevron" style="transition:transform .2s;font-size:.7rem">&#9660;</span></div>
-    <div class="explainer-text" style="font-size:.92rem;color:var(--text);line-height:1.65">Not every task benefits from AI. This tool walks you through five questions to help you decide &mdash; before you spend time prompting.</div>
-  </div>
-
-  <!-- Progress Bar -->
-  <div class="progress-bar" id="progressBar">
-    <div class="progress-line-fill" id="progressFill"></div>
-    <div class="progress-node"><div class="node-circle current" id="node0"></div><span class="node-label">Task</span></div>
-    <div class="progress-node"><div class="node-circle future" id="node1"></div><span class="node-label">Stakes</span></div>
-    <div class="progress-node"><div class="node-circle future" id="node2"></div><span class="node-label">Data</span></div>
-    <div class="progress-node"><div class="node-circle future" id="node3"></div><span class="node-label">Skill</span></div>
-    <div class="progress-node"><div class="node-circle future" id="node4"></div><span class="node-label">Time</span></div>
-  </div>
-
-  <!-- Wizard viewport -->
-  <div class="card" id="wizardCard">
-    <div class="wizard-viewport" id="wizardViewport">
-
-      <!-- Step 1: Task type -->
-      <div class="step-panel active" id="step0" data-step="0">
-        <p class="step-question">What kind of task is this?</p>
-        <div class="option-list">
-          <button class="option-btn" data-score="2" data-short="Drafting / writing">
-            <span class="opt-radio"></span>
-            <span class="opt-content"><span class="opt-title">Drafting / writing</span><span class="opt-desc">Emails, reports, blog posts, summaries</span></span>
-          </button>
-          <button class="option-btn" data-score="2" data-short="Research / exploration">
-            <span class="opt-radio"></span>
-            <span class="opt-content"><span class="opt-title">Research / exploration</span><span class="opt-desc">Finding information, comparing options</span></span>
-          </button>
-          <button class="option-btn" data-score="1" data-short="Analysis / reasoning">
-            <span class="opt-radio"></span>
-            <span class="opt-content"><span class="opt-title">Analysis / reasoning</span><span class="opt-desc">Interpreting data, making recommendations</span></span>
-          </button>
-          <button class="option-btn" data-score="2" data-short="Creative / brainstorming">
-            <span class="opt-radio"></span>
-            <span class="opt-content"><span class="opt-title">Creative / brainstorming</span><span class="opt-desc">Ideas, names, angles, concepts</span></span>
-          </button>
-          <button class="option-btn" data-score="1" data-short="Calculation / data">
-            <span class="opt-radio"></span>
-            <span class="opt-content"><span class="opt-title">Calculation / data processing</span><span class="opt-desc">Numbers, formulas, structured data</span></span>
-          </button>
-          <button class="option-btn" data-score="-1" data-short="Decision-making" data-insight="AI can list pros and cons, but it can't weigh what matters to you. For decisions with real consequences, use it to explore — not to choose.">
-            <span class="opt-radio"></span>
-            <span class="opt-content"><span class="opt-title">Decision-making</span><span class="opt-desc">Choosing between options with real consequences</span></span>
-          </button>
-          <button class="option-btn" data-score="-2" data-short="Relationship / emotional" data-insight="AI can draft talking points, but never the full conversation — tone and empathy are human territory.">
-            <span class="opt-radio"></span>
-            <span class="opt-content"><span class="opt-title">Relationship / emotional</span><span class="opt-desc">Sensitive conversations, feedback, conflict</span></span>
-          </button>
-        </div>
-        <div class="why-box">
-          <div class="why-label">Why this matters</div>
-          <p class="why-text">AI is strongest at drafting and research — tasks where a decent starting point saves time. It's weakest where human judgement, empathy, or accountability matter most.</p>
-        </div>
-        <div class="insight-slot" id="insight0"></div>
+      <div class="dt-deck">
+        <section aria-label="AI triage questions">
+          <div class="dt-questions" id="at-questions"></div>
+          <p class="dt-dim-note" id="at-dim-note" hidden>&#9650; a hard-gate answer is selected &mdash; the questions below it no longer change the verdict</p>
+        </section>
+        <aside class="dt-verdict is-waiting" id="at-verdict" aria-live="polite"></aside>
       </div>
 
-      <!-- Step 2: Stakes -->
-      <div class="step-panel hidden" id="step1" data-step="1">
-        <p class="step-question">What happens if the output is wrong or mediocre?</p>
-        <div class="option-list">
-          <button class="option-btn" data-score="2" data-short="Very low">
-            <span class="opt-radio"></span>
-            <span class="opt-content"><span class="opt-title">Very low — internal/personal only</span><span class="opt-desc">Just for me, no one else sees it</span></span>
-          </button>
-          <button class="option-btn" data-score="1" data-short="Low">
-            <span class="opt-radio"></span>
-            <span class="opt-content"><span class="opt-title">Low — small team visibility</span><span class="opt-desc">Team members might see it</span></span>
-          </button>
-          <button class="option-btn" data-score="0" data-short="Moderate">
-            <span class="opt-radio"></span>
-            <span class="opt-content"><span class="opt-title">Moderate — wider audience</span><span class="opt-desc">Shared with stakeholders, clients, or public</span></span>
-          </button>
-          <button class="option-btn" data-score="-1" data-short="High">
-            <span class="opt-radio"></span>
-            <span class="opt-content"><span class="opt-title">High — significant consequences</span><span class="opt-desc">Affects decisions, reputation, or money</span></span>
-          </button>
-          <button class="option-btn" data-score="-3" data-short="Critical" data-insight="When the stakes are this high, even a small error could have serious consequences. Human review isn't optional — it's the whole point.">
-            <span class="opt-radio"></span>
-            <span class="opt-content"><span class="opt-title">Critical — legal, safety, or compliance</span><span class="opt-desc">Regulatory, legal, or health implications</span></span>
-          </button>
+      <p class="at-guidance">
+        Guidance, not policy or legal advice &mdash; your organisation&rsquo;s
+        rules always take precedence.
+      </p>
+
+      <section class="at-lists" id="at-lists" aria-label="What AI tools are good and bad at"></section>
+
+      <!--
+        Static, author-written copy — not injected by ai-triage.ts — so it is
+        readable without JavaScript and the FAQPage JSON-LD restates something
+        genuinely visible. (The good-at / lets-you-down cards above are rendered
+        from src/lib/triage.ts; this prose summarises the same ground for
+        readers and crawlers that never run it.)
+      -->
+      <section class="prose" aria-labelledby="at-when-title">
+        <h2 id="at-when-title">When should you not use AI?</h2>
+        <p>
+          The clearest rule is the one you can apply without knowing anything
+          about the model: <strong>do not use it where you could not tell a
+          wrong answer from a right one.</strong> Everything else is a matter of
+          degree &mdash; the worse a mistake would be, the more the review
+          becomes the real work.
+        </p>
+        <p>The specific red cases:</p>
+        <ul>
+          <li>
+            Anything needing guaranteed accuracy or a citable source &mdash;
+            statistics, quotations, case law, prices, dates.
+          </li>
+          <li>Decisions about identifiable people, made or ranked by the tool.</li>
+          <li>
+            Restricted or personal data &mdash;
+            <a href="/data-classifier/">check the material first</a>.
+          </li>
+          <li>
+            Deterministic work &mdash; arithmetic, scheduling, optimisation
+            &mdash; where ordinary software gives the right answer every time
+            and a model only usually does.
+          </li>
+        </ul>
+        <p>
+          The green end is the mirror image: drafting, rewriting, summarising,
+          brainstorming and explaining, where you supply the truth and it
+          supplies the fluency. The cards above set out both sides in detail.
+        </p>
+      </section>
+
+      <section class="prose" aria-labelledby="at-worked-title">
+        <h2 id="at-worked-title">Worked answers</h2>
+
+        <h3>Should I use AI to write my CV or cover letter?</h3>
+        <p>
+          Amber, on both counts. You can judge the output &mdash; it is your own
+          history &mdash; and a bad draft is recoverable, so use it to
+          structure, shorten and sharpen. What it must not do is invent:
+          fabricated employers, dates, qualifications or numbers are the failure
+          mode here, and a recruiter checking one reference finds them. Generic
+          phrasing is the other cost, and it is the reason an unedited AI cover
+          letter reads like every other one in the pile.
+        </p>
+
+        <h3>Should I use AI for coding?</h3>
+        <p>
+          It depends entirely on whether you can review what comes back. Code
+          you can read, test and run is a green case &mdash; that is the
+          strongest use of these tools. Code you cannot review, in a language
+          you do not know or touching authentication, payments or personal data,
+          is a red one: it compiles, it looks confident, and you have no way to
+          see the flaw.
+        </p>
+      </section>
+
+      <section class="prose" aria-labelledby="at-limits-title">
+        <h2 id="at-limits-title">What this tool cannot do</h2>
+        <ul>
+          <li>
+            <strong>It is guidance, not policy or legal advice.</strong> Your
+            organisation&rsquo;s rules always take precedence.
+          </li>
+          <li>
+            <strong>It does not know your task.</strong> The verdict is only as
+            honest as your two answers &mdash; and people routinely overrate how
+            well they would spot a wrong answer.
+          </li>
+          <li>
+            <strong>It says nothing about which tool to use</strong>, or whether
+            the material is allowed in one. That is
+            <a href="/data-classifier/">a separate question</a>.
+          </li>
+          <li>
+            <strong>A green light is not a promise.</strong> It means the cost
+            of being wrong is low and you can catch it &mdash; not that the
+            output will be right.
+          </li>
+        </ul>
+      </section>
+
+      <section class="prose" aria-labelledby="at-faq-title">
+        <h2 id="at-faq-title">Questions</h2>
+
+        <h3>How does the traffic-light triage decide?</h3>
+        <p>
+          Five things are weighed: the kind of task, the stakes if the output
+          is wrong, how sensitive the material is, how well you know the
+          subject, and how much time it would actually save. Four answers act as
+          hard gates and force a red on their own, whatever the rest say &mdash;
+          you could not tell a wrong answer from a right one, the material is
+          regulated or protected, the task is deterministic (arithmetic,
+          scheduling, optimisation), or it is a judgement about a specific
+          person. Only when no gate fires does the balance of the other answers
+          decide between green, amber and probably-not.
+        </p>
+
+        <h3>Are my answers sent anywhere?</h3>
+        <p>
+          No. The questions and the verdict are computed in your browser. You
+          can verify this by opening your browser&rsquo;s developer tools on the
+          Network tab &mdash; no requests leave the page.
+        </p>
+      </section>
+
+      <details class="collapsible">
+        <summary>How this works</summary>
+        <div class="collapsible-body">
+          <p>
+            Each answer scores for or against, and the total picks the light
+            &mdash; but four answers are treated as gates rather than points,
+            because a score that can be outvoted is the wrong shape for them. No
+            amount of time saved makes it sensible to use output you could not
+            check, or to paste regulated material into somebody else&rsquo;s
+            servers.
+          </p>
+          <p>
+            The verdict names the answer that decided it, so you can see whether
+            it turned on something you can change &mdash; getting approval for a
+            tool, taking the names out first &mdash; or on something you cannot.
+          </p>
+          <p class="at-source-note">
+            The five dimensions come from AI Tutorium&rsquo;s AI literacy
+            training; the gates are this tool&rsquo;s own.
+          </p>
         </div>
-        <div class="why-box">
-          <div class="why-label">Why this matters</div>
-          <p class="why-text">The higher the stakes, the more you need to verify every detail. AI doesn't know when it's wrong — you do.</p>
+      </details>
+
+      <details class="collapsible">
+        <summary>Verify this yourself</summary>
+        <div class="collapsible-body">
+          <ol>
+            <li>
+              Open your browser&rsquo;s developer tools and choose the Network
+              tab.
+            </li>
+            <li>Answer the five questions and copy a verdict.</li>
+            <li>
+              Observe that no requests leave the page. Your answers never appear
+              in the requests &mdash; only the page&rsquo;s own assets do.
+            </li>
+          </ol>
         </div>
-        <div class="insight-slot" id="insight1"></div>
-      </div>
+      </details>
 
-      <!-- Step 3: Data sensitivity -->
-      <div class="step-panel hidden" id="step2" data-step="2">
-        <p class="step-question">Does this task involve sensitive or confidential information?</p>
-        <div class="option-list">
-          <button class="option-btn" data-score="2" data-short="No sensitive data">
-            <span class="opt-radio"></span>
-            <span class="opt-content"><span class="opt-title">No sensitive data</span><span class="opt-desc">Public info, general knowledge</span></span>
-          </button>
-          <button class="option-btn" data-score="0" data-short="Some internal data">
-            <span class="opt-radio"></span>
-            <span class="opt-content"><span class="opt-title">Some internal data</span><span class="opt-desc">Company info, not client-facing</span></span>
-          </button>
-          <button class="option-btn" data-score="-2" data-short="Client / personal data">
-            <span class="opt-radio"></span>
-            <span class="opt-content"><span class="opt-title">Client or personal data</span><span class="opt-desc">Names, financials, health, legal</span></span>
-          </button>
-          <button class="option-btn" data-score="-3" data-short="Regulated / classified" data-insight="Pasting regulated data into most AI tools is a compliance violation, regardless of output. Check your organisation's AI policy first.">
-            <span class="opt-radio"></span>
-            <span class="opt-content"><span class="opt-title">Regulated or classified data</span><span class="opt-desc">GDPR, HIPAA, NDA-protected</span></span>
-          </button>
-        </div>
-        <div class="why-box">
-          <div class="why-label">Why this matters</div>
-          <p class="why-text">Most AI tools send your input to external servers. Pasting client data into a prompt may violate your data policy — even if the output is useful.</p>
-        </div>
-        <div class="insight-slot" id="insight2"></div>
-      </div>
-
-      <!-- Step 4: Expertise -->
-      <div class="step-panel hidden" id="step3" data-step="3">
-        <p class="step-question">How well do you know this subject area?</p>
-        <div class="option-list">
-          <button class="option-btn" data-score="2" data-short="Expert">
-            <span class="opt-radio"></span>
-            <span class="opt-content"><span class="opt-title">I'm an expert in this area</span><span class="opt-desc">Could do it myself, AI just speeds it up</span></span>
-          </button>
-          <button class="option-btn" data-score="1" data-short="Competent">
-            <span class="opt-radio"></span>
-            <span class="opt-content"><span class="opt-title">I'm competent — I'd spot errors</span><span class="opt-desc">Know enough to review critically</span></span>
-          </button>
-          <button class="option-btn" data-score="0" data-short="Some familiarity">
-            <span class="opt-radio"></span>
-            <span class="opt-content"><span class="opt-title">I have some familiarity</span><span class="opt-desc">Would catch obvious mistakes</span></span>
-          </button>
-          <button class="option-btn" data-score="-2" data-short="Beginner" data-insight="This is the most dangerous combination — you can't verify what you can't understand. AI output always sounds confident, even when it's wrong.">
-            <span class="opt-radio"></span>
-            <span class="opt-content"><span class="opt-title">I'm a beginner in this area</span><span class="opt-desc">Wouldn't know if the output was wrong</span></span>
-          </button>
-        </div>
-        <div class="why-box">
-          <div class="why-label">Why this matters</div>
-          <p class="why-text">AI output looks confident whether it's correct or not. If you can't spot the errors, you can't use the output safely.</p>
-        </div>
-        <div class="insight-slot" id="insight3"></div>
-      </div>
-
-      <!-- Step 5: Time value -->
-      <div class="step-panel hidden" id="step4" data-step="4">
-        <p class="step-question">How much time would AI save on this task?</p>
-        <div class="option-list">
-          <button class="option-btn" data-score="2" data-short="Major savings">
-            <span class="opt-radio"></span>
-            <span class="opt-content"><span class="opt-title">Major savings — hours of work</span><span class="opt-desc">Research compilation, long drafts, repetitive tasks</span></span>
-          </button>
-          <button class="option-btn" data-score="1" data-short="Meaningful">
-            <span class="opt-radio"></span>
-            <span class="opt-content"><span class="opt-title">Meaningful — saves 30+ minutes</span><span class="opt-desc">Structured writing, brainstorm acceleration</span></span>
-          </button>
-          <button class="option-btn" data-score="0" data-short="Moderate">
-            <span class="opt-radio"></span>
-            <span class="opt-content"><span class="opt-title">Moderate — saves 10–30 minutes</span><span class="opt-desc">Short drafts, quick research</span></span>
-          </button>
-          <button class="option-btn" data-score="-1" data-short="Minimal">
-            <span class="opt-radio"></span>
-            <span class="opt-content"><span class="opt-title">Minimal — under 10 minutes saved</span><span class="opt-desc">Would be just as fast to do it manually</span></span>
-          </button>
-        </div>
-        <div class="why-box">
-          <div class="why-label">Why this matters</div>
-          <p class="why-text">AI has a setup cost — writing the prompt, reviewing the output, editing the result. If the task is quick enough, the overhead may not be worth it.</p>
-        </div>
-        <div class="insight-slot" id="insight4"></div>
-      </div>
-
-    </div>
-
-    <!-- Nav -->
-    <div class="nav-row" id="navRow">
-      <button class="btn btn-back" id="btnBack" disabled>Back</button>
-      <button class="btn btn-next" id="btnNext" disabled>Next</button>
-    </div>
-  </div>
-
-  <!-- Verdict screen -->
-  <div class="verdict-screen" id="verdictScreen">
-    <div class="card">
-      <div class="verdict-icon" id="verdictIcon"></div>
-      <div class="verdict-label" id="verdictLabel"></div>
-      <div class="verdict-sublabel" id="verdictSublabel"></div>
-
-      <div class="score-bar-wrap">
-        <div class="score-bar-labels"><span>Not recommended</span><span>Go ahead</span></div>
-        <div class="score-bar-track"><div class="score-bar-fill" id="scoreBarFill"></div></div>
-        <div class="score-value" id="scoreValue"></div>
-      </div>
-
-      <div class="summary-section" id="summarySection"></div>
-
-      <div class="verdict-insight" id="verdictInsight"></div>
-
-      <div class="tips-section" id="tipsSection">
-        <div class="tips-title">Practical tips for this task</div>
-        <div id="tipsList"></div>
-      </div>
-
-      <div class="verdict-actions">
-        <button class="btn-reset" id="btnReset">Start over</button>
-        <button class="btn-share" id="btnShare">Share result</button>
-      </div>
-    </div>
-    <p class="disclaimer">This is a thinking framework, not a rule. You know your context better than any tool.</p>
-  </div>
-
-  <footer class="license-info">
-    Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>
-  </footer>
-</div>
-
-<div class="toast" id="toast">Copied to clipboard</div>
-
-<script>
-/* ── DOM cache ── */
-const $ = s => document.querySelector(s);
-const $$ = s => document.querySelectorAll(s);
-
-const wizardCard = $('#wizardCard');
-const wizardViewport = $('#wizardViewport');
-const navRow = $('#navRow');
-const btnBack = $('#btnBack');
-const btnNext = $('#btnNext');
-const verdictScreen = $('#verdictScreen');
-const verdictIcon = $('#verdictIcon');
-const verdictLabel = $('#verdictLabel');
-const verdictSublabel = $('#verdictSublabel');
-const scoreBarFill = $('#scoreBarFill');
-const scoreValue = $('#scoreValue');
-const summarySection = $('#summarySection');
-const verdictInsight = $('#verdictInsight');
-const tipsSection = $('#tipsSection');
-const tipsList = $('#tipsList');
-const btnReset = $('#btnReset');
-const btnShare = $('#btnShare');
-const toast = $('#toast');
-const progressFill = $('#progressFill');
-
-const stepPanels = $$('.step-panel');
-const nodes = [0,1,2,3,4].map(i => $(`#node${i}`));
-const insightSlots = [0,1,2,3,4].map(i => $(`#insight${i}`));
-
-const TOTAL_STEPS = 5;
-const STEP_LABELS = ['Task','Stakes','Data','Skill','Time'];
-
-/* ── State ── */
-let currentStep = 0;
-let answers = [null,null,null,null,null]; // { score, short }
-let transitioning = false;
-
-/* ── Progress bar ── */
-function updateProgress() {
-  nodes.forEach((n, i) => {
-    n.className = 'node-circle';
-    if (i < currentStep) n.classList.add('completed');
-    else if (i === currentStep) n.classList.add('current');
-    else n.classList.add('future');
-  });
-  // Fill line
-  const pct = currentStep === 0 ? 0 : (currentStep / (TOTAL_STEPS - 1)) * 100;
-  const bar = $('#progressBar');
-  const totalW = bar.offsetWidth - 48; // minus padding
-  progressFill.style.width = (totalW * currentStep / (TOTAL_STEPS - 1)) + 'px';
-}
-
-/* ── Step transitions ── */
-function showStep(next, direction) {
-  if (transitioning) return;
-  transitioning = true;
-  btnNext.disabled = true;
-  btnBack.disabled = true;
-
-  const cur = stepPanels[currentStep];
-  const nxt = stepPanels[next];
-
-  // Prepare next panel
-  nxt.classList.remove('hidden','exit-left','exit-right','active');
-  nxt.classList.add(direction === 'forward' ? 'enter-from-right' : 'enter-from-left');
-
-  // Force reflow
-  void nxt.offsetWidth;
-
-  // Animate
-  cur.classList.add(direction === 'forward' ? 'exit-left' : 'exit-right');
-  cur.classList.remove('active');
-  nxt.classList.remove('enter-from-right','enter-from-left');
-  nxt.classList.add('active');
-
-  // Adjust viewport height
-  wizardViewport.style.minHeight = nxt.scrollHeight + 'px';
-
-  setTimeout(() => {
-    cur.classList.add('hidden');
-    cur.classList.remove('exit-left','exit-right');
-    currentStep = next;
-    updateProgress();
-    updateNav();
-    transitioning = false;
-  }, 300);
-}
-
-/* ── Nav state ── */
-function updateNav() {
-  btnBack.disabled = currentStep === 0;
-  btnNext.disabled = !answers[currentStep];
-  if (currentStep === TOTAL_STEPS - 1 && answers[currentStep]) {
-    btnNext.textContent = 'See verdict →';
-  } else {
-    btnNext.textContent = 'Next';
-  }
-}
-
-/* ── Option selection ── */
-function initOptions() {
-  stepPanels.forEach((panel, stepIdx) => {
-    const btns = panel.querySelectorAll('.option-btn');
-    btns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (transitioning) return;
-        // Deselect siblings
-        btns.forEach(b => b.classList.remove('selected'));
-        btn.classList.add('selected');
-        answers[stepIdx] = {
-          score: parseInt(btn.dataset.score),
-          short: btn.dataset.short
-        };
-        updateNav();
-
-        // Show insight if present
-        const slot = insightSlots[stepIdx];
-        if (btn.dataset.insight) {
-          slot.innerHTML = `<div class="insight-box">${btn.dataset.insight}</div>`;
-        } else {
-          slot.innerHTML = '';
-        }
-
-        // Recalculate viewport height
-        wizardViewport.style.minHeight = panel.scrollHeight + 'px';
-      });
-    });
-  });
-}
-
-/* ── Verdict ── */
-const VERDICTS = [
-  { min: 7,  max: 10, label: 'GO AHEAD',                color: '#4ade80', emoji: '🟢', desc: 'This looks like a strong fit for AI. Write a clear prompt and go.' },
-  { min: 4,  max: 6,  label: 'GO AHEAD — WITH CHECKS',  color: '#f0a500', emoji: '🟡', desc: 'AI is a reasonable fit, but review the output carefully before using it.' },
-  { min: 1,  max: 3,  label: 'PROCEED WITH CAUTION',     color: '#e07a5f', emoji: '🟠', desc: 'AI might help with parts of this task, but you\'ll need significant review and editing.' },
-  { min: -2, max: 0,  label: 'PROBABLY NOT',             color: '#ef6461', emoji: '🔴', desc: 'This task has characteristics that make AI risky or low-value. You might be better off doing it yourself.' },
-  { min: -11,max: -3, label: 'NOT RECOMMENDED',          color: '#dc2626', emoji: '⛔', desc: 'The combination of high stakes, sensitive data, or low expertise makes this a poor fit for AI. Do this one yourself.' }
-];
-
-function getVerdict(raw) {
-  return VERDICTS.find(v => raw >= v.min && raw <= v.max);
-}
-
-function showVerdict() {
-  const raw = answers.reduce((s, a) => s + a.score, 0);
-  const normalized = Math.round(((raw + 11) / 21) * 100) / 10; // 1 decimal
-  const v = getVerdict(raw);
-
-  wizardCard.style.display = 'none';
-  verdictScreen.classList.add('visible');
-
-  verdictIcon.textContent = v.emoji;
-  verdictLabel.textContent = v.label;
-  verdictLabel.style.color = v.color;
-  verdictSublabel.textContent = v.desc;
-
-  // Score bar
-  const pct = ((raw + 11) / 21) * 100;
-  scoreBarFill.style.background = v.color;
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      scoreBarFill.style.width = pct + '%';
-    });
-  });
-  scoreValue.textContent = normalized.toFixed(1) + ' / 10';
-
-  // Summary rows
-  const icons = { positive: '✓', neutral: '⚠', negative: '✗' };
-  let html = '';
-  answers.forEach((a, i) => {
-    let cls, icon;
-    if (a.score > 0) { cls = 'sr-positive'; icon = icons.positive; }
-    else if (a.score === 0) { cls = 'sr-neutral'; icon = icons.neutral; }
-    else { cls = 'sr-negative'; icon = icons.negative; }
-    const delay = i * 100;
-    html += `<div class="summary-row ${cls}" style="animation-delay:${delay}ms">
-      <span class="sr-icon ${cls}">${icon}</span>
-      <span class="sr-label">${STEP_LABELS[i]}</span>
-      <span class="sr-option">${a.short}</span>
-      <span class="sr-score ${cls}">[${a.score > 0 ? '+' : ''}${a.score}]</span>
-    </div>`;
-  });
-  summarySection.innerHTML = html;
-
-  // Verdict-specific insight
-  if (raw >= 7) {
-    verdictInsight.textContent = "Just because AI is a good fit doesn't mean you skip reviewing the output. Even strong-fit tasks benefit from a human eye.";
-  } else if (raw <= -3) {
-    verdictInsight.textContent = "This doesn't mean AI is useless for this situation. It might help with a sub-task — just not the whole thing.";
-  } else {
-    verdictInsight.textContent = "This is a thinking framework, not a rule. You know your context better than any tool.";
-  }
-
-  // Practical tips
-  buildTips(answers);
-
-  // Scroll to top of verdict
-  verdictScreen.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function buildTips(ans) {
-  const tips = [];
-
-  // Data flagged (step 2, index 2)
-  if (ans[2].score <= 0) {
-    tips.push("Don't paste client names — use placeholders like [Client A].");
-    tips.push("Check whether your organisation allows pasting internal data into AI tools.");
-  }
-  // Stakes flagged (step 1, index 1)
-  if (ans[1].score <= 0) {
-    tips.push("Have a colleague review the AI output before it goes external.");
-    tips.push("Review every factual claim — AI sounds confident even when it's wrong.");
-  }
-  // Expertise flagged (step 3, index 3)
-  if (ans[3].score <= 0) {
-    tips.push("If you can't verify the output, it's not safe to use as-is.");
-    tips.push("Cross-reference AI claims with a trusted source.");
-  }
-  // Time flagged (step 4, index 4)
-  if (ans[4].score <= 0) {
-    tips.push("For quick tasks, the time spent prompting and reviewing may exceed the time saved.");
-  }
-  // Task type flagged (step 0, index 0)
-  if (ans[0].score <= 0) {
-    tips.push("For sensitive conversations, your tone and presence matter more than perfect words.");
-    tips.push("AI can help you prepare for a difficult conversation — but shouldn't script it.");
-  }
-  if (tips.length === 0) {
-    tipsSection.style.display = 'none';
-    return;
-  }
-  // Universal
-  tips.push("Your expertise is the quality control — AI does the drafting, you do the thinking.");
-  tipsSection.style.display = '';
-  tipsList.innerHTML = tips.map(t =>
-    `<div class="tip-item"><span class="tip-bullet">→</span><span>${t}</span></div>`
-  ).join('');
-}
-
-/* ── Share ── */
-function shareResult() {
-  const raw = answers.reduce((s, a) => s + a.score, 0);
-  const normalized = (((raw + 11) / 21) * 10).toFixed(1);
-  const v = getVerdict(raw);
-
-  const text = `${v.emoji} AI Task Decision — ${v.label}\nTask: ${answers[0].short} | Stakes: ${answers[1].short} | Data: ${answers[2].short} | Expertise: ${answers[3].short} | Time: ${answers[4].short}\nDecision confidence: ${normalized}/10`;
-
-  navigator.clipboard.writeText(text).then(() => {
-    toast.classList.add('visible');
-    setTimeout(() => toast.classList.remove('visible'), 2000);
-  }).catch(() => {
-    // Fallback
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-    toast.classList.add('visible');
-    setTimeout(() => toast.classList.remove('visible'), 2000);
-  });
-}
-
-/* ── Reset ── */
-function resetWizard() {
-  currentStep = 0;
-  answers = [null,null,null,null,null];
-  transitioning = false;
-
-  // Reset panels
-  stepPanels.forEach((p, i) => {
-    p.classList.remove('exit-left','exit-right','enter-from-right','enter-from-left','active');
-    if (i === 0) p.classList.add('active');
-    else p.classList.add('hidden');
-    // Deselect options
-    p.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
-  });
-
-  // Clear insights
-  insightSlots.forEach(s => s.innerHTML = '');
-
-  // Reset viewport height
-  wizardViewport.style.minHeight = stepPanels[0].scrollHeight + 'px';
-
-  // Reset score bar
-  scoreBarFill.style.width = '0';
-
-  // Show wizard, hide verdict
-  wizardCard.style.display = '';
-  verdictScreen.classList.remove('visible');
-
-  updateProgress();
-  updateNav();
-
-  wizardCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-/* ── Listeners ── */
-initOptions();
-updateProgress();
-updateNav();
-
-// Set initial viewport height
-requestAnimationFrame(() => {
-  wizardViewport.style.minHeight = stepPanels[0].scrollHeight + 'px';
-});
-
-btnNext.addEventListener('click', () => {
-  if (transitioning || !answers[currentStep]) return;
-  if (currentStep === TOTAL_STEPS - 1) {
-    showVerdict();
-  } else {
-    showStep(currentStep + 1, 'forward');
-  }
-});
-
-btnBack.addEventListener('click', () => {
-  if (transitioning || currentStep === 0) return;
-  showStep(currentStep - 1, 'backward');
-});
-
-btnReset.addEventListener('click', resetWizard);
-btnShare.addEventListener('click', shareResult);
-
-$('#explainer').addEventListener('click', () => {
-  const el = $('#explainer');
-  el.classList.toggle('collapsed');
-  el.setAttribute('aria-expanded', !el.classList.contains('collapsed'));
-});
-</script>
-</body>
+    </main>
+  </body>
 </html>

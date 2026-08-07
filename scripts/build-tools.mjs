@@ -15,6 +15,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 /** slug in src/tools/ → committed output folder. Keep in numeric order. */
 export const TOOL_FOLDERS = {
+  'task-decision': 'tool-7-task-decision',
   'pdf-markdown': 'tool-10-pdf-markdown',
   'markdown-to-linkedin': 'tool-11-markdown-to-linkedin',
   'image-metadata-remover': 'tool-12-image-metadata-remover',

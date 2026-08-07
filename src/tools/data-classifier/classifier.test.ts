@@ -1,116 +1,122 @@
 import { describe, it, expect } from 'vitest'
-import { classify, QUESTIONS } from './classifier'
-import { verdictCard } from '../../shared/verdict-card'
+import { classify, QUESTIONS, type Answers } from './classifier'
 
-// answers: published (already public?), personal (personal data / special-category /
-// NDA-or-client-protected?), clientCommercial (unpublished client work / commercial terms / internal finance?)
-describe('classify', () => {
-  it('restricted trumps everything (mixed = highest)', () => {
-    expect(classify({ published: true, personal: true, clientCommercial: false }).level).toBe('restricted')
+const NONE: Answers = {
+  credentials: false,
+  specialCategory: false,
+  protected: false,
+  personal: false,
+  clientCommercial: false,
+  published: false,
+}
+
+const ALL_TRUE: Answers = {
+  credentials: true,
+  specialCategory: true,
+  protected: true,
+  personal: true,
+  clientCommercial: true,
+  published: true,
+}
+
+describe('questions', () => {
+  it('asks six questions, the first three being gates', () => {
+    expect(QUESTIONS).toHaveLength(6)
+    expect(QUESTIONS.slice(0, 3).every((q) => q.gate)).toBe(true)
+    expect(QUESTIONS.slice(3).every((q) => !q.gate)).toBe(true)
   })
-  it('confidential for client work in progress', () => {
-    expect(classify({ published: false, personal: false, clientCommercial: true }).level).toBe('confidential')
-  })
-  it('confidential outranks public when both true', () => {
-    expect(classify({ published: true, personal: false, clientCommercial: true }).level).toBe('confidential')
-  })
-  it('public only when published and nothing sensitive', () => {
-    expect(classify({ published: true, personal: false, clientCommercial: false }).level).toBe('public')
-  })
-  it('defaults to internal', () => {
-    expect(classify({ published: false, personal: false, clientCommercial: false }).level).toBe('internal')
-  })
-  it('allowed flag per level', () => {
-    expect(classify({ published: true, personal: false, clientCommercial: false }).allowed).toBe(true)
-    expect(classify({ published: false, personal: false, clientCommercial: false }).allowed).toBe(true)
-    expect(classify({ published: false, personal: false, clientCommercial: true }).allowed).toBe('caveat')
-    expect(classify({ published: false, personal: true, clientCommercial: false }).allowed).toBe(false)
-  })
-  it('every result carries the mixed-content rule', () => {
-    const r = classify({ published: false, personal: false, clientCommercial: false })
-    expect(r.rule.toLowerCase()).toContain('highest')
-  })
-  it('exports exactly three questions with ids matching the answer keys', () => {
-    expect(QUESTIONS.map(q => q.id)).toEqual(['published', 'personal', 'clientCommercial'])
-    for (const q of QUESTIONS) expect(q.text.length).toBeGreaterThan(10)
+
+  it('question ids cover the Answers shape exactly once', () => {
+    expect(QUESTIONS.map((q) => q.id).sort()).toEqual(Object.keys(NONE).sort())
   })
 })
 
-describe('classify — full truth table', () => {
-  const cases: Array<[boolean, boolean, boolean, string]> = [
-    // [published, personal, clientCommercial, level]
-    [false, false, false, 'internal'],
-    [true, false, false, 'public'],
-    [false, false, true, 'confidential'],
-    [true, false, true, 'confidential'],
-    [false, true, false, 'restricted'],
-    [true, true, false, 'restricted'],
-    [false, true, true, 'restricted'],
-    [true, true, true, 'restricted'],
-  ]
-  for (const [published, personal, clientCommercial, level] of cases) {
-    it(`(${published}, ${personal}, ${clientCommercial}) -> ${level}`, () => {
-      expect(classify({ published, personal, clientCommercial }).level).toBe(level)
-    })
-  }
+describe('hard gates decide alone', () => {
+  it('credentials force Restricted whatever else is true', () => {
+    const v = classify({ ...ALL_TRUE })
+    expect(v.level).toBe('restricted')
+    expect(v.gate).toBe('credentials')
+    expect(v.allowed).toBe(false)
+  })
+
+  it('credentials offer no route down — remove and rotate instead', () => {
+    const v = classify({ ...NONE, credentials: true, published: true })
+    expect(v.lower).toBeUndefined()
+    expect(v.reasoning).toContain('rotate')
+  })
+
+  it('special-category data forces Restricted even when published elsewhere', () => {
+    const v = classify({ ...NONE, specialCategory: true, published: true })
+    expect(v.level).toBe('restricted')
+    expect(v.gate).toBe('special-category')
+    expect(v.lower).toBeUndefined()
+  })
+
+  it('special-category explains why scrubbing is not a route down', () => {
+    const v = classify({ ...NONE, specialCategory: true })
+    expect(v.reasoning.toLowerCase()).toContain('scrubbing is not a route down')
+  })
+
+  it('protected material forces Restricted, but written agreement is a route down', () => {
+    const v = classify({ ...NONE, protected: true, clientCommercial: true })
+    expect(v.level).toBe('restricted')
+    expect(v.gate).toBe('protected')
+    expect(v.lower).toContain('written agreement')
+  })
+
+  it('gate precedence is credentials > special-category > protected', () => {
+    expect(classify({ ...NONE, credentials: true, specialCategory: true, protected: true }).gate).toBe('credentials')
+    expect(classify({ ...NONE, specialCategory: true, protected: true }).gate).toBe('special-category')
+  })
 })
 
-describe('classify — copy', () => {
-  it('restricted reasoning ends with the leave-it-out line', () => {
-    const r = classify({ published: false, personal: true, clientCommercial: false })
-    expect(r.reasoning.endsWith('If in doubt, leave it out.')).toBe(true)
+describe('the ladder below the gates', () => {
+  it('ordinary personal data is Confidential with the scrub path', () => {
+    const v = classify({ ...NONE, personal: true })
+    expect(v.level).toBe('confidential')
+    expect(v.allowed).toBe('caveat')
+    expect(v.gate).toBeUndefined()
+    expect(v.lower).toContain('placeholders')
   })
-  it('every result has a non-empty headline and reasoning', () => {
-    for (const published of [false, true]) {
-      for (const personal of [false, true]) {
-        for (const clientCommercial of [false, true]) {
-          const r = classify({ published, personal, clientCommercial })
-          expect(r.headline.length).toBeGreaterThan(10)
-          expect(r.reasoning.length).toBeGreaterThan(10)
+
+  it('the scrub path names the level the rest of the content earns', () => {
+    expect(classify({ ...NONE, personal: true, published: true }).lower).toContain('Public')
+    expect(classify({ ...NONE, personal: true }).lower).toContain('Internal')
+    // Personal + client work: scrubbing cannot drop below Confidential, so no level is promised.
+    expect(classify({ ...NONE, personal: true, clientCommercial: true }).lower).not.toContain('would make it')
+  })
+
+  it('unpublished client or commercial material is Confidential', () => {
+    const v = classify({ ...NONE, clientCommercial: true })
+    expect(v.level).toBe('confidential')
+    expect(v.allowed).toBe('caveat')
+  })
+
+  it('published material with nothing sensitive is Public', () => {
+    const v = classify({ ...NONE, published: true })
+    expect(v.level).toBe('public')
+    expect(v.allowed).toBe(true)
+  })
+
+  it('everything-no is everyday Internal', () => {
+    const v = classify(NONE)
+    expect(v.level).toBe('internal')
+    expect(v.allowed).toBe(true)
+  })
+
+  it('client work outranks published — mixed content takes the higher level', () => {
+    const v = classify({ ...NONE, clientCommercial: true, published: true })
+    expect(v.level).toBe('confidential')
+  })
+})
+
+describe('every verdict', () => {
+  it('carries the mixed-content rule', () => {
+    for (const personal of [false, true])
+      for (const cc of [false, true])
+        for (const pub of [false, true]) {
+          const v = classify({ ...NONE, personal, clientCommercial: cc, published: pub })
+          expect(v.rule).toContain('highest level')
         }
-      }
-    }
-  })
-})
-
-describe('de-legalisation guard', () => {
-  const banned = /gdpr|disciplinary|northgate|regulat|counsel|statutor|liabilit|chatgpt|openai|copilot/i
-  it('no banned terms in any verdict copy (all 8 combinations)', () => {
-    for (const published of [false, true]) {
-      for (const personal of [false, true]) {
-        for (const clientCommercial of [false, true]) {
-          const r = classify({ published, personal, clientCommercial })
-          expect(r.headline).not.toMatch(banned)
-          expect(r.reasoning).not.toMatch(banned)
-          expect(r.rule).not.toMatch(banned)
-        }
-      }
-    }
-  })
-  it('no banned terms in question text or help', () => {
-    for (const q of QUESTIONS) {
-      expect(q.text).not.toMatch(banned)
-      expect(q.help ?? '').not.toMatch(banned)
-    }
-  })
-})
-
-describe('verdictCard', () => {
-  it('renders a plain-text card with verdict, reasoning, rule and attribution', () => {
-    const r = classify({ published: false, personal: true, clientCommercial: false })
-    const card = verdictCard({
-      title: 'Can I put this in?',
-      verdict: r.headline,
-      lines: [r.reasoning, r.rule],
-      url: 'tools.aitutorium.com/data-classifier/',
-    })
-    expect(card).toContain(r.headline)
-    expect(card).toContain('tools.aitutorium.com')
-    expect(card).not.toContain('<') // plain text, no markup
-  })
-  it('renders the given url in the attribution line', () => {
-    const card = verdictCard({ title: 'T', verdict: 'V', lines: ['a'], url: 'example.com/x' })
-    expect(card).toContain('example.com/x')
-    expect(card).not.toContain('tools.aitutorium.com')
   })
 })

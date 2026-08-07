@@ -1,0 +1,63 @@
+/* AI Task Decision — page-specific extras on top of the shared decision panel */
+
+/* Good-at / bad-at lists — two columns, collapsing on narrow screens */
+.at-lists {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+@media (max-width: 720px) {
+  .at-lists {
+    grid-template-columns: 1fr;
+  }
+}
+
+.at-list-head {
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 6px 12px;
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: 8px;
+}
+
+.at-list-head-success {
+  background-color: var(--badge-success-bg);
+  color: var(--badge-success-text);
+}
+
+.at-list-head-error {
+  background-color: var(--badge-error-bg);
+  color: var(--badge-error-text);
+}
+
+.at-list-items {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.at-list-item-title {
+  display: block;
+  font-weight: 600;
+  color: var(--color-heading);
+}
+
+.at-list-item-note {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+#at-collapsibles {
+  margin-top: 24px;
+}
+
+.at-source-note {
+  margin-bottom: 0;
+  font-size: 13.5px;
+  color: var(--color-text-muted);
+}
